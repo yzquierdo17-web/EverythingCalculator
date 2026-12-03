@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026120301"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026120302"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Geist Local';src:url(fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:'Geist Mono Local';src:url(fonts/geist-mono.woff2) format('woff2');font-weight:100 900;font-display:swap}
 /* VOICE: calm, exact, a tool that is always ready
 IDEA: a machined bench calculator with swappable faceplates, one per kind of maths
 PICTURE: the live readout drawn huge above a tactile keypad; each faceplate shows its answer large
@@ -12,7 +13,7 @@ LAYOUT: mode rail on top, readout, then controls; everything stacks to one colum
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5a5e65,#9a9fa7);--ln:light-dark(#d3d5d9,#2e3136);--key:light-dark(#fff,#25282c);--op:light-dark(#1a1b1e,#3a3d43);--acc:#ff4f00;--acct:light-dark(#d23f00,#ff6a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,'Geist Local',system-ui,sans-serif;overflow-x:clip}
 header,main{max-width:1240px;margin:auto;padding-inline:max(4vw,14px)}
 header{padding-top:18px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 14px;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
@@ -22,28 +23,29 @@ nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink
 main{padding-bottom:48px}
 .pane{display:none}.pane.on{display:block}
 .screen{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:14px 18px 12px;margin-bottom:12px}
-#ex{width:100%;border:0;background:none;color:var(--mut);font:500 clamp(20px,3.6vw,28px)/1.25 'Geist Mono',monospace;text-align:right;outline:none;padding:0;min-height:0;margin:0}
-#pv{font:600 clamp(40px,9vw,72px)/1.05 Geist,sans-serif;text-align:right;letter-spacing:-.035em;overflow-wrap:anywhere;margin:4px 0 6px}
+#ex{width:100%;border:0;background:none;color:var(--mut);font:500 clamp(20px,3.6vw,28px)/1.25 'Geist Mono','Geist Mono Local',monospace;text-align:right;outline:none;padding:0;min-height:0;margin:0}
+#pv{font:600 clamp(40px,9vw,72px)/1.05 Geist,'Geist Local',sans-serif;text-align:right;letter-spacing:-.035em;overflow-wrap:anywhere;margin:4px 0 6px}
 #pv.err{color:var(--acct);font-size:clamp(24px,5vw,36px)}
-.hpr{font:500 17px/1.5 'Geist Mono',monospace;word-break:break-all;color:var(--acct);margin:10px 0 4px}.hpr:empty{display:none}
+.hpr{font:500 17px/1.5 'Geist Mono','Geist Mono Local',monospace;word-break:break-all;color:var(--acct);margin:10px 0 4px}.hpr:empty{display:none}
 .ok{color:#16a061}.bad{color:var(--acct)}
 .wsl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:760px){.wsl{grid-template-columns:minmax(0,1fr)}}
-.wso{list-style:none;margin:0;padding:0;font:15px/1.4 'Geist Mono',monospace}.wso li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}.wso li.c{color:var(--mut);font-family:Geist,sans-serif}.wso .e{color:var(--mut);overflow-wrap:anywhere}.wso .r{text-align:right;font-weight:500;overflow-wrap:anywhere}.wso .x{color:var(--acct)}
-.cb{display:flex;gap:4px;flex:none}.cb button{min-height:36px;padding:0 10px;font-size:13px}
+.wso{list-style:none;margin:0;padding:0;font:15px/1.4 'Geist Mono','Geist Mono Local',monospace}.wso li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}.wso li.c{color:var(--mut);font-family:Geist,'Geist Local',sans-serif}.wso .e{color:var(--mut);overflow-wrap:anywhere}.wso .r{text-align:right;font-weight:500;overflow-wrap:anywhere}.wso .x{color:var(--acct)}
+.cb{display:flex;gap:4px;flex:none}.cb button{min-height:36px;padding:0 10px;font-size:13px}.cf{justify-content:flex-end;margin-top:10px;border-top:1px solid var(--ln);padding-top:8px}.cf .btn{background:none;border-color:transparent;color:var(--mut)}
 .rpe{border-top:1px solid var(--ln);padding:12px 0}.rpe h4{margin:0;font-size:16px;font-weight:600}.rpe .note{margin:2px 0 6px}
 html.mini header,html.mini #p-scientific>.card{display:none}html.mini main{padding:8px}html.mini .pads{grid-template-columns:minmax(0,1fr)}html.mini .fk button{min-height:36px;font-size:13px}html.mini .nk button{min-height:48px;font-size:20px}html.mini #pv{font-size:40px}
 .hdr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.hdr h1{margin:0}.sbox{position:relative;flex:1 1 260px}.sbox input{margin:0;border-radius:999px;padding-inline:16px}
+.mic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center}.mic.rec{background:var(--acc);color:#fff;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 25%,transparent)}}@media(prefers-reduced-motion:reduce){.mic.rec{animation:none}}.sbox input{padding-right:52px}
 .srr{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;background:var(--pn);border:1px solid var(--ln);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:min(70vh,480px);overflow:auto;padding:6px}
-.srr button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--ink);font:15px Geist,sans-serif;min-height:44px;cursor:pointer}.srr button:hover,.srr button:focus-visible{background:var(--bg)}.srr small{color:var(--mut);flex:none}
+.srr button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;color:var(--ink);font:15px Geist,'Geist Local',sans-serif;min-height:44px;cursor:pointer}.srr button:hover,.srr button:focus-visible{background:var(--bg)}.srr small{color:var(--mut);flex:none}
 .ans{padding:10px 12px 12px;border-bottom:1px solid var(--ln);margin-bottom:4px}.ans b{display:block;font-size:clamp(22px,5vw,30px);color:var(--acct);letter-spacing:-.02em;overflow-wrap:anywhere}.ans span{color:var(--mut);font-size:14px}
 .favs{margin:-4px 0 10px}.favs button{min-height:36px;font-size:14px;padding:0 12px;border-radius:999px}
 .star{background:none;border:0;color:var(--mut);font-size:20px;line-height:1;min-width:36px;min-height:36px;cursor:pointer;border-radius:8px;flex:none}.star[aria-pressed=true]{color:var(--acc)}
 .flash{animation:fl 1.4s ease-out}@keyframes fl{0%,30%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 .tbl{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}.tbl th,.tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap;font-variant-numeric:tabular-nums}.tbl th{color:var(--mut);font-weight:500}.tbl td:first-child,.tbl th:first-child{text-align:left}
-.big{font:600 clamp(44px,10vw,68px)/1 'Geist Mono',monospace;letter-spacing:-.03em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.clock{font:600 clamp(44px,10vw,68px)/1 'Geist Mono','Geist Mono Local',monospace;letter-spacing:-.03em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
 :root[data-skin=paper]{color-scheme:light;--bg:#ffffff;--pn:#f7f7f7;--ink:#141414;--mut:#5c5c5c;--ln:#e2e2e2;--key:#fff}
 :root[data-skin=lcd]{color-scheme:light;--bg:#c9d0b4;--pn:#d8dec4;--ink:#1f2a17;--mut:#4a5638;--ln:#aab394;--key:#e6ead8;--acc:#3a4a2a;--acct:#2c3a20;--op:#3a4a2a}
-:root[data-skin=lcd] #pv,:root[data-skin=lcd] #ex{font-family:'Geist Mono',monospace;color:#1f2a17}:root[data-skin=lcd] .screen{background:#a9b38c;border-color:#8f9a72;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
+:root[data-skin=lcd] #pv,:root[data-skin=lcd] #ex{font-family:'Geist Mono','Geist Mono Local',monospace;color:#1f2a17}:root[data-skin=lcd] .screen{background:#a9b38c;border-color:#8f9a72;box-shadow:inset 0 3px 8px rgba(0,0,0,.25)}
 :root[data-skin=neon]{color-scheme:dark;--bg:#0a0a14;--pn:#13132a;--ink:#ecebff;--mut:#9d9bd0;--ln:#2a2a52;--key:#1a1a36;--acc:#ff2bd6;--acct:#ff5ce1;--op:#2a1250}
 :root[data-skin=neon] #pv{text-shadow:0 0 18px rgba(255,43,214,.55)}:root[data-skin=neon] .kp button{box-shadow:0 var(--dp) 0 var(--ks),0 0 14px rgba(124,92,255,.25),inset 0 1px 0 var(--kh)}
 :root[data-skin=ocean]{color-scheme:dark;--bg:#0a2540;--pn:#0f2f50;--ink:#eaf6ff;--mut:#8fb8d8;--ln:#1d4569;--key:#123a60;--acc:#22c3ff;--acct:#5fd4ff;--op:#06213b}
@@ -52,16 +54,16 @@ html.mini header,html.mini #p-scientific>.card{display:none}html.mini main{paddi
 :root[data-keys=flat] .kp button{box-shadow:none;margin-bottom:0;background:var(--k1)}:root[data-keys=flat] .kp button:active{transform:none;filter:brightness(.9)}
 :root[data-size=large] body{font-size:18px}:root[data-size=large] .nk button{font-size:28px;min-height:66px}:root[data-size=large] .fk button{font-size:16px;min-height:50px}:root[data-size=large] dl.out dd{font-size:17px}
 @media(orientation:landscape) and (max-height:600px) and (min-width:700px){#p-scientific.on{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:12px;align-items:start}#p-scientific .screen{margin:0}#p-scientific>.card{grid-column:1/-1}.nk button{min-height:46px}.fk button{min-height:36px}}
-.exa{text-align:right;font:500 clamp(18px,3vw,22px)/1.2 'Geist Mono',monospace;color:var(--acct);margin:-2px 0 6px}.exa:empty{display:none}
+.exa{text-align:right;font:500 clamp(18px,3vw,22px)/1.2 'Geist Mono','Geist Mono Local',monospace;color:var(--acct);margin:-2px 0 6px}.exa:empty{display:none}
 .steps{margin:12px 0 0;padding-left:24px}.steps:empty{display:none}.steps li{margin:0 0 10px;padding-left:2px}
-.steps b{display:block;font-weight:500;font-size:14px;color:var(--mut)}.steps span{font:16px/1.4 'Geist Mono',monospace;overflow-wrap:anywhere}
+.steps b{display:block;font-weight:500;font-size:14px;color:var(--mut)}.steps span{font:16px/1.4 'Geist Mono','Geist Mono Local',monospace;overflow-wrap:anywhere}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:13px;flex-wrap:wrap}
 .meta button{min-height:32px;font-size:13px}
 .pads{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 .kp{display:grid;gap:6px}
 .fk{grid-template-columns:repeat(6,minmax(0,1fr))}.nk{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kp{--k1:light-dark(#fff,#3a3d43);--k2:light-dark(#e8eaed,#26292d);--kb:light-dark(#cfd2d7,#45494f);--ks:light-dark(#b3b7bd,#08090a);--kh:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--dp:4px}
-.kp button{position:relative;min-height:46px;border:1px solid var(--kb);border-radius:13px;background:linear-gradient(180deg,var(--k1),var(--k2));color:var(--ink);font:500 15px Geist,sans-serif;cursor:pointer;padding:0 2px;margin-bottom:var(--dp);
+.kp button{position:relative;min-height:46px;border:1px solid var(--kb);border-radius:13px;background:linear-gradient(180deg,var(--k1),var(--k2));color:var(--ink);font:500 15px Geist,'Geist Local',sans-serif;cursor:pointer;padding:0 2px;margin-bottom:var(--dp);
   box-shadow:0 var(--dp) 0 var(--ks),0 calc(var(--dp) + 4px) 10px -2px rgba(0,0,0,.28),inset 0 1px 0 var(--kh),inset 0 -2px 3px rgba(0,0,0,.06);transition:transform .07s ease-out,box-shadow .07s ease-out;-webkit-tap-highlight-color:transparent}
 .kp button:active{transform:translateY(var(--dp));box-shadow:0 0 0 var(--ks),0 1px 3px rgba(0,0,0,.25),inset 0 1px 0 var(--kh),inset 0 2px 5px rgba(0,0,0,.12)}
 .fk{--dp:3px}.fk button{font-size:14px}
@@ -76,8 +78,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .card h3{margin:0 0 10px;font-size:18px;font-weight:600;line-height:1.2}
 .hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
-input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Geist,sans-serif;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--key);color:var(--ink);min-height:44px}
-textarea{font-family:'Geist Mono',monospace;resize:vertical}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Geist,'Geist Local',sans-serif;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--key);color:var(--ink);min-height:44px}
+textarea{font-family:'Geist Mono','Geist Mono Local',monospace;resize:vertical}
 .f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
 .wide{grid-column:1/-1}
 dl.out{margin:8px 0 0;border-top:1px solid var(--ln);padding-top:6px}
@@ -85,13 +87,13 @@ dl.out div{display:flex;justify-content:space-between;align-items:baseline;gap:1
 dl.out dt{color:var(--mut);font-size:14px;flex:none;max-width:55%}
 dl.out dd{margin:0;font-weight:500;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 dl.out div.big dd{font-size:clamp(24px,4vw,30px);font-weight:600;color:var(--acct);letter-spacing:-.02em;line-height:1.1}
-.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--key);color:var(--ink);font:500 15px Geist,sans-serif;cursor:pointer}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--key);color:var(--ink);font:500 15px Geist,'Geist Local',sans-serif;cursor:pointer}
 .btn[aria-pressed=true],.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
-#hl{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
-#hl button{width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln);color:var(--ink);padding:10px 2px;font:15px 'Geist Mono',monospace;cursor:pointer;min-height:44px}
-#hl b{display:block;font:600 20px Geist,sans-serif}
+#hl{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}#hl .hi{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--ln);touch-action:pan-y;background:var(--pn);transition:transform .15s,opacity .15s}#hl .hi .hm{border-bottom:0}#hl .hg{font-size:12px;color:var(--mut);padding:12px 2px 2px}.hx{background:none;border:0;color:var(--mut);font-size:24px;min-width:40px;min-height:44px;cursor:pointer;border-radius:8px}
+#hl .hm{flex:1;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln);color:var(--ink);padding:10px 2px;font:15px 'Geist Mono','Geist Mono Local',monospace;cursor:pointer;min-height:44px}
+#hl b{display:block;font:600 20px Geist,'Geist Local',sans-serif}
 .gl{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:12px;align-items:start}
 .fig{position:relative;min-height:440px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;overflow:hidden;touch-action:none;cursor:grab}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -100,10 +102,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);min-height:44px;margin:0 0 6px}.chk input{width:22px;min-height:22px;margin:0;accent-color:var(--acc)}
 .cv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
 .cv .btn{margin-bottom:8px}
-.bigres{font:600 clamp(34px,7vw,56px)/1.08 Geist,sans-serif;letter-spacing:-.03em;margin:8px 0 2px;overflow-wrap:anywhere}
+.bigres{font:600 clamp(34px,7vw,56px)/1.08 Geist,'Geist Local',sans-serif;letter-spacing:-.03em;margin:8px 0 2px;overflow-wrap:anywhere}
 .bigres small{font-size:.42em;color:var(--mut);font-weight:500;letter-spacing:0}
 .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
-.bits button{min-height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--key);color:var(--mut);font:500 15px 'Geist Mono',monospace;cursor:pointer}
+.bits button{min-height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--key);color:var(--mut);font:500 15px 'Geist Mono','Geist Mono Local',monospace;cursor:pointer}
 .bits button.one{background:var(--ink);color:var(--bg)}
 .mxw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .mx{display:grid;gap:4px}.mx input{text-align:right;padding:8px 6px;margin:0}
@@ -115,7 +117,7 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
 @media(max-width:600px){.cv{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.cv label:first-child{grid-column:1/-1}.mxw{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}.nk button{min-height:56px}.f3{gap:0 6px}}
 @media(prefers-reduced-motion:reduce){.kp button{transition:none}}
 </style></head><body>
-<header><div class=hdr><h1>Everything Calculator</h1><div class=sbox><input id=srch type=search autocomplete=off spellcheck=false placeholder="Search tools or ask: 15% of 80, 5 miles in km…" aria-label="Search tools or ask a question"><div id=srr class=srr hidden role=listbox></div></div></div>
+<header><div class=hdr><h1>Everything Calculator</h1><div class=sbox><input id=srch type=search autocomplete=off spellcheck=false placeholder="Search tools or ask: 15% of 80, 5 miles in km…" aria-label="Search tools or ask a question"><button id=mic class=mic hidden aria-label="Ask by voice"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button><div id=srr class=srr hidden role=listbox></div></div></div>
 <nav id=nav aria-label="Calculator modes"></nav><div id=favs class="row favs" hidden></div></header>
 <main>
 <section class=pane id=p-scientific>
@@ -128,7 +130,7 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
     <div class="kp fk" id=fk></div>
     <div class="kp nk" id=nk></div>
   </div>
-  <section class=card style="margin-top:12px"><div class=hh><h3>History</h3><button class=btn id=hclr>Clear</button></div><ol id=hl></ol><p class=note>Type with a keyboard too. Works with sin, cos, tan, ln, log(x,base), √, ∛, root(x,n), nCr, nPr, gcd, lcm, mod, abs, floor, ceil, round, min, max, hypot, gamma, π, e, φ, ans and M. Implicit multiplication like 2π or 3(4+1) is fine.</p></section>
+  <section class=card style="margin-top:12px"><div class=hh><h3>History</h3><div class=cb><button class=btn id=hcsv>Copy all</button><button class=btn id=hclr>Clear</button></div></div><input id=hq type=search placeholder="Search history" aria-label="Search history" autocomplete=off style="margin:0 0 6px"><ol id=hl></ol><p class=note>Type with a keyboard too. Works with sin, cos, tan, ln, log(x,base), √, ∛, root(x,n), nCr, nPr, gcd, lcm, mod, abs, floor, ceil, round, min, max, hypot, gamma, π, e, φ, ans and M. Implicit multiplication like 2π or 3(4+1) is fine.</p></section>
 </section>
 
 <section class=pane id=p-graph>
@@ -251,10 +253,11 @@ const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.doc
 const store={get(k,d){try{const v=localStorage.getItem('calc:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('calc:'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PI=Math.PI;
-function fmt(v){if(typeof v!=='number')return String(v);if(isNaN(v))return 'Undefined';if(!isFinite(v))return v>0?'∞':'−∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e15||a<1e-7)return v.toExponential(9).replace(/\.?0+e/,'e').replace('e+','e');return Number(v.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
+const NF10=new Intl.NumberFormat('en-US',{maximumFractionDigits:10}),NF2=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function fmt(v){if(typeof v!=='number')return String(v);if(isNaN(v))return 'Undefined';if(!isFinite(v))return v>0?'∞':'−∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e15||a<1e-7)return v.toExponential(9).replace(/\.?0+e/,'e').replace('e+','e');return NF10.format(Number(v.toPrecision(12)))}
 const raw=v=>isFinite(v)?String(Number(v.toPrecision(12))):'';
 const F=v=>isFinite(v)?fmt(v):'—';
-const money=v=>isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const money=v=>isFinite(v)?NF2.format(v):'—';
 const row=(a,b,big)=>`<div class="${big?'big':''}"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`;
 const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
@@ -330,10 +333,13 @@ function meta(){$('#mt').textContent=(S.deg?'Degrees':'Radians')+' · Ans '+fmt(
 const exa=$('#exa');
 function live(){const s=ex.value.trim();pv.classList.remove('err');exa.textContent='';if(!s){pv.textContent='0';return}try{const v=evalStr(s);pv.textContent=fmt(v);const x=exact(v);if(x)exa.textContent='= '+x}catch(e){pv.textContent='…'}}
 function ins(txt){const a=caret??ex.value.length;ex.value=ex.value.slice(0,a)+txt+ex.value.slice(a);caret=a+txt.length;try{ex.setSelectionRange(caret,caret)}catch(e){}live()}
-function renderHist(){$('#hl').innerHTML=S.hist.length?S.hist.map((h,i)=>`<li><button data-h="${i}">${esc(h.e)}<b>= ${esc(fmt(+h.r))}</b></button></li>`).join(''):'<li class=note>Your calculations will appear here.</li>'}
+function renderHist(){const q=(($('#hq')||{}).value||'').toLowerCase().trim(),now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  const it=S.hist.map((h,i)=>({...h,i})).filter(h=>!q||h.e.toLowerCase().includes(q)||String(h.r).includes(q)),grp=h=>h.p?'Pinned':!h.t?'Earlier':h.t>=d0?'Today':h.t>=d0-864e5?'Yesterday':'Earlier';let html='';
+  for(const g of['Pinned','Today','Yesterday','Earlier']){const L=it.filter(h=>grp(h)==g);if(!L.length)continue;html+=`<li class=hg>${g}</li>`+L.map(h=>`<li class=hi data-i="${h.i}"><button class=hm data-h="${h.i}">${esc(h.e)}<b>= ${esc(fmt(+h.r))}</b></button><button class=star data-hp="${h.i}" aria-pressed="${!!h.p}" aria-label="${h.p?'Unpin':'Pin'}">${h.p?'★':'☆'}</button><button class=hx data-hd="${h.i}" aria-label="Delete">×</button></li>`).join('')}
+  $('#hl').innerHTML=html||`<li class=note>${q?'No matching calculations.':'Your calculations will appear here. Swipe one left to delete it.'}</li>`}
 function equals(){const s=ex.value.trim();if(!s)return;let v;try{v=evalStr(s)}catch(e){pv.textContent=typeof e=='string'&&e!='…'?e:'Syntax error';pv.classList.add('err');return}
   if(!isFinite(v)){pv.textContent=fmt(v);return}
-  S.hist.unshift({e:s,r:raw(v)});try{window.Android&&window.Android.result&&window.Android.result(s,raw(v))}catch(e){}S.hist=S.hist.slice(0,60);S.ans=v;store.set('hist',S.hist);store.set('ans',v);
+  S.hist.unshift({e:s,r:raw(v),t:Date.now()});try{window.Android&&window.Android.result&&window.Android.result(s,raw(v))}catch(e){}{let n=0;S.hist=S.hist.filter(h=>h.p||n++<200)}S.ans=v;store.set('hist',S.hist);store.set('ans',v);
   ex.value=raw(v);caret=null;pv.textContent=fmt(v);const xe=exact(v);exa.textContent=xe?'= '+xe:'';renderHist();meta()}
 const FK=[['sin','sin('],['cos','cos('],['tan','tan('],['ln','ln('],['log','log('],['√','√('],
 ['sin⁻¹','asin('],['cos⁻¹','acos('],['tan⁻¹','atan('],['eˣ','e^('],['10ˣ','10^('],['∛','∛('],
@@ -352,8 +358,15 @@ $('.pads').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 ['click','keyup','select'].forEach(ev=>ex.addEventListener(ev,()=>{caret=ex.selectionStart}));
 ex.addEventListener('input',()=>{caret=ex.selectionStart;live()});
 ex.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();equals()}else if(e.key=='Escape')ACT.ac()});
-$('#hl').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;ex.value=S.hist[+b.dataset.h].e;caret=null;live()});
-$('#hclr').addEventListener('click',()=>{S.hist=[];store.set('hist',[]);renderHist()});
+$('#hl').addEventListener('click',e=>{if(noClick)return;const p=e.target.closest('[data-hp]'),d=e.target.closest('[data-hd]');if(p){const h=S.hist[+p.dataset.hp];h.p=!h.p;store.set('hist',S.hist);renderHist();return}if(d){S.hist.splice(+d.dataset.hd,1);store.set('hist',S.hist);renderHist();return}const b=e.target.closest('[data-h]');if(!b)return;ex.value=S.hist[+b.dataset.h].e;caret=null;live()});
+$('#hclr').addEventListener('click',()=>{S.hist=S.hist.filter(h=>h.p);store.set('hist',S.hist);renderHist()});
+$('#hq').addEventListener('input',renderHist);
+$('#hcsv').addEventListener('click',e=>copyText('Expression,Result,Time\n'+S.hist.map(h=>[h.e,h.r,h.t?new Date(h.t).toLocaleString():''].map(csvq).join(',')).join('\n'),e.currentTarget));
+let swipe=null,noClick=false;
+$('#hl').addEventListener('pointerdown',e=>{const li=e.target.closest('.hi');if(!li)return;swipe={li,x:e.clientX,y:e.clientY,dx:0,on:false}});
+$('#hl').addEventListener('pointermove',e=>{if(!swipe)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(!swipe.on&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.on=true;if(swipe.on){swipe.dx=Math.min(0,dx);swipe.li.style.transform=`translateX(${swipe.dx}px)`;swipe.li.style.opacity=1+swipe.dx/300}});
+const swEnd=()=>{if(!swipe)return;const{li,dx,on}=swipe;swipe=null;if(!on)return;noClick=true;setTimeout(()=>noClick=false,50);if(dx<-90){li.style.transform='translateX(-100%)';li.style.opacity=0;setTimeout(()=>{S.hist.splice(+li.dataset.i,1);store.set('hist',S.hist);renderHist()},150)}else{li.style.transform='';li.style.opacity=''}};
+$('#hl').addEventListener('pointerup',swEnd);$('#hl').addEventListener('pointercancel',swEnd);
 $('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(raw(curVal())||pv.textContent);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Copy blocked'}setTimeout(()=>$('#cp').textContent='Copy',1200)});
 ex.value=store.get('ex','12×(3+4)÷√16');window.addEventListener('pagehide',()=>store.set('ex',ex.value));
 renderHist();meta();live();
@@ -538,16 +551,16 @@ $('#pbs').addEventListener('change',e=>{const ob=+PS.base,nb=+e.target.value;try
 
 /* ---------- card builder ---------- */
 const CARDS={};
-function cards(host,list,app){list.forEach(c=>CARDS[c.k]=c);const _H=list.map(c=>`<section class=card><div class=hh><h3>${c.t}</h3><div class=cb><button class=btn data-cc="${c.k}">Copy</button><button class=btn data-cr="${c.k}">+ Report</button></div></div><div class="${c.cols==3?'f3':c.f.length>1?'f2':''}">${c.f.map(f=>{const id=c.k+'_'+f[0],d=typeof f[3]=='function'?f[3]():f[3],v=store.get('f:'+id,d),l=f[1];
+function cards(host,list,app){list.forEach(c=>CARDS[c.k]=c);const _H=list.map(c=>`<section class=card><div class=hh><h3>${c.t}</h3></div><div class="${c.cols==3?'f3':c.f.length>1?'f2':''}">${c.f.map(f=>{const id=c.k+'_'+f[0],d=typeof f[3]=='function'?f[3]():f[3],v=store.get('f:'+id,d),l=f[1];
     if(f[2]=='s')return `<label>${l}<select id=${id}>${f[4].map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select></label>`;
     if(f[2]=='a')return `<label class=wide>${l}<textarea id=${id} rows=5 spellcheck=false>${esc(v)}</textarea></label>`;
-    return `<label${f[2]=='t'?' class=wide':''}>${l}<input id=${id} type=${f[2]=='d'?'date':f[2]=='dt'?'datetime-local':'text'}${f[2]=='n'?' inputmode=decimal':''} value="${esc(v)}" autocomplete=off spellcheck=false></label>`}).join('')}</div><dl class=out id=o_${c.k}></dl><ol class=steps id=s_${c.k}></ol><div class=scroll id=h_${c.k}></div>${c.n?`<p class=note>${c.n}</p>`:''}</section>`).join('');if(app)host.insertAdjacentHTML('beforeend',_H);else host.innerHTML=_H;
-  list.forEach(c=>{const run=()=>{const v={};c.f.forEach(f=>{const el=$('#'+c.k+'_'+f[0]);store.set('f:'+c.k+'_'+f[0],el.value);v[f[0]]=f[2]=='n'?num(el.value):el.value});
+    return `<label${f[2]=='t'?' class=wide':''}>${l}<input id=${id} type=${f[2]=='d'?'date':f[2]=='dt'?'datetime-local':'text'}${f[2]=='n'?' inputmode=decimal':''} value="${esc(v)}" autocomplete=off spellcheck=false></label>`}).join('')}</div><dl class=out id=o_${c.k}></dl><ol class=steps id=s_${c.k}></ol><div class=scroll id=h_${c.k}></div>${c.n?`<p class=note>${c.n}</p>`:''}<div class="cb cf"><button class=btn data-cc="${c.k}">Copy</button><button class=btn data-cr="${c.k}">+ Report</button></div></section>`).join('');if(app)host.insertAdjacentHTML('beforeend',_H);else host.innerHTML=_H;
+  list.forEach(c=>{let first=true;const run=()=>{const v={};c.f.forEach(f=>{const el=$('#'+c.k+'_'+f[0]);if(!first)store.set('f:'+c.k+'_'+f[0],el.value);v[f[0]]=f[2]=='n'?num(el.value):el.value});
       let out,st=[];try{out=c.c(v)}catch(e){out=[['Error',typeof e=='string'?e:e.message]]}
       let hx='';if(!Array.isArray(out)){st=out.s||[];hx=out.h||'';out=out.r}$('#h_'+c.k).innerHTML=hx;
       $('#o_'+c.k).innerHTML=out.map((r,i)=>row(r[0],r[1],i==0&&!c.flat)).join('');
       $('#s_'+c.k).innerHTML=st.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')};
-    c.f.forEach(f=>$('#'+c.k+'_'+f[0]).addEventListener(f[2]=='s'?'change':'input',run));run()})}
+    c.f.forEach(f=>$('#'+c.k+'_'+f[0]).addEventListener(f[2]=='s'?'change':'input',run));run();first=false})}
 
 /* finance */
 cards($('#g-fin'),[
@@ -861,11 +874,12 @@ function unitCalc(src){const tm=/^\s*(-?[\d.]+(?:e[+-]?\d+)?)\s*(°C|degC|°F|de
 
 /* uncertainty, significant figures */
 const PMRE=/(\d*\.?\d+(?:e[+-]?\d+)?)\s*(?:±|\+\/-|\+-)\s*(\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+let UNC_WARM=false;setTimeout(()=>{UNC_WARM=true;const e=$('#unc_e');e&&e.dispatchEvent(new Event('input'))},1500);
 function uncert(src){const X=[];const s2=src.replace(PMRE,(m,a,b)=>{if(X.length>=20)throw 'Up to 20 ± values';X.push([+a,+b,m.replace(/\s+/g,' ')]);return '_'+'abcdefghijklmnopqrst'[X.length-1]});if(!X.length)throw 'Add at least one value like 9.81 ± 0.02';
   const g=compile(s2),ev=vals=>{const v={ans:S.ans,M:S.M,x:0};vals.forEach((x,k)=>v['_'+'abcdefghijklmnopqrst'[k]]=x);return g({deg:false,v})};
   const x0=X.map(x=>x[0]),f0=ev(x0);if(!isFinite(f0))throw 'The expression has no finite value';
   const parts=X.map(([v,u],k)=>{if(!u)return 0;const h=u*1e-3,p=x0.slice(),m=x0.slice();p[k]+=h;m[k]-=h;return(ev(p)-ev(m))/(2*h)*u});const vr=parts.reduce((s,p)=>s+p*p,0),uc=Math.sqrt(vr);
-  let n=0,mu=0,m2=0;const t0=performance.now();for(let k=0;k<50000&&performance.now()-t0<150;k++){const xs=X.map(([v,u])=>{const r=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());return v+u*r});const y=ev(xs);if(!isFinite(y))continue;n++;const dl=y-mu;mu+=dl/n;m2+=dl*(y-mu)}
+  let n=0,mu=0,m2=0;const t0=performance.now();for(let k=0;k<50000&&performance.now()-t0<(UNC_WARM?150:20);k++){const xs=X.map(([v,u])=>{const r=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());return v+u*r});const y=ev(xs);if(!isFinite(y))continue;n++;const dl=y-mu;mu+=dl/n;m2+=dl*(y-mu)}
   return{f0,uc,parts,X,vr,mc:[mu,Math.sqrt(m2/(n-1)),n]}}
 function pmFmt(v,u){if(!(u>0))return F(v);const e=Math.floor(Math.log10(u))-1;if(e<0){const d=-e;return mn(v.toFixed(d))+' ± '+u.toFixed(d)}const p=10**e;return mn(String(Math.round(v/p)*p))+' ± '+String(Math.round(u/p)*p)}
 function sfCount(s){s=s.toLowerCase();const[man0,ex0]=s.split('e'),man=man0.replace(/^[-+]/,''),ex=+(ex0||0),dot=man.includes('.'),dg=man.replace('.','').replace(/^0+/,'');
@@ -1164,7 +1178,7 @@ cards($('#g-every'),[
 cards($('#g-date'),[{k:'tz',t:'Time zone converter',f:[['d','Date and time','dt',nowDT],['a','From','s',LZ,ZONES],['b','To','s','Europe/London',ZONES]],c:v=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v.d);if(!m)return[['Time','Pick a date and time']];const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let ms=g-zoff(v.a,g);ms=g-zoff(v.a,ms);
   const o=z=>new Date(ms).toLocaleString('en-US',{timeZone:z,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),df=(zoff(v.b,ms)-zoff(v.a,ms))/36e5;return[['In '+v.b.split('/').pop().replace(/_/g,' '),o(v.b)],['Time difference',(df>=0?'+':'−')+F(Math.abs(df))+' h'],['In UTC',o('UTC')]]}}],true);
 $('#g-date').insertAdjacentHTML('beforeend',`<section class=card id=swc><h3>Stopwatch and timer</h3><div class=row><button class=btn data-sw=sw aria-pressed=true>Stopwatch</button><button class=btn data-sw=tm aria-pressed=false>Timer</button></div>
-  <div class=big id=swd aria-live=off>0:00.00</div><div id=tmin class=f3 hidden><label>Hours<input id=tmh inputmode=numeric value=0></label><label>Minutes<input id=tmm inputmode=numeric value=5></label><label>Seconds<input id=tms inputmode=numeric value=0></label></div>
+  <div class=clock id=swd aria-live=off>0:00.00</div><div id=tmin class=f3 hidden><label>Hours<input id=tmh inputmode=numeric value=0></label><label>Minutes<input id=tmm inputmode=numeric value=5></label><label>Seconds<input id=tms inputmode=numeric value=0></label></div>
   <div class=row><button class="btn pri" id=sws>Start</button><button class=btn id=swl>Lap</button><button class=btn id=swr>Reset</button></div><ol class=steps id=swls></ol></section>`);
 {const W={m:'sw',run:false,t0:0,acc:0,left:0,laps:[],raf:0};const d=$('#swd');
   const f2=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),c=Math.floor(ms%1e3/10),z=n=>String(n).padStart(2,'0');return(h?h+':'+z(m):m)+':'+z(s)+'.'+z(c)};
@@ -1225,7 +1239,7 @@ function ask(q0){const q=q0.toLowerCase().replace(/[?!]/g,'').replace(/(\d),(?=\
     if(d){const n=Math.round((d-td0)/864e5);return{q:`Days ${m[1]} ${longDate(d)}`,a:`${Math.abs(n)} days`,d:`${Math.floor(Math.abs(n)/7)} weeks ${Math.abs(n)%7} days`,go:'date:days-between-dates'}}}
   m=new RegExp('^(?:convert\\s+)?'+N+'\\s*(.+?)\\s+(?:to|in|into|as)\\s+(.+)$').exec(q)||null;let um=null;if(m)um=[m[1],m[2],m[3]];else if(m=new RegExp('^how\\s+many\\s+(.+?)\\s+(?:are\\s+)?in\\s+(?:a\\s+|an\\s+)?'+N+'?\\s*(.+)$').exec(q))um=[m[2]||'1',m[3],m[1]];
   if(um){const o=q0.match(/[A-Za-zµ°][\w/^°²³]*/g)||[],orig=w=>o.find(x=>x.toLowerCase()==w)||w;try{const a2=uw(orig(um[1].trim())),b2=uw(orig(um[2].trim()));const r=unitCalc(`${um[0]} ${a2} to ${b2}`);return{q:`${um[0]} ${a2} in ${b2}`,a:F(r.v)+' '+r.unit,go:'precision:unit-aware-calculator'}}catch(e){}}
-  if(!/\d|pi|π|sqrt|root/.test(q))return null;let ex=q.replace(/^(?:what(?:'s| is)|calculate|compute|solve|evaluate)\s+/,'').replace(/=$/,'').replace(/square root of/g,'sqrt ').replace(/cube root of/g,'cbrt ').replace(/\bsquared\b/g,'^2').replace(/\bcubed\b/g,'^3').replace(/to the power of/g,'^').replace(/\bplus\b/g,'+').replace(/\bminus\b/g,'-').replace(/\btimes\b|multiplied by/g,'*').replace(/divided by|\bover\b/g,'/').replace(/(\d)\s*x\s*(\d)/g,'$1*$2').replace(/\bfactorial\b/g,'!').replace(/\bof\b/g,'');
+  if(!/\d|pi|π|sqrt|root/.test(q))return null;let ex=q.replace(/^(?:what(?:'s| is)|calculate|compute|solve|evaluate|hey|ok)\s+/g,'').replace(/^(?:what(?:'s| is))\s+/,'').replace(/=$/,'').replace(/square root of/g,'sqrt ').replace(/cube root of/g,'cbrt ').replace(/\bsquared\b/g,'^2').replace(/\bcubed\b/g,'^3').replace(/to the power of/g,'^').replace(/\bplus\b/g,'+').replace(/\bminus\b/g,'-').replace(/\btimes\b|multiplied by/g,'*').replace(/divided by|\bover\b/g,'/').replace(/(\d)\s*x\s*(\d)/g,'$1*$2').replace(/\bfactorial\b/g,'!').replace(/\bof\b/g,'');
   try{const v=compile(ex)({deg:S.deg,v:{ans:S.ans,M:S.M,x:0}});if(isFinite(v)&&!/^\s*-?\d+(\.\d+)?\s*$/.test(ex)){const xe=exact(v);return{q:ex.trim(),a:fmt(v),d:xe&&xe!=fmt(v)?'= '+xe:''}}}catch(e){}return null}
 
 /* ---------- Android-only: live rates, camera scan ---------- */
@@ -1265,12 +1279,19 @@ applyST();
 {const bn=document.querySelector('meta[name=calc-build]').content;$('#st_ab').innerHTML=row('Calculator build',bn)+row('Tools',String($$('.pane .card h3').length))+(window.Android&&window.Android.version?row('App version',window.Android.version()):'');
   if(window.Android&&window.Android.checkUpdate){$('#st_up').hidden=false;$('#st_up').addEventListener('click',()=>window.Android.checkUpdate())}}
 
+/* ---------- voice ---------- */
+{const mic=$('#mic'),SR=window.SpeechRecognition||window.webkitSpeechRecognition,setQ=t=>{$('#srch').value=t;srch();$('#srch').focus()};
+  window.onVoice=t=>{mic.classList.remove('rec');if(t)setQ(t)};
+  if(window.Android&&window.Android.listen){mic.hidden=false;mic.addEventListener('click',()=>{mic.classList.add('rec');window.Android.listen()})}
+  else if(SR){mic.hidden=false;let r=null;mic.addEventListener('click',()=>{if(r){r.stop();return}r=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;mic.classList.add('rec');
+    r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join('');setQ(t)};r.onend=r.onerror=()=>{mic.classList.remove('rec');r=null};try{r.start()}catch(e){mic.classList.remove('rec');r=null}})}}
+
 /* ---------- favourites & search ---------- */
 let FAV=store.get('favs',[]);
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function cardKey(sec){return sec.dataset.fk||(sec.dataset.fk=(sec.closest('.pane').id.slice(2))+':'+slug(sec.querySelector('h3').textContent))}
 function addStars(){$$('.pane .card').forEach(sec=>{const h=sec.querySelector('h3');if(!h||sec.querySelector('.star'))return;const k=cardKey(sec),b=document.createElement('button');b.className='star';b.dataset.fav=k;b.setAttribute('aria-label','Pin '+h.textContent+' to favourites');b.setAttribute('aria-pressed',FAV.some(f=>f.k==k));b.textContent=FAV.some(f=>f.k==k)?'★':'☆';
-  const hh=h.closest('.hh');if(hh){(hh.querySelector('.cb')||hh).prepend(b)}else{const w=document.createElement('div');w.className='hh';h.replaceWith(w);w.append(h,b)}})}
+  const hh=h.closest('.hh');if(hh){const cb=hh.querySelector('.cb');cb?cb.prepend(b):hh.insertBefore(b,h.nextSibling)}else{const w=document.createElement('div');w.className='hh';h.replaceWith(w);w.append(h,b)}})}
 function renderFavs(){const el=$('#favs');el.hidden=!FAV.length;el.innerHTML=FAV.map(f=>`<button class=btn data-go="${esc(f.k)}">★ ${esc(f.t)}</button>`).join('');$$('[data-fav]').forEach(b=>{const on=FAV.some(f=>f.k==b.dataset.fav);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'})}
 function goCard(k){const tab=k.split(':')[0];if(location.hash.slice(1)!=tab)location.hash=tab;else show();setTimeout(()=>{const sec=$$('.pane .card').find(s=>s.querySelector('h3')&&cardKey(s)==k);if(sec){sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash')}},60)}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-fav]');if(f){const k=f.dataset.fav,i=FAV.findIndex(x=>x.k==k);if(i>=0)FAV.splice(i,1);else FAV.push({k,t:f.closest('.card').querySelector('h3').textContent});store.set('favs',FAV);renderFavs();return}

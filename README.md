@@ -10,6 +10,7 @@ The full Everything Calculator as a native Android app. It works offline (fonts 
 - **Quick Settings tiles**: add *Calculator* and *Floating calc* from the edit menu of your notification shade
 - **Camera maths**: tap **Scan** on the Scientific tab and photograph a written sum or a receipt. Text is read on the phone (Google ML Kit), nothing is uploaded
 - **Live exchange rates** on the Finance tab (ExchangeRate-API, refreshed hourly)
+- **Voice input**: tap the microphone in the search bar and ask, e.g. “18 percent of 240”
 - **Haptic key clicks**: turn on *Vibrate on key press* in Settings
 - Light and dark mode follow your phone; the back button moves between tabs
 

@@ -22,6 +22,23 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Self-test the calculator
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          node ci/selftest.mjs
+
+      - name: Bundle fonts for offline use
+        run: |
+          mkdir -p /tmp/fonts app/src/main/assets/fonts && cd /tmp/fonts
+          npm pack @fontsource-variable/geist@5 @fontsource-variable/geist-mono@5 --silent
+          for f in *.tgz; do tar xzf "$f" && mv package "${f%.tgz}"; done
+          cp $(ls */files/geist-latin-wght-normal.woff2 | head -1) "$GITHUB_WORKSPACE/app/src/main/assets/fonts/geist.woff2"
+          cp $(ls */files/geist-mono-latin-wght-normal.woff2 | head -1) "$GITHUB_WORKSPACE/app/src/main/assets/fonts/geist-mono.woff2"
+          ls -la "$GITHUB_WORKSPACE/app/src/main/assets/fonts"
 
       - name: Load signing key
         if: env.HAS_KEY == 'true'

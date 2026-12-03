@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.view.HapticFeedbackConstants
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -34,6 +35,23 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var web: WebView
     private var photoUri: Uri? = null
+
+    private val speech = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        val text = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: ""
+        js("window.onVoice&&window.onVoice(${JSONObject.quote(text)})")
+    }
+
+    private fun listen() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Ask a calculation")
+        try {
+            speech.launch(i)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Voice input isn\u2019t available on this phone", Toast.LENGTH_LONG).show()
+            js("window.onVoice&&window.onVoice('')")
+        }
+    }
 
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = photoUri
@@ -211,6 +229,9 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun scan() = runOnUiThread { startScan() }
+
+        @JavascriptInterface
+        fun listen() = runOnUiThread { this@MainActivity.listen() }
 
         @JavascriptInterface
         fun checkUpdate() = runOnUiThread { checkUpdates(manual = true) }
