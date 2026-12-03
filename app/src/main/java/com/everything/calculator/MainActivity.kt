@@ -87,11 +87,15 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) web.loadUrl(BASE + (if (tab != null) "#$tab" else "")) else web.restoreState(savedInstanceState)
         if (intent?.getBooleanExtra(EXTRA_BUBBLE, false) == true) startBubble()
 
-        checkUpdates(manual = false)
-
         onBackPressedDispatcher.addCallback(this) {
             if (web.canGoBack()) web.goBack() else finish()
         }
+    }
+
+    /** Runs on every launch and every return to the app, not just a cold start. */
+    override fun onResume() {
+        super.onResume()
+        checkUpdates(manual = false)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -126,7 +130,7 @@ class MainActivity : ComponentActivity() {
     private fun checkUpdates(manual: Boolean) {
         val prefs = getSharedPreferences("updates", MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (!manual && now - prefs.getLong("last", 0) < 4 * 3600_000L) return
+        if (!manual && now - prefs.getLong("last", 0) < 30 * 60_000L) return
         prefs.edit().putLong("last", now).apply()
         Thread {
             val pageUpdated = WebContent.refresh(this)

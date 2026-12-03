@@ -27,7 +27,7 @@ ContextCompat.registerReceiver(context, object : BroadcastReceiver() {
 ```
 
 ## Updates
-- **App updates:** every push to `main` builds a signed APK and publishes it as a GitHub release (v1.N). The app checks for new releases when it opens (at most every 4 hours, or tap **Check for updates** in Settings) and offers a one-tap download and install.
+- **App updates:** every push to `main` builds a signed APK and publishes it as a GitHub release (v1.N). The app checks for new releases when it opens (each time you open or return to it, at most every 30 minutes, or tap **Check for updates** in Settings) and offers a one-tap download and install.
 - **Calculator updates without reinstalling:** the app also downloads the newest `app/src/main/assets/index.html` from this repository and uses it the next time it opens. Each page carries a `calc-build` number; the higher number wins, so a newer APK always beats an older download.
 - **Signing:** releases are signed with the permanent key stored in the `SIGNING_KEYSTORE` and `SIGNING_PASSWORD` repository secrets, so each version installs over the last and keeps your data. Without those secrets the build still runs but skips publishing a release.
 
