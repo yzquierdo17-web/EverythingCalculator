@@ -12,9 +12,13 @@ private const val REPO = "yzquierdo17-web/everythingcalculator"
 
 private fun get(url: String): String {
     val c = URL(url).openConnection() as HttpURLConnection
-    c.connectTimeout = 8000
+    c.connectTimeout = 10000
     c.readTimeout = 15000
-    c.setRequestProperty("Accept", "application/vnd.github+json")
+    c.instanceFollowRedirects = true
+    c.setRequestProperty("User-Agent", "EverythingCalculator/${BuildConfig.VERSION_NAME} (Android)")
+    c.setRequestProperty("Accept", "application/json")
+    val code = c.responseCode
+    if (code !in 200..299) throw java.io.IOException("HTTP $code")
     return c.inputStream.bufferedReader().use { it.readText() }
 }
 
@@ -22,7 +26,25 @@ private fun get(url: String): String {
 object AppUpdates {
     data class Release(val code: Int, val name: String, val notes: String, val url: String)
 
+    /** Why the last check failed, shown to the user. */
+    @Volatile var lastError = ""
+
+    /**
+     * Reads latest.json from the newest release. This is a plain download from github.com,
+     * so it is not subject to the GitHub API's 60-requests-an-hour limit that phones on
+     * shared mobile-network addresses often hit. Falls back to the API if needed.
+     */
     fun latest(): Release? = try {
+        val j = JSONObject(get("https://github.com/$REPO/releases/latest/download/latest.json"))
+        val name = j.getString("name")
+        lastError = ""
+        Release(j.getInt("code"), name, j.optString("notes"), "https://github.com/$REPO/releases/download/v$name/${j.getString("apk")}")
+    } catch (e: Exception) {
+        lastError = e.message ?: e.javaClass.simpleName
+        latestFromApi()
+    }
+
+    private fun latestFromApi(): Release? = try {
         val j = JSONObject(get("https://api.github.com/repos/$REPO/releases/latest"))
         val tag = j.getString("tag_name")
         val run = tag.removePrefix("v").substringAfter("1.").toIntOrNull()
@@ -32,8 +54,9 @@ object AppUpdates {
             val a = assets.getJSONObject(i)
             if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url")
         }
-        if (run == null || url == null) null else Release(run + 10, tag.removePrefix("v"), j.optString("body"), url)
+        if (run == null || url == null) null else Release(run + 10, tag.removePrefix("v"), j.optString("body"), url).also { lastError = "" }
     } catch (e: Exception) {
+        lastError = (if (lastError.isNotEmpty()) "$lastError; " else "") + "API: " + (e.message ?: e.javaClass.simpleName)
         null
     }
 }

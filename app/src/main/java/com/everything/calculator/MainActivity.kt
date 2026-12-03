@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
                 } else if (pageUpdated) {
                     Toast.makeText(this, "Calculator updated. It will load next time you open the app.", Toast.LENGTH_LONG).show()
                 } else if (manual) {
-                    Toast.makeText(this, if (r == null) "Couldn\u2019t check for updates. Are you online?" else "You\u2019re up to date (${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, if (r == null) "Couldn\u2019t check for updates (${AppUpdates.lastError.take(80)})" else "You\u2019re up to date (${BuildConfig.VERSION_NAME})", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()

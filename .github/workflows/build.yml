@@ -49,8 +49,16 @@ jobs:
       - name: Build
         run: chmod +x gradlew && ./gradlew assembleRelease
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk "EverythingCalculator-1.${{ github.run_number }}.apk"
+      - name: Name the APK and write latest.json
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "EverythingCalculator-1.${{ github.run_number }}.apk"
+          git log -1 --pretty=%B | python3 -c "
+          import json, sys
+          lines = [l for l in sys.stdin.read().splitlines() if not l.startswith(('Co-Authored-By', 'Claude-Session'))]
+          n = int('${{ github.run_number }}')
+          json.dump({'code': n + 10, 'name': f'1.{n}', 'apk': f'EverythingCalculator-1.{n}.apk', 'notes': '\\n'.join(lines).strip()}, open('latest.json', 'w'))
+          "
+          cat latest.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -64,5 +72,7 @@ jobs:
           tag_name: v1.${{ github.run_number }}
           name: Everything Calculator 1.${{ github.run_number }}
           body: ${{ github.event.head_commit.message }}
-          files: EverythingCalculator-*.apk
+          files: |
+            EverythingCalculator-*.apk
+            latest.json
           make_latest: true
