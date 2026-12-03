@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026120301"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -195,6 +195,8 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
     <div class=row style="margin:8px 0"><button class="btn pri" id=st_bk>Copy backup code</button></div>
     <label>Restore from a backup code<textarea id=st_rt rows=3 spellcheck=false></textarea></label>
     <div class=row><button class=btn id=st_rs>Restore</button><button class=btn id=st_rst>Reset everything</button></div><p class=note id=st_msg></p></section>
+  <section class=card><h3>About</h3><dl class=out id=st_ab></dl><div class=row style="margin-top:8px"><button class="btn pri" id=st_up hidden>Check for updates</button></div>
+    <p class=note>The app checks for updates on its own when it opens. Calculator improvements arrive without reinstalling; new phone features come as a one-tap app update.</p></section>
 </div></section>
 <section class=pane id=p-everyday><div class=grid id=g-every></div></section>
 <section class=pane id=p-convert>
@@ -1259,6 +1261,9 @@ $('#st_bk').addEventListener('click',e=>{const o={};try{for(let i=0;i<localStora
 $('#st_rs').addEventListener('click',()=>{const t=$('#st_rt').value.trim();try{if(!t.startsWith('EC1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));let n=0;for(const k in o)if(k.startsWith('calc:')){localStorage.setItem(k,o[k]);n++}$('#st_msg').textContent=`Restored ${n} items. Reloading…`;setTimeout(()=>location.reload(),600)}catch(e){$('#st_msg').textContent='That isn’t a valid backup code.'}});
 let rstArm=0;$('#st_rst').addEventListener('click',e=>{if(Date.now()-rstArm>4000){rstArm=Date.now();e.currentTarget.textContent='Tap again to erase everything';return}try{Object.keys(localStorage).filter(k=>k.startsWith('calc:')).forEach(k=>localStorage.removeItem(k))}catch(x){}location.reload()});
 applyST();
+
+{const bn=document.querySelector('meta[name=calc-build]').content;$('#st_ab').innerHTML=row('Calculator build',bn)+row('Tools',String($$('.pane .card h3').length))+(window.Android&&window.Android.version?row('App version',window.Android.version()):'');
+  if(window.Android&&window.Android.checkUpdate){$('#st_up').hidden=false;$('#st_up').addEventListener('click',()=>window.Android.checkUpdate())}}
 
 /* ---------- favourites & search ---------- */
 let FAV=store.get('favs',[]);

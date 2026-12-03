@@ -1,6 +1,7 @@
 package com.everything.calculator
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) web.loadUrl(BASE + (if (tab != null) "#$tab" else "")) else web.restoreState(savedInstanceState)
         if (intent?.getBooleanExtra(EXTRA_BUBBLE, false) == true) startBubble()
 
+        checkUpdates(manual = false)
+
         onBackPressedDispatcher.addCallback(this) {
             if (web.canGoBack()) web.goBack() else finish()
         }
@@ -101,6 +104,84 @@ class MainActivity : ComponentActivity() {
         moveTaskToBack(true)
     }
 
+    /** Looks for a newer APK (GitHub release) and a newer calculator page, at most every few hours. */
+    private fun checkUpdates(manual: Boolean) {
+        val prefs = getSharedPreferences("updates", MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (!manual && now - prefs.getLong("last", 0) < 4 * 3600_000L) return
+        prefs.edit().putLong("last", now).apply()
+        Thread {
+            val pageUpdated = WebContent.refresh(this)
+            val r = AppUpdates.latest()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (r != null && r.code > BuildConfig.VERSION_CODE) {
+                    AlertDialog.Builder(this)
+                        .setTitle("Update available: ${r.name}")
+                        .setMessage(r.notes.lineSequence().take(12).joinToString("\n").ifBlank { "A new version is ready to install." })
+                        .setPositiveButton("Update") { _, _ -> download(r) }
+                        .setNegativeButton("Later", null)
+                        .show()
+                } else if (pageUpdated) {
+                    Toast.makeText(this, "Calculator updated. It will load next time you open the app.", Toast.LENGTH_LONG).show()
+                } else if (manual) {
+                    Toast.makeText(this, if (r == null) "Couldn\u2019t check for updates. Are you online?" else "You\u2019re up to date (${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun download(r: AppUpdates.Release) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(this, "Allow installs from Everything Calculator, then tap Update again", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        val dlg = AlertDialog.Builder(this).setTitle("Downloading ${r.name}").setMessage("Starting\u2026").setCancelable(false).show()
+        Thread {
+            val f = File(File(cacheDir, "updates").apply { mkdirs() }, "update.apk")
+            val ok = try {
+                val c = URL(r.url).openConnection() as HttpURLConnection
+                c.connectTimeout = 10000
+                c.readTimeout = 30000
+                val total = c.contentLengthLong
+                c.inputStream.use { input ->
+                    f.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        var done = 0L
+                        var shown = -1
+                        while (true) {
+                            val n = input.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            done += n
+                            val pct = if (total > 0) (done * 100 / total).toInt() else -1
+                            if (pct != shown) {
+                                shown = pct
+                                runOnUiThread { dlg.setMessage(if (pct >= 0) "$pct%" else "${done / 1024} KB") }
+                            }
+                        }
+                    }
+                }
+                true
+            } catch (e: Exception) {
+                false
+            }
+            runOnUiThread {
+                dlg.dismiss()
+                if (ok) {
+                    val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+                    startActivity(
+                        Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                } else {
+                    Toast.makeText(this, "Download failed. Try again later.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
     private fun startScan() {
@@ -131,6 +212,12 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun scan() = runOnUiThread { startScan() }
 
+        @JavascriptInterface
+        fun checkUpdate() = runOnUiThread { checkUpdates(manual = true) }
+
+        @JavascriptInterface
+        fun version(): String = "${BuildConfig.VERSION_NAME} (page ${WebContent.currentBuild(this@MainActivity)})"
+
         /** Fetches live exchange rates off the UI thread and hands the JSON back to the page. */
         @JavascriptInterface
         fun ratesAsync(base: String) {
@@ -160,9 +247,13 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_BUBBLE = "bubble"
         const val ACTION_RESULT = "com.everything.calculator.RESULT"
 
-        fun assetLoader(ctx: android.content.Context): WebViewAssetLoader =
-            WebViewAssetLoader.Builder()
-                .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(ctx))
+        fun assetLoader(ctx: android.content.Context): WebViewAssetLoader {
+            val assets = WebViewAssetLoader.AssetsPathHandler(ctx)
+            return WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", WebViewAssetLoader.PathHandler { path ->
+                    (if (path == "index.html") WebContent.responseIfNewer(ctx) else null) ?: assets.handle(path)
+                })
                 .build()
+        }
     }
 }
