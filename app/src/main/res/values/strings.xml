@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Everything Calculator</string>
+    <string name="widget_desc">Jump straight to any calculator</string>
+    <string name="sc_graph">Graph</string>
+    <string name="sc_convert">Convert</string>
+    <string name="sc_precision">Precision lab</string>
+    <string name="sc_worksheet">Worksheets</string>
+</resources>

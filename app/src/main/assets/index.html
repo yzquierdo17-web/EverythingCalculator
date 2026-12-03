@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everything Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a tool that is always ready
+IDEA: a machined bench calculator with swappable faceplates, one per kind of maths
+PICTURE: the live readout drawn huge above a tactile keypad; each faceplate shows its answer large
+COLOUR and TYPE: aluminium, black keys, one orange pointer for answers; Geist and Geist Mono
+LAYOUT: mode rail on top, readout, then controls; everything stacks to one column under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5a5e65,#9a9fa7);--ln:light-dark(#d3d5d9,#2e3136);--key:light-dark(#fff,#25282c);--op:light-dark(#1a1b1e,#3a3d43);--acc:#ff4f00;--acct:light-dark(#d23f00,#ff6a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding-inline:max(4vw,14px)}
+header{padding-top:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 14px;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px;background:var(--pn);border:1px solid var(--ln)}
+nav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding-bottom:48px}
+.pane{display:none}.pane.on{display:block}
+.screen{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:14px 18px 12px;margin-bottom:12px}
+#ex{width:100%;border:0;background:none;color:var(--mut);font:500 clamp(20px,3.6vw,28px)/1.25 'Geist Mono',monospace;text-align:right;outline:none;padding:0;min-height:0;margin:0}
+#pv{font:600 clamp(40px,9vw,72px)/1.05 Geist,sans-serif;text-align:right;letter-spacing:-.035em;overflow-wrap:anywhere;margin:4px 0 6px}
+#pv.err{color:var(--acct);font-size:clamp(24px,5vw,36px)}
+.hpr{font:500 17px/1.5 'Geist Mono',monospace;word-break:break-all;color:var(--acct);margin:10px 0 4px}.hpr:empty{display:none}
+.ok{color:#16a061}.bad{color:var(--acct)}
+.wsl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}@media(max-width:760px){.wsl{grid-template-columns:minmax(0,1fr)}}
+.wso{list-style:none;margin:0;padding:0;font:15px/1.4 'Geist Mono',monospace}.wso li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}.wso li.c{color:var(--mut);font-family:Geist,sans-serif}.wso .e{color:var(--mut);overflow-wrap:anywhere}.wso .r{text-align:right;font-weight:500;overflow-wrap:anywhere}.wso .x{color:var(--acct)}
+.cb{display:flex;gap:4px;flex:none}.cb button{min-height:36px;padding:0 10px;font-size:13px}
+.rpe{border-top:1px solid var(--ln);padding:12px 0}.rpe h4{margin:0;font-size:16px;font-weight:600}.rpe .note{margin:2px 0 6px}
+html.mini header,html.mini #p-scientific>.card{display:none}html.mini main{padding:8px}html.mini .pads{grid-template-columns:minmax(0,1fr)}html.mini .fk button{min-height:36px;font-size:13px}html.mini .nk button{min-height:48px;font-size:20px}html.mini #pv{font-size:40px}
+.exa{text-align:right;font:500 clamp(18px,3vw,22px)/1.2 'Geist Mono',monospace;color:var(--acct);margin:-2px 0 6px}.exa:empty{display:none}
+.steps{margin:12px 0 0;padding-left:24px}.steps:empty{display:none}.steps li{margin:0 0 10px;padding-left:2px}
+.steps b{display:block;font-weight:500;font-size:14px;color:var(--mut)}.steps span{font:16px/1.4 'Geist Mono',monospace;overflow-wrap:anywhere}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:13px;flex-wrap:wrap}
+.meta button{min-height:32px;font-size:13px}
+.pads{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.kp{display:grid;gap:6px}
+.fk{grid-template-columns:repeat(6,minmax(0,1fr))}.nk{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kp button{min-height:46px;border:1px solid var(--ln);border-radius:12px;background:var(--key);color:var(--ink);font:500 15px Geist,sans-serif;cursor:pointer;padding:0 2px}
+.fk button{background:transparent}
+.fk button.on{background:var(--ink);color:var(--bg)}
+.nk button{min-height:60px;font-size:24px}
+.nk .o{background:var(--op);color:#fff;border-color:transparent}
+.nk .c{color:var(--acct)}
+.nk .eq{background:var(--acc);color:#fff;border-color:transparent;font-weight:600}
+.kp button:active{transform:translateY(1px);filter:brightness(.9)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:16px 16px 12px}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:600;line-height:1.2}
+.hh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:16px Geist,sans-serif;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--key);color:var(--ink);min-height:44px}
+textarea{font-family:'Geist Mono',monospace;resize:vertical}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.wide{grid-column:1/-1}
+dl.out{margin:8px 0 0;border-top:1px solid var(--ln);padding-top:6px}
+dl.out div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:5px 0}
+dl.out dt{color:var(--mut);font-size:14px;flex:none;max-width:55%}
+dl.out dd{margin:0;font-weight:500;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dl.out div.big dd{font-size:clamp(24px,4vw,30px);font-weight:600;color:var(--acct);letter-spacing:-.02em;line-height:1.1}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--ln);background:var(--key);color:var(--ink);font:500 15px Geist,sans-serif;cursor:pointer}
+.btn[aria-pressed=true],.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+#hl{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+#hl button{width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--ln);color:var(--ink);padding:10px 2px;font:15px 'Geist Mono',monospace;cursor:pointer;min-height:44px}
+#hl b{display:block;font:600 20px Geist,sans-serif}
+.gl{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:12px;align-items:start}
+.fig{position:relative;min-height:440px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;overflow:hidden;touch-action:none;cursor:grab}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);min-height:40px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink);min-height:44px;margin:0 0 6px}.chk input{width:22px;min-height:22px;margin:0;accent-color:var(--acc)}
+.cv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.cv .btn{margin-bottom:8px}
+.bigres{font:600 clamp(34px,7vw,56px)/1.08 Geist,sans-serif;letter-spacing:-.03em;margin:8px 0 2px;overflow-wrap:anywhere}
+.bigres small{font-size:.42em;color:var(--mut);font-weight:500;letter-spacing:0}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.bits button{min-height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--key);color:var(--mut);font:500 15px 'Geist Mono',monospace;cursor:pointer}
+.bits button.one{background:var(--ink);color:var(--bg)}
+.mxw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mx{display:grid;gap:4px}.mx input{text-align:right;padding:8px 6px;margin:0}
+.scroll{overflow-x:auto}
+table.mt{border-collapse:collapse;border-inline:2px solid var(--ink);margin:6px 0}
+table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:900px){.bits{grid-template-columns:repeat(16,minmax(0,1fr))}}
+@media(max-width:760px){.pads,.gl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cv{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.cv label:first-child{grid-column:1/-1}.mxw{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}.nk button{min-height:56px}.f3{gap:0 6px}}
+@media(prefers-reduced-motion:reduce){.kp button:active{transform:none}}
+</style></head><body>
+<header><h1>Everything Calculator</h1><nav id=nav aria-label="Calculator modes"></nav></header>
+<main>
+<section class=pane id=p-scientific>
+  <div class=screen>
+    <input id=ex inputmode=none autocomplete=off spellcheck=false aria-label="Expression" placeholder="0">
+    <div id=pv aria-live=polite>0</div><div id=exa class=exa></div>
+    <div class=meta><span id=mt></span><span class=row><button class=btn id=bub hidden>Float</button><button class=btn id=cp>Copy</button></span></div>
+  </div>
+  <div class=pads>
+    <div class="kp fk" id=fk></div>
+    <div class="kp nk" id=nk></div>
+  </div>
+  <section class=card style="margin-top:12px"><div class=hh><h3>History</h3><button class=btn id=hclr>Clear</button></div><ol id=hl></ol><p class=note>Type with a keyboard too. Works with sin, cos, tan, ln, log(x,base), √, ∛, root(x,n), nCr, nPr, gcd, lcm, mod, abs, floor, ceil, round, min, max, hypot, gamma, π, e, φ, ans and M. Implicit multiplication like 2π or 3(4+1) is fine.</p></section>
+</section>
+
+<section class=pane id=p-graph>
+  <div class=gl>
+    <div><div class=fig id=gfig><canvas id=gc></canvas></div><p class=note id=gro></p></div>
+    <section class=card><h3>Functions of x</h3><div id=gin></div>
+      <div class=f2><label>a = <b id=gav></b><input type=range id=ga min=-10 max=10 step=0.1 aria-label="Slider a"></label><label>b = <b id=gbv></b><input type=range id=gb min=-10 max=10 step=0.1 aria-label="Slider b"></label></div>
+      <label class=chk><input type=checkbox id=gkp checked> Mark roots, peaks and crossings</label>
+      <div class=row><button class=btn id=gzi aria-label="Zoom in">Zoom in</button><button class=btn id=gzo aria-label="Zoom out">Zoom out</button><button class=btn id=grs>Reset</button></div>
+      <p class=note>Graphs use radians. Use a and b in any function, then drag the sliders to animate it.</p>
+      <h3 style="margin-top:16px">Key points in view</h3><dl class=out id=gkl></dl></section>
+  </div>
+</section>
+
+<section class=pane id=p-algebra><div class=grid id=g-alg></div></section>
+<section class=pane id=p-precision><div class=grid>
+  <section class=card><h3>High-precision calculator</h3>
+    <label>Expression<input id=hpe autocomplete=off spellcheck=false></label>
+    <div class=f2><label>Significant digits<select id=hpd><option>20</option><option selected>50</option><option>100</option><option>250</option><option>1000</option></select></label><label>Angles<select id=hpa><option>Radians</option><option>Degrees</option></select></label></div>
+    <div class=hpr id=hpr></div><dl class=out id=hpo></dl>
+    <div class=row style="margin-top:8px"><button class=btn id=hpcp>Copy all digits</button></div>
+    <p class=note>Exact integer and decimal arithmetic with up to 1000 significant digits, using 20 hidden guard digits. Supports + − × ÷ ^ ! %, sqrt, cbrt, root, exp, ln, log, sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, nCr, π, e, φ.</p></section>
+  <div id=g-prec style="display:contents"></div>
+  <section class=card><div class=hh><h3>Self-test</h3><button class="btn pri" id=strun>Run</button></div><dl class=out id=sto></dl><ol class=steps id=stl></ol>
+    <p class=note>Checks every engine against known reference answers: π, e, √2 and ln 2 to 50 digits, exact factorials, unit conversions, CODATA constants, algebra, statistics and matrices.</p></section>
+</div></section>
+<section class=pane id=p-worksheet><div class=wsl>
+  <section class=card><div class=hh><h3>Worksheet</h3><div class=row><select id=wss aria-label="Choose worksheet" style="width:auto;margin:0"></select></div></div>
+    <div class=f2><label>Name<input id=wsn autocomplete=off></label><label>Mode<select id=wsm><option>Numbers, radians</option><option>Numbers, degrees</option><option>Units</option></select></label></div>
+    <label>Lines<textarea id=wst rows=14 spellcheck=false></textarea></label>
+    <div class=row><button class=btn id=wsnew>New</button><button class=btn id=wsdup>Duplicate</button><button class=btn id=wsdel>Delete</button></div>
+    <p class=note>One calculation per line. Write <b>name = expression</b> to save a variable and use it on later lines. Lines starting with # are notes. In Units mode, add “to unit” to convert, e.g. <b>T to min</b>. Variables override unit names with the same letters.</p></section>
+  <section class=card><div class=hh><h3>Results</h3><div class=row><button class=btn data-wx=text>Copy text</button><button class=btn data-wx=csv>CSV</button><button class=btn data-wx=tex>LaTeX</button><button class=btn data-wx=rep>+ Report</button></div></div><ol class=wso id=wso></ol></section>
+</div></section>
+<section class=pane id=p-report><section class=card><div class=hh><h3>Report</h3><div class=row><button class=btn data-rx=text>Copy text</button><button class=btn data-rx=md>Markdown</button><button class=btn data-rx=csv>CSV</button><button class=btn id=rclr>Clear</button></div></div>
+  <div id=rpl></div><p class=note>Tap “+ Report” on any calculator card or worksheet to collect results here, with their inputs and the time they were calculated. Then copy everything into an email, document or spreadsheet.</p></section></section>
+<section class=pane id=p-convert>
+  <section class=card>
+    <div class=row id=ccat style="margin-bottom:12px"></div>
+    <div class=cv><label>Value<input id=cvv inputmode=decimal></label><label>From<select id=cf></select></label><button class=btn id=csw aria-label="Swap units">⇄</button><label>To<select id=ct></select></label></div>
+    <div class=bigres id=cres></div>
+    <dl class=out id=call></dl>
+  </section>
+</section>
+
+<section class=pane id=p-programmer>
+  <div class=grid>
+    <section class=card><h3>Values</h3>
+      <div class=f2><label>Input base<select id=pbs><option value=16>HEX</option><option value=10 selected>DEC</option><option value=8>OCT</option><option value=2>BIN</option></select></label>
+      <label>Word size<select id=pws><option>8</option><option>16</option><option selected>32</option><option>64</option></select></label>
+      <label class=wide>A<input id=pa autocomplete=off spellcheck=false></label><label class=wide>B<input id=pB autocomplete=off spellcheck=false></label></div>
+      <dl class=out id=pout></dl></section>
+    <section class=card><h3>Operation</h3><div class=row id=pops></div><dl class=out id=pres></dl>
+      <h3 style="margin-top:16px">Bits of A</h3><div class=bits id=pbits></div><p class=note>Tap a bit to flip it. Most significant bit first.</p></section>
+  </div>
+</section>
+
+<section class=pane id=p-finance><div class=grid id=g-fin></div></section>
+<section class=pane id=p-date><div class=grid id=g-date></div></section>
+<section class=pane id=p-stats><div class=grid id=g-stats></div></section>
+
+<section class=pane id=p-matrix>
+  <section class=card>
+    <div class=hh><h3>Matrices</h3><label style="margin:0;width:120px">Size<select id=mn><option>2</option><option selected>3</option><option>4</option></select></label></div>
+    <div class=mxw><div><p class=note>A</p><div class=mx id=mA></div></div><div><p class=note>B</p><div class=mx id=mB></div></div></div>
+    <div class=row id=mops style="margin-top:12px"></div>
+    <div id=mout style="margin-top:10px"></div>
+    <p class=note>A⁻¹×B solves the system A·X = B. Cells accept expressions like 1/3 or √2.</p>
+  </section>
+</section>
+
+<section class=pane id=p-complex><div class=grid id=g-cx></div></section>
+<section class=pane id=p-solve><div class=grid id=g-solve></div></section>
+<section class=pane id=p-science><div class=grid id=g-sci></div></section>
+<section class=pane id=p-aerospace><div class=grid id=g-aero></div></section>
+<section class=pane id=p-engineering><div class=grid id=g-eng></div></section>
+<section class=pane id=p-electronics><div class=grid id=g-el></div></section>
+<section class=pane id=p-numbers><div class=grid id=g-num></div></section>
+<section class=pane id=p-health><div class=grid id=g-health></div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MINI=new URLSearchParams(location.search).has('mini');if(MINI)document.documentElement.classList.add('mini');
+const store={get(k,d){try{const v=localStorage.getItem('calc:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('calc:'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PI=Math.PI;
+function fmt(v){if(typeof v!=='number')return String(v);if(isNaN(v))return 'Undefined';if(!isFinite(v))return v>0?'∞':'−∞';if(v===0)return '0';const a=Math.abs(v);if(a>=1e15||a<1e-7)return v.toExponential(9).replace(/\.?0+e/,'e').replace('e+','e');return Number(v.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10})}
+const raw=v=>isFinite(v)?String(Number(v.toPrecision(12))):'';
+const F=v=>isFinite(v)?fmt(v):'—';
+const money=v=>isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const row=(a,b,big)=>`<div class="${big?'big':''}"><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`;
+const sup=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const sub=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=s=>{const p=String(s).split('-').map(Number);return p.length==3&&p.every(isFinite)?new Date(p[0],p[1]-1,p[2]):null};
+const longDate=d=>d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+/* ---------- maths engine ---------- */
+function gamma(z){if(z<.5)return PI/(Math.sin(PI*z)*gamma(1-z));z-=1;const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];let x=c[0];for(let i=1;i<9;i++)x+=c[i]/(z+i);const t=z+7.5;return Math.sqrt(2*PI)*Math.pow(t,z+.5)*Math.exp(-t)*x}
+function fact(n){if(Number.isInteger(n)){if(n<0)return NaN;if(n>170)return Infinity;let r=1;for(let i=2;i<=n;i++)r*=i;return r}return gamma(n+1)}
+const gcd2=(a,b)=>{a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b)[a,b]=[b,a%b];return a};
+const mn=s=>String(s).replace(/-/g,'−');
+function fracOf(x,maxD=10000){if(!isFinite(x))return null;const[n,d]=toFrac(x);if(d>maxD||Math.abs(n)>1e12||Math.abs(n/d-x)>1e-10*Math.max(1,Math.abs(x)))return null;return[n,d]}
+const rs=v=>{const q=fracOf(v);return mn(q?(q[1]==1?String(q[0]):q[0]+'/'+q[1]):fmt(v))};
+const sqp=n=>{let k=1;for(let i=2;i*i<=n;i++)while(n%(i*i)==0){k*=i;n/=i*i}return[k,n]};
+function exact(v){if(!isFinite(v)||Number.isInteger(v)||Math.abs(v)>1e9)return '';let q=fracOf(v,1000);if(q&&Math.abs(q[0])<1e6)return rs(v);
+  q=fracOf(v/PI,1000);if(q)return mn((q[0]<0?'-':'')+(Math.abs(q[0])==1?'':Math.abs(q[0]))+'π'+(q[1]>1?'/'+q[1]:''));
+  q=fracOf(v*v,10000);if(q&&q[0]*q[1]<1e10){let[k,m]=sqp(q[0]*q[1]),d=q[1];const g=gcd2(k,d);k/=g;d/=g;return mn((v<0?'-':'')+(k==1?'':k)+'√'+m+(d>1?'/'+d:''))}
+  for(let d=1;d<=12;d++)for(const c of[2,3,5,6,7,10,11,13,15])for(let b=-12;b<=12;b++){if(!b)continue;const a=v*d-b*Math.sqrt(c);if(Math.abs(a-Math.round(a))<1e-9){let A=Math.round(a),B=b,D=d;const g=gcd2(gcd2(A,B),D);A/=g;B/=g;D/=g;
+    const bs=(Math.abs(B)==1?'':Math.abs(B))+'√'+c,core=A?`${A} ${B<0?'−':'+'} ${bs}`:(B<0?'−':'')+bs;return mn(D>1?(A?`(${core})/${D}`:core+'/'+D):core)}}
+  q=fracOf(v/Math.E,100);if(q)return mn((q[0]<0?'-':'')+(Math.abs(q[0])==1?'':Math.abs(q[0]))+'e'+(q[1]>1?'/'+q[1]:''));return ''}
+const ncr=(n,k)=>{if(k<0||k>n)return 0;k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const tr=(e,x)=>e.deg?x*PI/180:x,it=(e,x)=>e.deg?x*180/PI:x,sn=v=>Math.abs(v)<1e-14?0:v;
+const FN={sin:(e,x)=>sn(Math.sin(tr(e,x))),cos:(e,x)=>sn(Math.cos(tr(e,x))),tan:(e,x)=>{const r=tr(e,x);return Math.abs(Math.cos(r))<1e-15?NaN:sn(Math.tan(r))},
+sec:(e,x)=>1/Math.cos(tr(e,x)),csc:(e,x)=>1/Math.sin(tr(e,x)),cot:(e,x)=>1/Math.tan(tr(e,x)),
+asin:(e,x)=>it(e,Math.asin(x)),acos:(e,x)=>it(e,Math.acos(x)),atan:(e,x)=>it(e,Math.atan(x)),atan2:(e,y,x)=>it(e,Math.atan2(y,x)),
+sinh:(e,x)=>Math.sinh(x),cosh:(e,x)=>Math.cosh(x),tanh:(e,x)=>Math.tanh(x),asinh:(e,x)=>Math.asinh(x),acosh:(e,x)=>Math.acosh(x),atanh:(e,x)=>Math.atanh(x),
+ln:(e,x)=>Math.log(x),log:(e,x,b)=>b===undefined?Math.log10(x):Math.log(x)/Math.log(b),log2:(e,x)=>Math.log2(x),exp:(e,x)=>Math.exp(x),
+sqrt:(e,x)=>Math.sqrt(x),cbrt:(e,x)=>Math.cbrt(x),root:(e,x,n)=>x<0&&Math.abs(n%2)==1?-Math.pow(-x,1/n):Math.pow(x,1/n),
+abs:(e,x)=>Math.abs(x),floor:(e,x)=>Math.floor(x),ceil:(e,x)=>Math.ceil(x),round:(e,x,d=0)=>Math.round(x*10**d)/10**d,sign:(e,x)=>Math.sign(x),
+mod:(e,a,b)=>((a%b)+b)%b,min:(e,...a)=>Math.min(...a),max:(e,...a)=>Math.max(...a),hypot:(e,...a)=>Math.hypot(...a),
+gcd:(e,...a)=>a.reduce(gcd2),lcm:(e,...a)=>a.reduce((x,y)=>Math.abs(Math.round(x)*Math.round(y))/gcd2(x,y)),
+nCr:(e,n,r)=>ncr(n,r),nPr:(e,n,r)=>ncr(n,r)*fact(r),fact:(e,x)=>fact(x),gamma:(e,x)=>gamma(x),rand:()=>Math.random(),
+deg:(e,x)=>x*180/PI,rad:(e,x)=>x*PI/180};
+const CN={pi:PI,e:Math.E,phi:(1+Math.sqrt(5))/2,tau:2*PI};
+const NAMES=Object.keys(FN).concat(Object.keys(CN),['x','ans','M','a','b'],'abcdefghijklmnopqrst'.split('').map(c=>'_'+c)).sort((a,b)=>b.length-a.length);
+function tok(s,extra){const NM=extra&&extra.length?NAMES.concat(extra).sort((a,b)=>b.length-a.length):NAMES;s=s.replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/∛/g,'cbrt').replace(/τ/g,'tau').replace(/φ/g,'phi');
+  const t=[];let i=0;
+  while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+    let m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));if(m){t.push({t:'n',v:parseFloat(m[0]),s:m[0]});i+=m[0].length;continue}
+    m=/^[a-zA-Z_]+/.exec(s.slice(i));if(m){let w=m[0];i+=w.length;while(w){const n=NM.find(n=>w.startsWith(n));if(!n)throw 'Unknown “'+w+'”';t.push({t:'i',v:n});w=w.slice(n.length)}continue}
+    if('+-*/^()!,%'.includes(c)){t.push({t:'o',v:c});i++;continue}
+    throw 'Unexpected “'+c+'”'}
+  return t}
+function compile(src,extra){const t=tok(src,extra);if(!t.length)throw 'Empty';let i=0;const pk=()=>t[i];
+  function expr(){let n=term();while(pk()&&(pk().v=='+'||pk().v=='-')){const o=t[i++].v,r=term(),l=n;n=o=='+'?e=>l(e)+r(e):e=>l(e)-r(e)}return n}
+  function term(){let n=unary();for(;;){const p=pk();if(!p)break;if(p.v=='*'||p.v=='/'){i++;const r=unary(),l=n;n=p.v=='*'?e=>l(e)*r(e):e=>l(e)/r(e)}else if(p.t=='n'||p.t=='i'||p.v=='('){const r=power(),l=n;n=e=>l(e)*r(e)}else break}return n}
+  function unary(){const p=pk();if(p&&p.v=='-'){i++;const a=unary();return e=>-a(e)}if(p&&p.v=='+'){i++;return unary()}return power()}
+  function power(){const b=postfix();if(pk()&&pk().v=='^'){i++;const x=unary();return e=>Math.pow(b(e),x(e))}return b}
+  function postfix(){let n=primary();while(pk()&&(pk().v=='!'||pk().v=='%')){const o=t[i++].v,a=n;n=o=='!'?e=>fact(a(e)):e=>a(e)/100}return n}
+  function primary(){const p=t[i++];if(!p)throw 'Incomplete';
+    if(p.t=='n'){const v=p.v;return()=>v}
+    if(p.v=='('){const n=expr();if(pk()&&pk().v==')')i++;return n}
+    if(p.t=='i'){const k=p.v;
+      if(k in FN){let a=[];if(pk()&&pk().v=='('){i++;if(pk()&&pk().v!=')'){a.push(expr());while(pk()&&pk().v==','){i++;a.push(expr())}}if(pk()&&pk().v==')')i++}else a=[power()];const f=FN[k];return e=>f(e,...a.map(g=>g(e)))}
+      if(k in CN){const v=CN[k];return()=>v}
+      return e=>{if(!(k in e.v))throw 'Unknown '+k;return e.v[k]}}
+    throw 'Syntax error'}
+  const f=expr();if(i<t.length)throw 'Syntax error';return f}
+
+/* ---------- tabs ---------- */
+const TABS=[['scientific','Scientific'],['graph','Graph'],['algebra','Algebra & steps'],['precision','Precision lab'],['worksheet','Worksheets'],['report','Report'],['convert','Convert'],['programmer','Programmer'],['finance','Finance'],['date','Date & time'],['stats','Statistics'],['matrix','Matrix'],['complex','Complex'],['solve','Solve & calculus'],['science','Physics & chem'],['aerospace','Aerospace'],['engineering','Engineering'],['electronics','Electronics'],['numbers','Number tools'],['health','Health']];
+$('#nav').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}</a>`).join('');
+
+/* ---------- scientific ---------- */
+const S={deg:store.get('deg',true),ans:store.get('ans',0),M:store.get('M',0),hist:store.get('hist',[])};
+const ex=$('#ex'),pv=$('#pv');let caret=null;
+const env=()=>({deg:S.deg,v:{ans:S.ans,M:S.M,x:0}});
+const evalStr=s=>compile(s)(env());
+const SIP={p:1e-12,n:1e-9,u:1e-6,'µ':1e-6,m:1e-3,k:1e3,K:1e3,M:1e6,G:1e9,R:1,r:1};
+const num=s=>{s=String(s).replace(/(\d),(?=\d{3}(?!\d))/g,'$1').trim();if(!s)return NaN;let q=/^(-?[\d.]+(?:e-?\d+)?)\s*([pnuµmkKMG])$/.exec(s);if(q)return parseFloat(q[1])*SIP[q[2]];q=/^(\d+)([pnuµmkKMGRr])(\d+)$/.exec(s);if(q)return parseFloat(q[1]+'.'+q[3])*SIP[q[2]];try{return compile(s)({deg:false,v:{ans:S.ans,M:S.M,x:0}})}catch(e){return NaN}};
+function meta(){$('#mt').textContent=(S.deg?'Degrees':'Radians')+' · Ans '+fmt(S.ans)+(S.M?' · M '+fmt(S.M):'');const d=$('#fk [data-a="deg"]');if(d){d.textContent=S.deg?'DEG':'RAD';d.classList.toggle('on',!S.deg)}}
+const exa=$('#exa');
+function live(){const s=ex.value.trim();pv.classList.remove('err');exa.textContent='';if(!s){pv.textContent='0';return}try{const v=evalStr(s);pv.textContent=fmt(v);const x=exact(v);if(x)exa.textContent='= '+x}catch(e){pv.textContent='…'}}
+function ins(txt){const a=caret??ex.value.length;ex.value=ex.value.slice(0,a)+txt+ex.value.slice(a);caret=a+txt.length;try{ex.setSelectionRange(caret,caret)}catch(e){}live()}
+function renderHist(){$('#hl').innerHTML=S.hist.length?S.hist.map((h,i)=>`<li><button data-h="${i}">${esc(h.e)}<b>= ${esc(fmt(+h.r))}</b></button></li>`).join(''):'<li class=note>Your calculations will appear here.</li>'}
+function equals(){const s=ex.value.trim();if(!s)return;let v;try{v=evalStr(s)}catch(e){pv.textContent=typeof e=='string'&&e!='…'?e:'Syntax error';pv.classList.add('err');return}
+  if(!isFinite(v)){pv.textContent=fmt(v);return}
+  S.hist.unshift({e:s,r:raw(v)});S.hist=S.hist.slice(0,60);S.ans=v;store.set('hist',S.hist);store.set('ans',v);
+  ex.value=raw(v);caret=null;pv.textContent=fmt(v);const xe=exact(v);exa.textContent=xe?'= '+xe:'';renderHist();meta()}
+const FK=[['sin','sin('],['cos','cos('],['tan','tan('],['ln','ln('],['log','log('],['√','√('],
+['sin⁻¹','asin('],['cos⁻¹','acos('],['tan⁻¹','atan('],['eˣ','e^('],['10ˣ','10^('],['∛','∛('],
+['sinh','sinh('],['cosh','cosh('],['tanh','tanh('],['x²','^2'],['x³','^3'],['xʸ','^'],
+['π','π'],['e','e'],['n!','!'],['1/x','1/('],['|x|','abs('],['mod','mod('],
+['nCr','nCr('],['nPr','nPr('],['(','('],[')',')'],[',',','],['EE','E'],
+['DEG','@deg'],['MC','@mc'],['MR','@mr'],['M+','@mp'],['M−','@mm'],['Rand','rand()']];
+const NK=[['AC','@ac','c'],['⌫','@bs','c'],['%','%','o'],['÷','÷','o'],['7'],['8'],['9'],['×','×','o'],['4'],['5'],['6'],['−','−','o'],['1'],['2'],['3'],['+','+','o'],['0'],['.'],['Ans','ans'],['=','@eq','eq']];
+const keyHTML=k=>{const v=k[1]??k[0];return v[0]=='@'?`<button class="${k[2]||''}" data-a="${v.slice(1)}">${k[0]}</button>`:`<button class="${k[2]||''}" data-i="${esc(v)}">${k[0]}</button>`};
+$('#fk').innerHTML=FK.map(keyHTML).join('');$('#nk').innerHTML=NK.map(keyHTML).join('');
+const curVal=()=>{try{return evalStr(ex.value)}catch(e){return NaN}};
+const ACT={ac(){ex.value='';caret=0;live()},bs(){const a=caret??ex.value.length;if(a>0){ex.value=ex.value.slice(0,a-1)+ex.value.slice(a);caret=a-1}live()},eq:equals,
+  deg(){S.deg=!S.deg;store.set('deg',S.deg);meta();live()},mc(){S.M=0;store.set('M',0);meta()},mr(){ins(raw(S.M)||'0')},
+  mp(){const v=curVal();if(isFinite(v)){S.M+=v;store.set('M',S.M);meta()}},mm(){const v=curVal();if(isFinite(v)){S.M-=v;store.set('M',S.M);meta()}}};
+$('.pads').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)ACT[b.dataset.a]();else ins(b.dataset.i)});
+['click','keyup','select'].forEach(ev=>ex.addEventListener(ev,()=>{caret=ex.selectionStart}));
+ex.addEventListener('input',()=>{caret=ex.selectionStart;live()});
+ex.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();equals()}else if(e.key=='Escape')ACT.ac()});
+$('#hl').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;ex.value=S.hist[+b.dataset.h].e;caret=null;live()});
+$('#hclr').addEventListener('click',()=>{S.hist=[];store.set('hist',[]);renderHist()});
+$('#cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(raw(curVal())||pv.textContent);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Copy blocked'}setTimeout(()=>$('#cp').textContent='Copy',1200)});
+ex.value=store.get('ex','12×(3+4)÷√16');window.addEventListener('pagehide',()=>store.set('ex',ex.value));
+renderHist();meta();live();
+
+/* ---------- graph ---------- */
+const COL=['#ff4f00','#2f6fed','#16a061'];
+const G={cx:0,cy:0,sc:40,tx:null,src:store.get('gfs2',['a*sin(x)+b','x^2/4-2','']),fns:[],a:store.get('ga',3),b:store.get('gb',0),kp:store.get('gkp',true)};
+const gfig=$('#gfig'),gc=$('#gc');
+$('#gin').innerHTML=G.src.map((s,i)=>`<label><span class=sw style="background:${COL[i]}"></span>y${sub(i+1)} =<input id=g${i} value="${esc(s)}" autocomplete=off spellcheck=false placeholder="e.g. cos(x)"></label>`).join('');
+const mkf=s=>{const g=compile(s);return x=>g({deg:false,v:{x,ans:S.ans,M:S.M}})};
+function compG(){G.fns=G.src.map(s=>{if(!s.trim())return null;try{const g=compile(s),f=x=>{try{return g({deg:false,v:{x,a:G.a,b:G.b,ans:S.ans,M:S.M}})}catch(e){return NaN}};g({deg:false,v:{x:1,a:G.a,b:G.b,ans:0,M:0}});return f}catch(e){return null}})}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const lab=v=>String(+v.toPrecision(6));
+function drawG(){const W=gfig.clientWidth,H=gfig.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;gc.width=W*dpr;gc.height=H*dpr;const c=gc.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const dk=isDark(),sc=G.sc,X=x=>W/2+(x-G.cx)*sc,Y=y=>H/2-(y-G.cy)*sc,wx=p=>G.cx+(p-W/2)/sc;
+  const rs=(W<520?80:70)/sc,p10=10**Math.floor(Math.log10(rs)),st=[1,2,5,10].find(m=>m*p10>=rs)*p10;
+  const x0=Math.ceil(wx(0)/st)*st,x1=wx(W),y0=Math.ceil((G.cy-H/2/sc)/st)*st,y1=G.cy+H/2/sc;
+  c.lineWidth=1;c.strokeStyle=dk?'#2a2d32':'#e4e5e8';c.beginPath();
+  for(let x=x0;x<=x1;x+=st){const p=Math.round(X(x))+.5;c.moveTo(p,0);c.lineTo(p,H)}
+  for(let y=y0;y<=y1;y+=st){const p=Math.round(Y(y))+.5;c.moveTo(0,p);c.lineTo(W,p)}c.stroke();
+  const ax=Math.round(X(0))+.5,ay=Math.round(Y(0))+.5;c.strokeStyle=dk?'#6b7079':'#8d9199';c.beginPath();c.moveTo(0,ay);c.lineTo(W,ay);c.moveTo(ax,0);c.lineTo(ax,H);c.stroke();
+  c.fillStyle=dk?'#9a9fa7':'#5a5e65';c.font='12px Geist, sans-serif';c.textAlign='center';const ly=Math.min(Math.max(ay+16,16),H-6);
+  for(let x=x0;x<=x1;x+=st){if(Math.abs(x)<st/2)continue;c.fillText(lab(x),X(x),ly)}
+  c.textAlign='right';const lx=Math.min(Math.max(ax-6,40),W-6);
+  for(let y=y0;y<=y1;y+=st){if(Math.abs(y)<st/2)continue;c.fillText(lab(y),lx,Y(y)+4)}
+  const YS=G.fns.map(f=>{if(!f)return null;const a=new Float64Array(W+1);for(let p=0;p<=W;p++)a[p]=f(wx(p));return a});
+  YS.forEach((a,i)=>{if(!a)return;c.strokeStyle=COL[i];c.lineWidth=2.5;c.lineJoin='round';c.beginPath();let pen=false,py=0;
+    for(let p=0;p<=W;p++){const q=Y(a[p]);if(!isFinite(q)||Math.abs(q)>1e6){pen=false;continue}if(pen&&Math.abs(q-py)>H*1.5)pen=false;pen?c.lineTo(p,q):c.moveTo(p,q);pen=true;py=q}c.stroke()});
+  const K=[];
+  if(G.kp){const bis=(g,lo,hi)=>{let gl=g(lo);for(let j=0;j<60;j++){const m=(lo+hi)/2,gm=g(m);if(gl*gm<=0)hi=m;else{lo=m;gl=gm}}return(lo+hi)/2},tol=2/sc,vis=y=>y>=G.cy-H/2/sc&&y<=G.cy+H/2/sc;
+    YS.forEach((a,i)=>{if(!a)return;const f=G.fns[i];
+      for(let p=1;p<=W&&K.length<60;p++){const y0=a[p-1],y1=a[p];if(!isFinite(y0)||!isFinite(y1))continue;
+        if(y0==0||y0*y1<0){const r=y0==0?wx(p-1):bis(f,wx(p-1),wx(p));if(Math.abs(f(r))<tol)K.push({k:0,i,x:r,y:0})}
+        if(p<W){const y2=a[p+1];if(isFinite(y2)&&Math.abs(y0-y1)<H/sc&&Math.abs(y2-y1)<H/sc&&((y1>y0&&y1>=y2)||(y1<y0&&y1<=y2))){const mx=y1>y0;let lo=wx(p-1),hi=wx(p+1);for(let j=0;j<60;j++){const m1=lo+(hi-lo)/3,m2=hi-(hi-lo)/3;if(mx?f(m1)<f(m2):f(m1)>f(m2))lo=m1;else hi=m2}const r=(lo+hi)/2,yr=f(r);if(isFinite(yr)&&vis(yr))K.push({k:mx?1:2,i,x:r,y:yr})}}}});
+    for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const A=YS[i],B=YS[j];if(!A||!B)continue;const g=x=>G.fns[i](x)-G.fns[j](x);
+      for(let p=1;p<=W&&K.length<80;p++){const d0=A[p-1]-B[p-1],d1=A[p]-B[p];if(!isFinite(d0)||!isFinite(d1))continue;if(d0==0||d0*d1<0){const r=d0==0?wx(p-1):bis(g,wx(p-1),wx(p));if(Math.abs(g(r))<tol)K.push({k:3,i,j,x:r,y:G.fns[i](r)})}}}
+    K.forEach(o=>{const px=X(o.x),py=Y(o.y);if(!isFinite(py))return;c.beginPath();c.arc(px,py,o.k==3?6:5,0,7);c.fillStyle=dk?'#1c1e21':'#fff';c.fill();c.lineWidth=2.5;c.strokeStyle=o.k==3?(dk?'#ececee':'#111214'):COL[o.i];c.stroke()})}
+  const KN=['Root','Max','Min'],rx=v=>fmt(Math.abs(v)<1e-6*Math.max(1,W/sc)?0:+v.toPrecision(8));K.sort((p,q)=>p.k-q.k||p.x-q.x);
+  $('#gkl').innerHTML=!G.kp?row('Key points','Turned off'):K.length?K.slice(0,24).map(o=>o.k==3?row('y'+sub(o.i+1)+' meets y'+sub(o.j+1),`(${rx(o.x)}, ${rx(o.y)})`):row(KN[o.k]+' of y'+sub(o.i+1),o.k==0?'x = '+rx(o.x):`(${rx(o.x)}, ${rx(o.y)})`)).join(''):row('Key points','None in view');
+  let txt='Drag to pan · pinch or scroll to zoom · tap the graph to read values';
+  if(G.tx!=null){const px=X(G.tx);c.setLineDash([4,4]);c.strokeStyle=dk?'#9a9fa7':'#5a5e65';c.beginPath();c.moveTo(px,0);c.lineTo(px,H);c.stroke();c.setLineDash([]);
+    txt='x = '+fmt(G.tx);G.fns.forEach((f,i)=>{if(!f)return;let y;try{y=f(G.tx)}catch(e){y=NaN}txt+='  ·  y'+sub(i+1)+' = '+fmt(y);if(isFinite(Y(y))){c.fillStyle=COL[i];c.beginPath();c.arc(px,Y(y),5,0,7);c.fill()}})}
+  $('#gro').textContent=txt}
+const gro=new ResizeObserver(drawG);gro.observe(gfig);
+G.src.forEach((s,i)=>$('#g'+i).addEventListener('input',e=>{G.src[i]=e.target.value;store.set('gfs2',G.src);compG();drawG()}));
+const slid=()=>{$('#gav').textContent=fmt(G.a);$('#gbv').textContent=fmt(G.b)};$('#ga').value=G.a;$('#gb').value=G.b;$('#gkp').checked=G.kp;slid();
+['a','b'].forEach(k=>$('#g'+k).addEventListener('input',e=>{G[k]=+e.target.value;store.set('g'+k,G[k]);slid();drawG()}));
+$('#gkp').addEventListener('change',e=>{G.kp=e.target.checked;store.set('gkp',G.kp);drawG()});
+function zoomAt(f,px,py){const W=gfig.clientWidth,H=gfig.clientHeight,x0=G.cx+(px-W/2)/G.sc,y0=G.cy-(py-H/2)/G.sc;G.sc=Math.min(Math.max(G.sc*f,1e-4),1e7);G.cx=x0-(px-W/2)/G.sc;G.cy=y0+(py-H/2)/G.sc;drawG()}
+const PT=new Map();let moved=false,pdist=0;
+const dist=()=>{const [a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+gfig.addEventListener('pointerdown',e=>{gfig.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;if(PT.size==2)pdist=dist()});
+gfig.addEventListener('pointermove',e=>{const o=PT.get(e.pointerId);if(!o)return;
+  if(PT.size==1){const dx=e.clientX-o.x,dy=e.clientY-o.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){G.cx-=dx/G.sc;G.cy+=dy/G.sc;o.x=e.clientX;o.y=e.clientY;drawG()}}
+  else{o.x=e.clientX;o.y=e.clientY;const d=dist(),r=gfig.getBoundingClientRect(),[a,b]=[...PT.values()];if(pdist)zoomAt(d/pdist,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pdist=d;moved=true}});
+const pup=e=>{if(!PT.has(e.pointerId))return;if(!moved&&PT.size==1&&e.type=='pointerup'){const r=gfig.getBoundingClientRect();G.tx=G.cx+(e.clientX-r.left-gfig.clientWidth/2)/G.sc;drawG()}PT.delete(e.pointerId);pdist=0};
+gfig.addEventListener('pointerup',pup);gfig.addEventListener('pointercancel',pup);
+gfig.addEventListener('wheel',e=>{e.preventDefault();const r=gfig.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('#gzi').addEventListener('click',()=>zoomAt(1.5,gfig.clientWidth/2,gfig.clientHeight/2));
+$('#gzo').addEventListener('click',()=>zoomAt(1/1.5,gfig.clientWidth/2,gfig.clientHeight/2));
+$('#grs').addEventListener('click',()=>{G.cx=0;G.cy=0;G.sc=40;G.tx=null;drawG()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawG);
+new MutationObserver(drawG).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+compG();
+
+/* ---------- converter ---------- */
+const CU={Length:[['Millimetre','mm',1e-3],['Centimetre','cm',.01],['Metre','m',1],['Kilometre','km',1e3],['Inch','in',.0254],['Foot','ft',.3048],['Yard','yd',.9144],['Mile','mi',1609.344],['Nautical mile','nmi',1852],['Micrometre','µm',1e-6],['Light-year','ly',9.4607304725808e15]],
+Mass:[['Milligram','mg',1e-6],['Gram','g',1e-3],['Kilogram','kg',1],['Tonne','t',1e3],['Ounce','oz',.028349523125],['Pound','lb',.45359237],['Stone','st',6.35029318],['US ton','ton',907.18474],['Carat','ct',2e-4]],
+Volume:[['Millilitre','mL',1e-3],['Litre','L',1],['Cubic metre','m³',1e3],['Teaspoon (US)','tsp',.00492892159375],['Tablespoon (US)','tbsp',.01478676478125],['Fluid ounce (US)','fl oz',.0295735295625],['Cup (US)','cup',.2365882365],['Pint (US)','pt',.473176473],['Quart (US)','qt',.946352946],['Gallon (US)','gal',3.785411784],['Gallon (UK)','gal UK',4.54609],['Cubic foot','ft³',28.316846592]],
+Area:[['Square centimetre','cm²',1e-4],['Square metre','m²',1],['Square kilometre','km²',1e6],['Hectare','ha',1e4],['Square inch','in²',6.4516e-4],['Square foot','ft²',.09290304],['Square yard','yd²',.83612736],['Acre','ac',4046.8564224],['Square mile','mi²',2589988.110336]],
+Speed:[['Metre per second','m/s',1],['Kilometre per hour','km/h',1/3.6],['Mile per hour','mph',.44704],['Knot','kn',1852/3600],['Foot per second','ft/s',.3048],['Mach (sea level)','Mach',340.29],['Speed of light','c',299792458]],
+Time:[['Millisecond','ms',1e-3],['Second','s',1],['Minute','min',60],['Hour','h',3600],['Day','d',86400],['Week','wk',604800],['Month (average)','mo',2629746],['Year (average)','yr',31556952],['Decade','dec',315569520]],
+Data:[['Bit','bit',.125],['Byte','B',1],['Kilobyte','KB',1e3],['Megabyte','MB',1e6],['Gigabyte','GB',1e9],['Terabyte','TB',1e12],['Kibibyte','KiB',1024],['Mebibyte','MiB',1048576],['Gibibyte','GiB',1073741824],['Tebibyte','TiB',1099511627776]],
+Energy:[['Joule','J',1],['Kilojoule','kJ',1e3],['Calorie','cal',4.184],['Kilocalorie','kcal',4184],['Watt-hour','Wh',3600],['Kilowatt-hour','kWh',3.6e6],['BTU','BTU',1055.05585],['Electronvolt','eV',1.602176634e-19]],
+Power:[['Watt','W',1],['Kilowatt','kW',1e3],['Megawatt','MW',1e6],['Horsepower','hp',745.69987158],['BTU per hour','BTU/h',.29307107]],
+Pressure:[['Pascal','Pa',1],['Kilopascal','kPa',1e3],['Bar','bar',1e5],['Atmosphere','atm',101325],['PSI','psi',6894.757293],['mmHg','mmHg',133.322387],['inHg','inHg',3386.389]],
+Angle:[['Degree','°',PI/180],['Radian','rad',1],['Gradian','grad',PI/200],['Turn','turn',2*PI],['Arcminute','′',PI/10800],['Arcsecond','″',PI/648000]]};
+const CAT={};Object.entries(CU).forEach(([k,l])=>CAT[k]=l.map(([n,s,f])=>({n,s,to:v=>v*f,fr:v=>v/f})));
+CAT.Temperature=[{n:'Celsius',s:'°C',to:c=>c+273.15,fr:k=>k-273.15},{n:'Fahrenheit',s:'°F',to:f=>(f-32)*5/9+273.15,fr:k=>(k-273.15)*9/5+32},{n:'Kelvin',s:'K',to:k=>k,fr:k=>k},{n:'Rankine',s:'°R',to:r=>r*5/9,fr:k=>k*9/5}];
+CAT['Fuel economy']=[{n:'Kilometres per litre',s:'km/L',to:v=>v,fr:v=>v},{n:'Litres per 100 km',s:'L/100km',to:v=>100/v,fr:v=>100/v},{n:'Miles per gallon (US)',s:'mpg',to:v=>v*.425143707,fr:v=>v/.425143707},{n:'Miles per gallon (UK)',s:'mpg UK',to:v=>v*.35400619,fr:v=>v/.35400619}];
+const CK=['Length','Mass','Temperature','Volume','Area','Speed','Time','Data','Energy','Power','Pressure','Angle','Fuel economy'];
+const CDEF={Length:[3,7],Mass:[2,5],Volume:[1,9],Area:[1,5],Speed:[1,2],Time:[3,1],Data:[4,8],Energy:[3,5],Power:[1,3],Pressure:[3,4],Angle:[0,1],Temperature:[0,1],'Fuel economy':[2,1]};
+const C=store.get('conv',{c:'Length',a:3,b:7,v:'10'});if(!CAT[C.c])C.c='Length';
+$('#ccat').innerHTML=CK.map(k=>`<button class=btn data-c="${k}">${k}</button>`).join('');
+function convFill(){const l=CAT[C.c];const o=l.map((u,i)=>`<option value=${i}>${esc(u.n)} (${esc(u.s)})</option>`).join('');$('#cf').innerHTML=o;$('#ct').innerHTML=o;$('#cf').value=C.a;$('#ct').value=C.b;$$('#ccat button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==C.c))}
+function conv(){const l=CAT[C.c],v=num($('#cvv').value),k=l[C.a].to(v);C.v=$('#cvv').value;store.set('conv',C);
+  $('#cres').innerHTML=isFinite(v)?`${esc(F(l[C.b].fr(k)))} <small>${esc(l[C.b].s)}</small>`:'—';
+  $('#call').innerHTML=l.map((u,i)=>row(u.n,isFinite(v)?F(u.fr(k))+' '+u.s:'—',false)).join('')}
+$('#ccat').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;C.c=b.dataset.c;[C.a,C.b]=CDEF[C.c]||[0,1];convFill();conv()});
+$('#cf').addEventListener('change',e=>{C.a=+e.target.value;conv()});$('#ct').addEventListener('change',e=>{C.b=+e.target.value;conv()});
+$('#csw').addEventListener('click',()=>{[C.a,C.b]=[C.b,C.a];convFill();conv()});
+$('#cvv').addEventListener('input',conv);$('#cvv').value=C.v;convFill();conv();
+
+/* ---------- programmer ---------- */
+const PO=['AND','OR','XOR','NOT A','A << B','A >> B','A + B','A − B','A × B','A ÷ B','A mod B'];
+const PS=store.get('prog',{a:'200',b:'12',base:'10',w:'32',op:'AND'});
+const pa=$('#pa'),pB=$('#pB');pa.value=PS.a;pB.value=PS.b;$('#pbs').value=PS.base;$('#pws').value=PS.w;
+$('#pops').innerHTML=PO.map(o=>`<button class=btn data-o="${o}">${o}</button>`).join('');
+function pbig(s,b){s=s.trim().replace(/[\s_]/g,'').replace(/^0[xob]/i,'');if(!s)return 0n;const neg=s[0]=='-';if(neg)s=s.slice(1);const v=BigInt({16:'0x',8:'0o',2:'0b',10:''}[b]+s);return neg?-v:v}
+function prows(u,w,label){const sg=u>=(1n<<(w-1n))?u-(1n<<w):u;return row(label?label+' (DEC)':'DEC',sg.toString(),!!label)+row('HEX',u.toString(16).toUpperCase())+(sg!==u?row('DEC unsigned',u.toString()):'')+row('OCT',u.toString(8))+row('BIN',u.toString(2).padStart(Number(w),'0').replace(/(.{4})(?=.)/g,'$1 '))}
+function prog(){const b=+$('#pbs').value,w=BigInt($('#pws').value),mask=(1n<<w)-1n;PS.a=pa.value;PS.b=pB.value;PS.base=String(b);PS.w=String(w);store.set('prog',PS);
+  $$('#pops button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.o==PS.op));
+  let A,B;try{A=pbig(pa.value,b);B=pbig(pB.value,b)}catch(e){$('#pout').innerHTML=row('Error','Invalid digit for this base');$('#pres').innerHTML='';$('#pbits').innerHTML='';return}
+  const u=A&mask;$('#pout').innerHTML=prows(u,w,'A');
+  let R,err='';const sh=B&63n;
+  switch(PS.op){case'AND':R=A&B;break;case'OR':R=A|B;break;case'XOR':R=A^B;break;case'NOT A':R=~A;break;case'A << B':R=A<<sh;break;case'A >> B':R=(A&mask)>>sh;break;case'A + B':R=A+B;break;case'A − B':R=A-B;break;case'A × B':R=A*B;break;
+    case'A ÷ B':if(B==0n)err='Division by zero';else R=A/B;break;case'A mod B':if(B==0n)err='Division by zero';else R=A%B;break}
+  $('#pres').innerHTML=err?row('Result',err,true):prows(R&mask,w,'Result');
+  let h='';for(let i=Number(w)-1;i>=0;i--){const on=(u>>BigInt(i))&1n;h+=`<button class="${on?'one':''}" data-b="${i}" aria-label="Bit ${i}" title="Bit ${i}">${on}</button>`}$('#pbits').innerHTML=h}
+$('#pbits').addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t)return;const b=+$('#pbs').value,w=BigInt($('#pws').value);let u;try{u=pbig(pa.value,b)&((1n<<w)-1n)}catch(x){return}u^=1n<<BigInt(t.dataset.b);pa.value=u.toString(b).toUpperCase();prog()});
+$('#pops').addEventListener('click',e=>{const t=e.target.closest('[data-o]');if(!t)return;PS.op=t.dataset.o;prog()});
+$('#pbs').addEventListener('change',e=>{const ob=+PS.base,nb=+e.target.value;try{pa.value=pbig(pa.value,ob).toString(nb).toUpperCase();pB.value=pbig(pB.value,ob).toString(nb).toUpperCase()}catch(x){}prog()});
+[pa,pB].forEach(x=>x.addEventListener('input',prog));$('#pws').addEventListener('change',prog);prog();
+
+/* ---------- card builder ---------- */
+const CARDS={};
+function cards(host,list){list.forEach(c=>CARDS[c.k]=c);host.innerHTML=list.map(c=>`<section class=card><div class=hh><h3>${c.t}</h3><div class=cb><button class=btn data-cc="${c.k}">Copy</button><button class=btn data-cr="${c.k}">+ Report</button></div></div><div class="${c.cols==3?'f3':c.f.length>1?'f2':''}">${c.f.map(f=>{const id=c.k+'_'+f[0],d=typeof f[3]=='function'?f[3]():f[3],v=store.get('f:'+id,d),l=f[1];
+    if(f[2]=='s')return `<label>${l}<select id=${id}>${f[4].map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select></label>`;
+    if(f[2]=='a')return `<label class=wide>${l}<textarea id=${id} rows=5 spellcheck=false>${esc(v)}</textarea></label>`;
+    return `<label${f[2]=='t'?' class=wide':''}>${l}<input id=${id} type=${f[2]=='d'?'date':'text'}${f[2]=='n'?' inputmode=decimal':''} value="${esc(v)}" autocomplete=off spellcheck=false></label>`}).join('')}</div><dl class=out id=o_${c.k}></dl><ol class=steps id=s_${c.k}></ol>${c.n?`<p class=note>${c.n}</p>`:''}</section>`).join('');
+  list.forEach(c=>{const run=()=>{const v={};c.f.forEach(f=>{const el=$('#'+c.k+'_'+f[0]);store.set('f:'+c.k+'_'+f[0],el.value);v[f[0]]=f[2]=='n'?num(el.value):el.value});
+      let out,st=[];try{out=c.c(v)}catch(e){out=[['Error',typeof e=='string'?e:e.message]]}
+      if(!Array.isArray(out)){st=out.s||[];out=out.r}
+      $('#o_'+c.k).innerHTML=out.map((r,i)=>row(r[0],r[1],i==0&&!c.flat)).join('');
+      $('#s_'+c.k).innerHTML=st.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')};
+    c.f.forEach(f=>$('#'+c.k+'_'+f[0]).addEventListener(f[2]=='s'?'change':'input',run));run()})}
+
+/* finance */
+cards($('#g-fin'),[
+{k:'loan',t:'Loan or mortgage',f:[['p','Loan amount','n','250000'],['r','Interest (% per year)','n','6.5'],['y','Term (years)','n','30'],['x','Extra monthly payment','n','0']],c:v=>{const n=Math.round(v.y*12),i=v.r/1200,pay=i?v.p*i/(1-(1+i)**-n):v.p/n,ex=v.x||0;let b=v.p,m=0,int=0;while(b>0.005&&m<1200){const it=b*i;int+=it;b=b+it-pay-ex;m++}
+  return[['Monthly payment',money(pay)],['Total paid',money(pay*n)],['Total interest',money(pay*n-v.p)],...(ex>0?[['Paid off with extra in',Math.floor(m/12)+' y '+m%12+' m'],['Interest saved',money(pay*n-v.p-int)]]:[])]}},
+{k:'comp',t:'Compound interest and savings',f:[['p','Starting amount','n','10000'],['m','Monthly deposit','n','200'],['r','Return (% per year)','n','7'],['y','Years','n','20'],['k','Compounding','s','Monthly',['Yearly','Quarterly','Monthly','Daily']]],c:v=>{const kk={Yearly:1,Quarterly:4,Monthly:12,Daily:365}[v.k],rm=(1+v.r/100/kk)**(kk/12)-1,N=Math.min(Math.round(v.y*12),12000),md=v.m||0;let b=v.p;for(let j=0;j<N;j++)b=b*(1+rm)+md;const d=v.p+md*N;return[['Future value',money(b)],['Total deposited',money(d)],['Interest earned',money(b-d)]]}},
+{k:'tip',t:'Tip and split',f:[['b','Bill','n','84.50'],['t','Tip %','n','18'],['n','People','n','3']],c:v=>{const tp=v.b*v.t/100,n=v.n||1;return[['Each person pays',money((v.b+tp)/n)],['Tip',money(tp)],['Total',money(v.b+tp)]]}},
+{k:'disc',t:'Discount and sales tax',f:[['p','Price','n','120'],['d','Discount %','n','25'],['x','Sales tax %','n','8']],c:v=>{const s=v.p*(1-v.d/100),t=s*(v.x||0)/100;return[['You pay',money(s+t)],['Sale price before tax',money(s)],['You save',money(v.p-s)],['Tax',money(t)]]}},
+{k:'pct',t:'Percentages',f:[['a','A','n','15'],['b','B','n','80']],c:v=>[['A% of B',F(v.a*v.b/100)],['A is what % of B',F(v.a/v.b*100)+'%'],['Change from A to B',F((v.b-v.a)/Math.abs(v.a)*100)+'%'],['B increased by A%',F(v.b*(1+v.a/100))],['B decreased by A%',F(v.b*(1-v.a/100))]]},
+{k:'marg',t:'Profit margin and markup',f:[['c','Cost','n','40'],['p','Selling price','n','65']],c:v=>[['Profit',money(v.p-v.c)],['Margin',F((v.p-v.c)/v.p*100)+'%'],['Markup',F((v.p-v.c)/v.c*100)+'%']]},
+{k:'pay',t:'Pay converter',f:[['h','Hourly rate','n','25'],['w','Hours per week','n','40']],c:v=>[['Per year',money(v.h*v.w*52)],['Per month',money(v.h*v.w*52/12)],['Per week',money(v.h*v.w)],['Per day (5-day week)',money(v.h*v.w/5)]]},
+{k:'fx',t:'Currency',f:[['a','Amount','n','100'],['r','1 unit equals (rate)','n','0.92']],n:'Live exchange rates can’t load here, so enter today’s rate.',c:v=>[['Converted',money(v.a*v.r)],['Reverse rate',F(1/v.r)],['Back-converted',money(v.a/v.r)]]},
+{k:'roi',t:'Return on investment',f:[['i','Amount invested','n','5000'],['f','Final value','n','7200'],['y','Years held','n','3']],c:v=>[['Total return',F((v.f-v.i)/v.i*100)+'%'],['Annualised (CAGR)',F(((v.f/v.i)**(1/v.y)-1)*100)+'%'],['Gain',money(v.f-v.i)]]}]);
+
+/* date & time */
+function ymd(a,b){let s=1;if(b<a){[a,b]=[b,a];s=-1}let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate();if(d<0){m--;d+=new Date(b.getFullYear(),b.getMonth(),0).getDate()}if(m<0){y--;m+=12}return[y,m,d,s]}
+const dayDiff=(a,b)=>Math.round((new Date(b.getFullYear(),b.getMonth(),b.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+const ph=s=>{const p=String(s).trim().split(':').map(Number);if(!s.trim()||p.some(isNaN))return NaN;if(p.length==1)return p[0]*3600;if(p.length==2)return p[0]*3600+p[1]*60;return p[0]*3600+p[1]*60+p[2]};
+const fh=s=>{if(!isFinite(s))return '—';const g=s<0?'−':'';s=Math.abs(Math.round(s));return g+Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+cards($('#g-date'),[
+{k:'dd',t:'Days between dates',f:[['a','From','d',td],['b','To','d',()=>(new Date().getFullYear()+1)+'-01-01']],c:v=>{const a=pd(v.a),b=pd(v.b);if(!a||!b)return[['Difference','—']];const n=dayDiff(a,b),[y,m,d,s]=ymd(a,b);let bd=0;if(Math.abs(n)<=2e5){const st=n<0?b:a;for(let i=0;i<Math.abs(n);i++){const w=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i).getDay();if(w&&w<6)bd++}}
+  return[['Total days',F(n)],['Years, months, days',(s<0?'−':'')+`${y} y ${m} m ${d} d`],['Weeks',`${Math.trunc(n/7)} w ${Math.abs(n%7)} d`],['Business days (Mon–Fri)',F(bd)],['Hours',F(n*24)]]}},
+{k:'da',t:'Add or subtract time from a date',f:[['a','Start date','d',td],['y','Years','n','0'],['m','Months','n','0'],['d','Days','n','90']],c:v=>{const a=pd(v.a);if(!a)return[['Result','—']];const r=new Date(a.getFullYear()+(v.y||0),a.getMonth()+(v.m||0),a.getDate()+(v.d||0));return[['Result',longDate(r)],['Days from start',F(dayDiff(a,r))]]}},
+{k:'age',t:'Age',f:[['b','Birth date','d','1995-06-15'],['o','On date','d',td]],c:v=>{const a=pd(v.b),o=pd(v.o);if(!a||!o)return[['Age','—']];const[y,m,d]=ymd(a,o);let nb=new Date(o.getFullYear(),a.getMonth(),a.getDate());if(nb<o)nb=new Date(o.getFullYear()+1,a.getMonth(),a.getDate());
+  return[['Age',`${y} years ${m} months ${d} days`],['Total days',F(dayDiff(a,o))],['Total weeks',F(Math.floor(dayDiff(a,o)/7))],['Next birthday in',F(dayDiff(o,nb))+' days'],['Born on a',a.toLocaleDateString('en-US',{weekday:'long'})]]}},
+{k:'hms',t:'Add and subtract times',f:[['a','Time A (h:mm:ss)','t','1:45:30'],['b','Time B (h:mm:ss)','t','0:30:45']],c:v=>{const a=ph(v.a),b=ph(v.b);return[['A + B',fh(a+b)],['A − B',fh(a-b)],['A in decimal hours',F(a/3600)],['A in minutes',F(a/60)],['A in seconds',F(a)]]}},
+{k:'unix',t:'Unix timestamp',f:[['t','Seconds or milliseconds','t',()=>String(Math.floor(Date.now()/1000))]],c:v=>{const n=Number(v.t);if(!isFinite(n))return[['Local time','—']];const d=new Date(Math.abs(n)>1e11?n:n*1000);return[['Local time',d.toLocaleString('en-US',{dateStyle:'full',timeStyle:'medium'})],['UTC',d.toISOString()]]}},
+{k:'week',t:'Week number',f:[['d','Date','d',td]],c:v=>{const a=pd(v.d);if(!a)return[['ISO week','—']];const t=new Date(a.getFullYear(),a.getMonth(),a.getDate()+3-(a.getDay()+6)%7),w1=new Date(t.getFullYear(),0,4);const wk=1+Math.round(((t-w1)/864e5-3+(w1.getDay()+6)%7)/7);const doy=dayDiff(new Date(a.getFullYear(),0,1),a)+1;const ly=new Date(a.getFullYear(),1,29).getMonth()==1;
+  return[['ISO week',String(wk)],['Day of year',doy+' of '+(ly?366:365)],['Weekday',a.toLocaleDateString('en-US',{weekday:'long'})],['Quarter','Q'+(Math.floor(a.getMonth()/3)+1)]]}}]);
+
+/* stats */
+const nums=s=>String(s).split(/[\s,;]+/).filter(Boolean).map(Number).filter(isFinite);
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+cards($('#g-stats'),[
+{k:'st',t:'Descriptive statistics',f:[['d','Data (spaces, commas or new lines)','a','12, 15, 15, 18, 21, 24, 24, 24, 30, 35, 41']],c:v=>{const a=nums(v.d),n=a.length;if(!n)return[['Mean','—']];const s=[...a].sort((x,y)=>x-y),sum=a.reduce((x,y)=>x+y,0),mean=sum/n,q=p=>{const i=(n-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(l+1,n-1)]-s[l])*(i-l)};
+  const ss=a.reduce((x,y)=>x+(y-mean)**2,0),cnt={};a.forEach(x=>cnt[x]=(cnt[x]||0)+1);const mx=Math.max(...Object.values(cnt)),modes=mx>1?Object.keys(cnt).filter(k=>cnt[k]==mx).join(', '):'None';
+  return[['Mean',F(mean)],['Median',F(q(.5))],['Mode',modes],['Count',String(n)],['Sum',F(sum)],['Min / max',F(s[0])+' / '+F(s[n-1])],['Range',F(s[n-1]-s[0])],['Std dev (sample)',F(Math.sqrt(ss/(n-1)))],['Std dev (population)',F(Math.sqrt(ss/n))],['Variance (sample)',F(ss/(n-1))],['Q1 / Q3',F(q(.25))+' / '+F(q(.75))],['IQR',F(q(.75)-q(.25))],['Geometric mean',a.every(x=>x>0)?F(Math.exp(a.reduce((x,y)=>x+Math.log(y),0)/n)):'—']]}},
+{k:'reg',t:'Linear regression',f:[['d','x, y pairs (one per line)','a','1, 2.1\n2, 3.9\n3, 6.2\n4, 7.8\n5, 10.1']],c:v=>{const P=String(v.d).split('\n').map(nums).filter(p=>p.length>=2);const n=P.length;if(n<2)return[['Line','Need 2+ pairs']];let sx=0,sy=0,sxx=0,sxy=0,syy=0;P.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;syy+=y*y});
+  const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-m*sx)/n,r=(n*sxy-sx*sy)/Math.sqrt((n*sxx-sx*sx)*(n*syy-sy*sy));return[['Line',`y = ${F(m)}x ${b<0?'−':'+'} ${F(Math.abs(b))}`],['Slope',F(m)],['Intercept',F(b)],['Correlation r',F(r)],['R²',F(r*r)]]}},
+{k:'nd',t:'Normal distribution',f:[['x','Value x','n','115'],['m','Mean','n','100'],['s','Standard deviation','n','15']],c:v=>{const z=(v.x-v.m)/v.s;return[['z-score',F(z)],['P(X < x)',F(Phi(z))],['P(X > x)',F(1-Phi(z))],['Percentile',F(Phi(z)*100)+'%']]}},
+{k:'pr',t:'Combinations and probability',f:[['n','n (total)','n','52'],['r','r (chosen)','n','5'],['p','Success chance p','n','0.5'],['k','Successes k','n','3']],n:'Binomial uses n trials, k successes and chance p.',c:v=>{const b=ncr(v.n,v.k)*v.p**v.k*(1-v.p)**(v.n-v.k);return[['Combinations nCr',F(ncr(v.n,v.r))],['Permutations nPr',F(ncr(v.n,v.r)*fact(v.r))],['Binomial P(X = k)',F(b)]]}},
+{k:'gr',t:'Grade average',f:[['g','Scores (and optional weight: score weight per line)','a','92 30\n85 30\n78 40']],c:v=>{const P=String(v.g).split('\n').map(nums).filter(p=>p.length);if(!P.length)return[['Weighted average','—']];let s=0,w=0;P.forEach(p=>{const ww=p.length>1?p[1]:1;s+=p[0]*ww;w+=ww});return[['Weighted average',F(s/w)],['Simple average',F(P.reduce((a,p)=>a+p[0],0)/P.length)]]}}]);
+
+/* solve & calculus */
+cards($('#g-solve'),[
+{k:'qd',t:'Quadratic  ax² + bx + c = 0',cols:3,f:[['a','a','n','1'],['b','b','n','-3'],['c','c','n','-10']],c:v=>{const{a,b,c}=v;if(a==0)return[['x',F(-c/b)],['Note','Linear equation']];const D=b*b-4*a*c;
+  const r=D>=0?[['x₁',F((-b+Math.sqrt(D))/(2*a))],['x₂',F((-b-Math.sqrt(D))/(2*a))]]:[['x₁, x₂',`${F(-b/(2*a))} ± ${F(Math.sqrt(-D)/(2*a))}i`]];return[...r,['Discriminant',F(D)],['Vertex',`(${F(-b/(2*a))}, ${F(c-b*b/(4*a))})`]]}},
+{k:'rt',t:'Equation solver  f(x) = 0',f:[['f','f(x) =','t','x^3 - 2x - 5'],['a','Search from','n','-10'],['b','to','n','10']],n:'Finds every point in the range where f crosses zero. Radians. Use f(x) − g(x) to solve f = g.',c:v=>{const f=mkf(v.f),a=v.a,b=v.b;if(!(b>a))throw 'Range must go low to high';const N=4000,h=(b-a)/N,R=[];let x0=a,y0=f(a);
+  for(let k=1;k<=N&&R.length<12;k++){const x1=a+k*h,y1=f(x1);if(isFinite(y0)&&isFinite(y1)){if(y0==0)R.push(x0);else if(y0*y1<0){let lo=x0,hi=x1,fl=y0;for(let j=0;j<90;j++){const m=(lo+hi)/2,fm=f(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm}}const r=(lo+hi)/2;if(Math.abs(f(r))<1e-6*Math.max(1,Math.abs(y0),Math.abs(y1)))R.push(r)}}x0=x1;y0=y1}
+  if(f(b)==0)R.push(b);return R.length?R.map((r,i)=>['x'+sub(i+1),F(+r.toPrecision(12))]):[['Roots','None found in this range']]}},
+{k:'cal',t:'Derivative and integral',f:[['f','f(x) =','t','x^2 * sin(x)'],['x','At x =','n','1'],['a','Integrate from','n','0'],['b','to','n','pi']],n:'Numerical methods, radians. Limits accept pi, e, √2…',c:v=>{const f=mkf(v.f),x=v.x,h=1e-5*Math.max(1,Math.abs(x)),h2=1e-4*Math.max(1,Math.abs(x));const N=2000,w=(v.b-v.a)/N;let s=f(v.a)+f(v.b);for(let i=1;i<N;i++)s+=f(v.a+i*w)*(i%2?4:2);
+  return[['∫ f(x) dx',F(s*w/3)],['f(x)',F(f(x))],['f′(x)',F((f(x+h)-f(x-h))/(2*h))],['f″(x)',F((f(x+h2)-2*f(x)+f(x-h2))/(h2*h2))]]}},
+{k:'ls',t:'2×2 linear system',cols:3,f:[['a','a₁','n','2'],['b','b₁','n','3'],['c','c₁','n','13'],['d','a₂','n','1'],['e','b₂','n','-1'],['g','c₂','n','-1']],n:'a₁x + b₁y = c₁ and a₂x + b₂y = c₂. For 3×3 or 4×4 use the Matrix tab.',c:v=>{const D=v.a*v.e-v.b*v.d;if(D==0)return[['Solution','No unique solution']];return[['x',F((v.c*v.e-v.b*v.g)/D)],['y',F((v.a*v.g-v.c*v.d)/D)],['Determinant',F(D)]]}},
+{k:'tri',t:'Right triangle',f:[['a','Side a','n','3'],['b','Side b','n','4']],c:v=>{const c=Math.hypot(v.a,v.b);return[['Hypotenuse c',F(c)],['Angle A',F(Math.atan2(v.a,v.b)*180/PI)+'°'],['Angle B',F(Math.atan2(v.b,v.a)*180/PI)+'°'],['Area',F(v.a*v.b/2)],['Perimeter',F(v.a+v.b+c)]]}},
+{k:'geo',t:'Shapes',f:[['s','Shape','s','Circle',['Circle','Sphere','Cylinder','Cone','Rectangle','Box','Triangle (3 sides)']],['p','Radius / length / side a','n','5'],['q','Height / width / side b','n','3'],['r','Depth / side c','n','4']],c:v=>{const{p,q,r}=v;switch(v.s){
+  case'Circle':return[['Area',F(PI*p*p)],['Circumference',F(2*PI*p)],['Diameter',F(2*p)]];
+  case'Sphere':return[['Volume',F(4/3*PI*p**3)],['Surface area',F(4*PI*p*p)]];
+  case'Cylinder':return[['Volume',F(PI*p*p*q)],['Surface area',F(2*PI*p*(p+q))]];
+  case'Cone':return[['Volume',F(PI*p*p*q/3)],['Surface area',F(PI*p*(p+Math.hypot(p,q)))],['Slant height',F(Math.hypot(p,q))]];
+  case'Rectangle':return[['Area',F(p*q)],['Perimeter',F(2*(p+q))],['Diagonal',F(Math.hypot(p,q))]];
+  case'Box':return[['Volume',F(p*q*r)],['Surface area',F(2*(p*q+q*r+p*r))],['Space diagonal',F(Math.hypot(p,q,r))]];
+  default:{const s=(p+q+r)/2;return[['Area (Heron)',F(Math.sqrt(s*(s-p)*(s-q)*(s-r)))],['Perimeter',F(p+q+r)]]}}}}]);
+
+/* number tools */
+const isPrime=n=>{if(n<2||!Number.isInteger(n))return false;if(n<4)return true;if(n%2==0||n%3==0)return false;for(let i=5;i*i<=n;i+=6)if(n%i==0||n%(i+2)==0)return false;return true};
+function toFrac(x){const sg=Math.sign(x);x=Math.abs(x);let h1=1,h0=0,k1=0,k0=1,b=x;for(let i=0;i<40;i++){const a=Math.floor(b);[h1,h0]=[a*h1+h0,h1];[k1,k0]=[a*k1+k0,k1];if(Math.abs(x-h1/k1)<1e-12*Math.max(1,x)||k1>1e9)break;b=1/(b-a);if(!isFinite(b))break}return[sg*h1,k1]}
+function pfrac(s){s=String(s).trim();let m=/^(-?)(\d+)\s+(\d+)\/(\d+)$/.exec(s);if(m){const n=+m[2]*+m[4]+ +m[3];return[m[1]?-n:n,+m[4]]}m=/^(-?\d+)\s*\/\s*(-?\d+)$/.exec(s);if(m)return[+m[1],+m[2]];const v=num(s);if(!isFinite(v))throw 'Use a form like 3/4, 1 1/2 or 0.25';return toFrac(v)}
+const simp=([n,d])=>{if(d==0)throw 'Denominator is zero';if(d<0){n=-n;d=-d}const g=gcd2(n,d)||1;return[n/g,d/g]};
+const mixed=([n,d])=>{if(d==1)return String(n);const w=Math.trunc(n/d),r=Math.abs(n%d);return w?`${w} ${r}/${d}`:`${n}/${d}`};
+const RN=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const toRom=n=>RN.reduce((s,[v,r])=>{while(n>=v){s+=r;n-=v}return s},'');
+cards($('#g-num'),[
+{k:'pf',t:'Prime factors',f:[['n','Whole number','n','360']],c:v=>{const n=v.n;if(!Number.isInteger(n)||n<2||n>1e15)return[['Factors','Enter a whole number from 2 to 10¹⁵']];let m=n,f=[];for(let p=2;p*p<=m;p+=p==2?1:2){let e=0;while(m%p==0){m/=p;e++}if(e)f.push([p,e])}if(m>1)f.push([m,1]);let nx=n+1;while(!isPrime(nx))nx++;
+  return[['Factors',f.map(([p,e])=>p+(e>1?sup(e):'')).join(' × ')],['Prime?',f.length==1&&f[0][1]==1?'Yes':'No'],['Number of divisors',String(f.reduce((a,[,e])=>a*(e+1),1))],['Next prime',String(nx)]]}},
+{k:'gl',t:'GCD and LCM',f:[['l','Numbers','t','84, 126, 210']],c:v=>{const a=nums(v.l).map(Math.round);if(a.length<2)return[['GCD','Enter 2+ numbers']];return[['GCD',String(a.reduce(gcd2))],['LCM',F(a.reduce((x,y)=>Math.abs(x*y)/gcd2(x,y)))]]}},
+{k:'fa',t:'Fraction calculator',cols:3,f:[['a','Fraction A','n','3/4'],['o','Operation','s','+',['+','−','×','÷']],['b','Fraction B','n','5/6']],c:v=>{const A=simp(pfrac($('#fa_a').value)),B=simp(pfrac($('#fa_b').value)),fs=q=>mn(q[1]==1?String(q[0]):q[0]+'/'+q[1]),S=[];let r;
+  if(v.o=='+'||v.o=='−'){const L=A[1]*B[1]/gcd2(A[1],B[1]),a=A[0]*L/A[1],b=B[0]*L/B[1];if(A[1]!=B[1])S.push(['Find the lowest common denominator',`LCD(${A[1]}, ${B[1]}) = ${L}`],['Rewrite both fractions over '+L,mn(`${a}/${L} ${v.o} ${b}/${L}`)]);r=[v.o=='+'?a+b:a-b,L];S.push([v.o=='+'?'Add the numerators':'Subtract the numerators',fs(r)])}
+  else if(v.o=='×'){r=[A[0]*B[0],A[1]*B[1]];S.push(['Multiply the tops and the bottoms',mn(`(${A[0]} × ${B[0]}) / (${A[1]} × ${B[1]}) = ${r[0]}/${r[1]}`)])}
+  else{if(B[0]==0)throw 'Can’t divide by zero';S.push(['Flip the second fraction and multiply',mn(`${fs(A)} × ${B[1]}/${B[0]}`)]);r=[A[0]*B[1],A[1]*B[0]];S.push(['Multiply the tops and the bottoms',mn(`${r[0]}/${r[1]}`)])}
+  const s=simp(r),g=gcd2(r[0],r[1]);if(g>1)S.push(['Simplify by dividing top and bottom by '+g,fs(s)]);
+  return{r:[['Result',fs(s)],['Mixed number',mn(mixed(s))],['Decimal',F(s[0]/s[1])]],s:S}}},
+{k:'df',t:'Decimal to fraction',f:[['x','Decimal','n','0.375']],c:v=>{if(!isFinite(v.x))return[['Fraction','—']];const r=simp(toFrac(v.x));return[['Fraction',r[1]==1?String(r[0]):r[0]+'/'+r[1]],['Mixed number',mixed(r)],['Percent',F(v.x*100)+'%']]}},
+{k:'rom',t:'Roman numerals',f:[['x','Number or Roman numeral','t','2026']],c:v=>{const s=v.x.trim().toUpperCase();if(/^\d+$/.test(s)){const n=+s;return n>0&&n<4000?[['Roman',toRom(n)]]:[['Roman','Use 1 to 3999']]}let n=0,t=s;for(const[val,r]of RN)while(t.startsWith(r)){n+=val;t=t.slice(r.length)}return !t&&s&&toRom(n)==s?[['Number',String(n)]]:[['Number','Not a valid numeral']]}},
+{k:'sci',t:'Scientific notation and rounding',f:[['x','Number','n','0.000456789'],['d','Significant figures','n','3']],c:v=>{const d=Math.min(Math.max(Math.round(v.d)||3,1),20);if(!isFinite(v.x))return[['Scientific','—']];const e=v.x.toExponential(d-1).split('e');return[['Scientific',e[0]+' × 10'+sup(+e[1]).replace('-','⁻')],['E notation',v.x.toExponential(d-1)],['Rounded',String(+v.x.toPrecision(d))]]}},
+{k:'rnd',t:'Random number',f:[['a','Min','n','1'],['b','Max','n','100']],n:'Edit either box to roll again.',c:v=>{const a=Math.ceil(Math.min(v.a,v.b)),b=Math.floor(Math.max(v.a,v.b));const r=crypto.getRandomValues(new Uint32Array(1))[0]/2**32;return[['Result',String(Math.floor(r*(b-a+1))+a)],['Coin flip',r<.5?'Heads':'Tails'],['Dice (d6)',String(1+Math.floor(r*6))]]}}]);
+
+/* health */
+cards($('#g-health'),[
+{k:'bmi',t:'BMI',f:[['u','Units','s','Metric',['Metric','Imperial']],['w','Weight (kg or lb)','n','70'],['h','Height (cm or inches)','n','175']],c:v=>{const im=v.u=='Imperial',kg=im?v.w*.45359237:v.w,m=im?v.h*.0254:v.h/100,b=kg/(m*m),cat=b<18.5?'Underweight':b<25?'Healthy range':b<30?'Overweight':'Obese',cv=x=>im?x/.45359237:x;
+  return[['BMI',F(+b.toFixed(1))],['Category',cat],['Healthy weight for this height',F(+cv(18.5*m*m).toFixed(1))+' – '+F(+cv(24.9*m*m).toFixed(1))+(im?' lb':' kg')]]}},
+{k:'bmr',t:'Daily calories (Mifflin–St Jeor)',f:[['s','Sex','s','Female',['Female','Male']],['a','Age','n','30'],['w','Weight (kg)','n','65'],['h','Height (cm)','n','168'],['l','Activity','s','Moderate',['Sedentary','Light','Moderate','Very active','Athlete']]],c:v=>{const b=10*v.w+6.25*v.h-5*v.a+(v.s=='Male'?5:-161),f={Sedentary:1.2,Light:1.375,Moderate:1.55,'Very active':1.725,Athlete:1.9}[v.l];return[['Maintenance calories',F(Math.round(b*f))+' kcal'],['Resting (BMR)',F(Math.round(b))+' kcal']]}},
+{k:'pace',t:'Running pace',f:[['d','Distance (km)','n','5'],['t','Time (h:mm:ss)','t','0:25:00']],c:v=>{const s=ph(v.t);const mm=x=>{if(!isFinite(x))return '—';x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};return[['Pace per km',mm(s/v.d)],['Pace per mile',mm(s/(v.d/1.609344))],['Speed',F(+(v.d/(s/3600)).toFixed(2))+' km/h · '+F(+(v.d/1.609344/(s/3600)).toFixed(2))+' mph']]}},
+{k:'hr',t:'Heart rate zones',f:[['a','Age','n','30'],['r','Resting heart rate','n','60']],n:'Uses the Karvonen method with max HR = 220 − age.',c:v=>{const mx=220-v.a,z=p=>Math.round((mx-v.r)*p+v.r);return[['Max heart rate',F(mx)+' bpm'],['Zone 2 (60–70%)',z(.6)+'–'+z(.7)+' bpm'],['Zone 3 (70–80%)',z(.7)+'–'+z(.8)+' bpm'],['Zone 4 (80–90%)',z(.8)+'–'+z(.9)+' bpm']]}},
+{k:'wat',t:'Water intake',f:[['w','Weight (kg)','n','70'],['m','Exercise minutes per day','n','30']],c:v=>{const l=v.w*.033+(v.m||0)/30*.35;return[['Daily water',F(+l.toFixed(1))+' L'],['In cups (US)',F(+(l/.2365882365).toFixed(1))]]}}]);
+
+/* algebra & steps */
+const FX=[0.13,0.71,-0.53,1.37,-1.91,2.29,-2.67,3.11],TX=[0.37,-1.23,1.79,-0.91];
+const peval=(c,x)=>c.reduceRight((s,a)=>s*x+a,0);
+function linsolve(M,y){const n=M.length,A=M.map((r,i)=>[...r,y[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-14)throw 0;[A[p],A[c]]=[A[c],A[p]];for(let r=0;r<n;r++)if(r!=c){const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}return A.map((r,i)=>r[n]/r[i])}
+const trim=c=>{c=c.slice();while(c.length>1&&c[c.length-1]==0)c.pop();return c};
+function polyFit(f){const ys=FX.map(f);if(ys.some(y=>!isFinite(y)))return null;
+  for(let d=0;d<=7;d++){const n=d+1;let c;try{c=linsolve(FX.slice(0,n).map(x=>[...Array(n)].map((_,j)=>x**j)),ys.slice(0,n))}catch(e){continue}
+    if([...TX,...FX.slice(n)].every(x=>{const y=f(x);return isFinite(y)&&Math.abs(y-peval(c,x))<=1e-8*Math.max(1,Math.abs(y))}))return trim(c.map(v=>{const q=fracOf(v);return q?q[0]/q[1]:Math.abs(v)<1e-10?0:v}))}return null}
+function polyStr(c){const t=[];for(let i=c.length-1;i>=0;i--){const v=c[i];if(!v)continue;const a=Math.abs(v),q=fracOf(a);let co=q?(q[1]==1?String(q[0]):(i?`(${q[0]}/${q[1]})`:q[0]+'/'+q[1])):fmt(a);if(i>0&&a==1)co='';t.push([v<0,co+(i==0?'':i==1?'x':'x'+sup(i))])}
+  return t.length?t.map(([g,s],k)=>k?(g?' − ':' + ')+s:(g?'−':'')+s).join(''):'0'}
+function intPoly(c){const q=c.map(v=>fracOf(v));if(q.some(x=>!x))return null;const L=q.reduce((l,[,d])=>l*d/gcd2(l,d),1);const I=c.map(v=>Math.round(v*L));const g=I.reduce((a,b)=>gcd2(a,b),0)||1;return I.map(x=>x/g)}
+const divs=n=>{const r=[];for(let i=1;i*i<=n;i++)if(n%i==0){r.push(i);if(i*i!=n)r.push(n/i)}return r.sort((a,b)=>a-b)};
+function synth(P,r){const n=P.length-1,Q=new Array(n);let cr=0;for(let k=n;k>=1;k--){cr=P[k]+r*cr;Q[k-1]=cr}return Q.map(v=>{const q=fracOf(v);return q?q[0]/q[1]:v})}
+function ratRoots(c){let P=c.slice();const R=[],T=[];while(P.length>1&&P[0]==0){R.push([0,1]);P=P.slice(1);T.push([[0,1],P])}
+  for(;;){if(P.length<2)break;const I=intPoly(P);if(!I)break;const a0=Math.abs(I[0]),an=Math.abs(I[I.length-1]);if(a0>1e6||an>1e6)break;let hit=null;
+    out:for(const q of divs(an))for(const p of divs(a0))for(const s of[1,-1]){if(gcd2(p,q)!=1)continue;const n=I.length-1;let t=0n;for(let i=0;i<=n;i++)t+=BigInt(I[i])*BigInt(s*p)**BigInt(i)*BigInt(q)**BigInt(n-i);if(t==0n){hit=[s*p,q];break out}}
+    if(!hit)break;R.push(hit);P=synth(P,hit[0]/hit[1]);T.push([hit,P])}return{R,P,T}}
+const fq=([p,q])=>mn(q==1?String(p):p+'/'+q);
+const factorOf=([p,q])=>p==0?'x':`(${q==1?'':q}x ${p>0?'−':'+'} ${Math.abs(p)})`;
+const pn=n=>n<0?`(${mn(n)})`:String(n);
+function quadSteps(c,S){const I=intPoly(c);
+  if(!I){const[cc,b,a]=c,D=b*b-4*a*c;S.push(['Quadratic formula','x = (−b ± √(b² − 4ac)) / 2a'],['Discriminant',mn('b² − 4ac = '+fmt(D))]);if(D<0){const re=-b/(2*a),im=Math.sqrt(-D)/(2*a);return[['x₁, x₂',mn(fmt(re))+' ± '+fmt(Math.abs(im))+'i']]}return[['x₁',F((-b+Math.sqrt(D))/(2*a))],['x₂',F((-b-Math.sqrt(D))/(2*a))]]}
+  let[C,B,A]=I;if(A<0){A=-A;B=-B;C=-C}const D=B*B-4*A*C;
+  S.push([`Quadratic formula with a = ${A}, b = ${mn(B)}, c = ${mn(C)}`,'x = (−b ± √(b² − 4ac)) / 2a'],['Work out the discriminant',`b² − 4ac = ${pn(B)}² − 4·${A}·${pn(C)} = ${mn(D)}`]);
+  if(D==0){const r=simp([-B,2*A]);S.push(['Discriminant is 0, so there is one repeated root',`x = ${mn(-B)} / ${2*A} = ${fq(r)}`]);return[['x',fq(r)]]}
+  const[k,m]=sqp(Math.abs(D));
+  if(D>0&&m==1){const r1=simp([-B+k,2*A]),r2=simp([-B-k,2*A]);S.push([`√${D} = ${k}`,`x = (${mn(-B)} ± ${k}) / ${2*A}`],['Two real roots',`x = ${fq(r1)}  or  x = ${fq(r2)}`]);return[['x₁',fq(r1)],['x₂',fq(r2)]]}
+  if(D>0){const g=gcd2(gcd2(B,k),2*A),b=-B/g,kk=k/g,d=2*A/g,rt=(kk==1?'':kk)+'√'+m,core=b?`${mn(b)} ± ${rt}`:'±'+rt,res=d==1?core:b?`(${core})/${d}`:core+'/'+d;
+    S.push([`Simplify √${D} = ${k==1?'':k}√${m}`,`x = (${mn(-B)} ± ${k==1?'':k}√${m}) / ${2*A}`],['Two real roots','x = '+res]);return[['x₁, x₂',res],['x₁ ≈',F((-B+Math.sqrt(D))/(2*A))],['x₂ ≈',F((-B-Math.sqrt(D))/(2*A))]]}
+  const re=simp([-B,2*A]),g=gcd2(k,2*A),kk=k/g,d=2*A/g,im=(kk==1?'':kk)+(m>1?'√'+m:'')+'i'+(d>1?'/'+d:''),res=(re[0]?fq(re)+' ± ':'±')+(kk==1&&m==1&&d==1?'i':im);
+  S.push(['Discriminant is negative, so the roots are complex',`√${mn(D)} = ${k==1?'':k}${m>1?'√'+m:''}i`],['Two complex roots','x = '+res]);return[['x₁, x₂',res]]}
+function numRoots(f,a=-100,b=100){const N=20000,h=(b-a)/N,R=[];let x0=a,y0=f(a);for(let k=1;k<=N&&R.length<400;k++){const x1=a+k*h,y1=f(x1);if(isFinite(y0)&&isFinite(y1)&&(y0==0||y0*y1<0)){let lo=x0,hi=x1,fl=y0;for(let j=0;j<90;j++){const m=(lo+hi)/2,fm=f(m);if(fl*fm<=0)hi=m;else{lo=m;fl=fm}}const r=(lo+hi)/2;if(Math.abs(f(r))<1e-6*Math.max(1,Math.abs(y0),Math.abs(y1)))R.push(y0==0?x0:r)}x0=x1;y0=y1}return R.sort((p,q)=>Math.abs(p)-Math.abs(q)).slice(0,8).sort((p,q)=>p-q)}
+/* symbolic differentiation */
+const isN=(a,v)=>a.t=='n'&&(v===undefined||a.v===v),nn=v=>({t:'n',v}),eqn=(a,b)=>JSON.stringify(a)==JSON.stringify(b);
+const F1=(n,a)=>n=='ln'&&a.t=='c'&&a.n=='e'?nn(1):n=='ln'&&isN(a,1)?nn(0):{t:'f',n,a};
+function sA(a,b){if(isN(a,0))return b;if(isN(b,0))return a;if(isN(a)&&isN(b))return nn(a.v+b.v);if(b.t=='neg')return sS(a,b.a);if(isN(b)&&b.v<0)return sS(a,nn(-b.v));if(b.t=='*'&&isN(b.a)&&b.a.v<0)return sS(a,sM(nn(-b.a.v),b.b));if(eqn(a,b))return sM(nn(2),a);return{t:'+',a,b}}
+function sS(a,b){if(isN(b,0))return a;if(isN(a,0))return sN(b);if(isN(a)&&isN(b))return nn(a.v-b.v);if(b.t=='neg')return sA(a,b.a);if(isN(b)&&b.v<0)return sA(a,nn(-b.v));if(b.t=='*'&&isN(b.a)&&b.a.v<0)return sA(a,sM(nn(-b.a.v),b.b));if(eqn(a,b))return nn(0);return{t:'-',a,b}}
+function sN(a){if(isN(a))return nn(-a.v);if(a.t=='neg')return a.a;if(a.t=='*'&&isN(a.a))return sM(nn(-a.a.v),a.b);return{t:'neg',a}}
+function sM(a,b){if(isN(a,0)||isN(b,0))return nn(0);if(isN(a,1))return b;if(isN(b,1))return a;if(isN(a,-1))return sN(b);if(isN(b,-1))return sN(a);if(isN(a)&&isN(b))return nn(a.v*b.v);
+  if(a.t=='neg')return sN(sM(a.a,b));if(b.t=='neg')return sN(sM(a,b.a));if(a.t=='/')return dv(sM(a.a,b),a.b);if(b.t=='/')return dv(sM(a,b.a),b.b);
+  if(isN(b))return sM(b,a);if(isN(a)&&b.t=='*'&&isN(b.a))return sM(nn(a.v*b.a.v),b.b);if(!isN(a)&&b.t=='*'&&isN(b.a))return sM(b.a,sM(a,b.b));
+  if(eqn(a,b))return pw(a,nn(2));if(a.t=='^'&&eqn(a.a,b)&&isN(a.b))return pw(b,nn(a.b.v+1));if(b.t=='^'&&eqn(b.a,a)&&isN(b.b))return pw(a,nn(b.b.v+1));return{t:'*',a,b}}
+function dv(a,b){if(isN(a,0))return nn(0);if(isN(a)&&a.v<0)return sN(dv(nn(-a.v),b));if(a.t=='*'&&isN(a.a)&&a.a.v<0)return sN(dv(sM(nn(-a.a.v),a.b),b));if(isN(b,1))return a;if(isN(a)&&isN(b)){const g=gcd2(a.v,b.v);if(Number.isInteger(a.v)&&Number.isInteger(b.v)&&g>1)return dv(nn(a.v/g),nn(b.v/g))}if(eqn(a,b))return nn(1);if(a.t=='neg')return sN(dv(a.a,b));if(a.t=='/')return dv(a.a,sM(a.b,b));return{t:'/',a,b}}
+function pw(a,b){if(isN(b,0))return nn(1);if(isN(b,1))return a;if(isN(a)&&isN(b)&&Number.isInteger(a.v**b.v))return nn(a.v**b.v);if(a.t=='^'&&isN(a.b)&&isN(b))return pw(a.a,nn(a.b.v*b.v));return{t:'^',a,b}}
+const DF={sin:u=>F1('cos',u),cos:u=>sN(F1('sin',u)),tan:u=>pw(F1('sec',u),nn(2)),sec:u=>sM(F1('sec',u),F1('tan',u)),csc:u=>sN(sM(F1('csc',u),F1('cot',u))),cot:u=>sN(pw(F1('csc',u),nn(2))),
+  asin:u=>dv(nn(1),F1('sqrt',sS(nn(1),pw(u,nn(2))))),acos:u=>sN(dv(nn(1),F1('sqrt',sS(nn(1),pw(u,nn(2)))))),atan:u=>dv(nn(1),sA(nn(1),pw(u,nn(2)))),
+  sinh:u=>F1('cosh',u),cosh:u=>F1('sinh',u),tanh:u=>dv(nn(1),pw(F1('cosh',u),nn(2))),ln:u=>dv(nn(1),u),log:u=>dv(nn(1),sM(u,F1('ln',nn(10)))),log2:u=>dv(nn(1),sM(u,F1('ln',nn(2)))),
+  exp:u=>F1('exp',u),sqrt:u=>dv(nn(1),sM(nn(2),F1('sqrt',u))),cbrt:u=>dv(nn(1),sM(nn(3),pw(F1('cbrt',u),nn(2)))),abs:u=>dv(u,F1('abs',u))};
+function ast(src){const t=tok(src);if(!t.length)throw 'Enter a function of x';let i=0;const pk=()=>t[i];
+  function expr(){let n=term();while(pk()&&(pk().v=='+'||pk().v=='-')){const o=t[i++].v;n={t:o,a:n,b:term()}}return n}
+  function term(){let n=unary();for(;;){const p=pk();if(!p)break;if(p.v=='*'||p.v=='/'){i++;n={t:p.v,a:n,b:unary()}}else if(p.t=='n'||p.t=='i'||p.v=='('){n={t:'*',a:n,b:power()}}else break}return n}
+  function unary(){const p=pk();if(p&&p.v=='-'){i++;return{t:'neg',a:unary()}}if(p&&p.v=='+'){i++;return unary()}return power()}
+  function power(){const b=primary();if(pk()&&pk().v=='^'){i++;return{t:'^',a:b,b:unary()}}return b}
+  function primary(){const p=t[i++];if(!p)throw 'Incomplete expression';if(p.t=='n')return nn(p.v);if(p.v=='('){const n=expr();if(pk()&&pk().v==')')i++;return n}
+    if(p.t=='i'){const k=p.v;if(k=='x')return{t:'x'};if(k in CN)return{t:'c',n:k};if(DF[k]){let a;if(pk()&&pk().v=='('){i++;a=expr();if(pk()&&pk().v==')')i++}else a=power();return{t:'f',n:k,a}}throw '“'+k+'” isn’t supported here'}
+    throw p.v=='!'||p.v=='%'?'Factorials and % aren’t supported here':'Syntax error'}
+  const n=expr();if(i<t.length)throw 'Syntax error';return n}
+const hasX=n=>n.t=='x'||!!(n.a&&hasX(n.a))||!!(n.b&&hasX(n.b));
+function D(n){if(!hasX(n))return nn(0);switch(n.t){case'x':return nn(1);case'+':return sA(D(n.a),D(n.b));case'-':return sS(D(n.a),D(n.b));case'neg':return sN(D(n.a));
+  case'*':if(!hasX(n.a))return sM(n.a,D(n.b));if(!hasX(n.b))return sM(n.b,D(n.a));return sA(sM(D(n.a),n.b),sM(n.a,D(n.b)));
+  case'/':if(!hasX(n.b))return dv(D(n.a),n.b);return dv(sS(sM(D(n.a),n.b),sM(n.a,D(n.b))),pw(n.b,nn(2)));
+  case'^':if(!hasX(n.b))return sM(sM(n.b,pw(n.a,sS(n.b,nn(1)))),D(n.a));if(!hasX(n.a))return sM(sM(n,F1('ln',n.a)),D(n.b));return sM(n,sA(sM(D(n.b),F1('ln',n.a)),dv(sM(n.b,D(n.a)),n.a)));
+  case'f':return sM(DF[n.n](n.a),D(n.a))}}
+function simp2(n){if(!n.a)return n;const a=simp2(n.a),b=n.b?simp2(n.b):null;switch(n.t){case'+':return sA(a,b);case'-':return sS(a,b);case'*':return sM(a,b);case'/':return dv(a,b);case'^':return pw(a,b);case'neg':return sN(a);case'f':return F1(n.n,a)}return n}
+const nstr=v=>{const q=fracOf(v);return mn(q?(q[1]==1?String(q[0]):q[0]+'/'+q[1]):fmt(v))};
+function PR(n,ctx=0){let s,p;switch(n.t){case'n':s=nstr(n.v);p=n.v<0||!Number.isInteger(n.v)?2:5;break;case'x':s='x';p=5;break;case'c':s={pi:'π',e:'e',phi:'φ',tau:'τ'}[n.n];p=5;break;
+  case'f':s=(n.n=='sqrt'?'√':n.n)+'('+PR(n.a)+')';p=5;break;case'+':s=PR(n.a,1)+' + '+PR(n.b,1);p=1;break;case'-':s=PR(n.a,1)+' − '+PR(n.b,1.5);p=1;break;
+  case'*':{const A=PR(n.a,2),B=PR(n.b,2.01);s=isN(n.a)&&/^[a-zπeφτ√(]/.test(B)?A+B:A+'·'+B;p=2;break}
+  case'/':s=PR(n.a,2)+'/'+PR(n.b,2.5);p=2;break;case'neg':s='−'+PR(n.a,n.a.t=='*'||n.a.t=='/'?2:3);p=3;break;
+  case'^':{const A=PR(n.a,4.5);s=isN(n.b)&&Number.isInteger(n.b.v)&&n.b.v>=0?A+sup(n.b.v):A+'^'+PR(n.b,4.5);p=4;break}}return p<ctx?'('+s+')':s}
+const ev=(n,x)=>{switch(n.t){case'n':return n.v;case'x':return x;case'c':return CN[n.n];case'+':return ev(n.a,x)+ev(n.b,x);case'-':return ev(n.a,x)-ev(n.b,x);case'*':return ev(n.a,x)*ev(n.b,x);case'/':return ev(n.a,x)/ev(n.b,x);case'^':return Math.pow(ev(n.a,x),ev(n.b,x));case'neg':return -ev(n.a,x);case'f':return FN[n.n]({deg:false},ev(n.a,x))}};
+function polyNode(c){let r=nn(0);for(let i=c.length-1;i>=0;i--){if(!c[i])continue;r=sA(r,sM(nn(c[i]),i==0?nn(1):sp(i)))}return r}
+const sp=i=>i==1?{t:'x'}:{t:'^',a:{t:'x'},b:nn(i)};
+function tidy(n){if(hasX(n)){const c=polyFit(x=>ev(n,x));if(c&&c.length<=7)return polyNode(c)}if(n.t=='/')return dv(tidy(n.a),n.b);if(n.t=='+')return sA(tidy(n.a),tidy(n.b));if(n.t=='-')return sS(tidy(n.a),tidy(n.b));if(n.t=='neg')return sN(tidy(n.a));return n}
+function ruleOf(n){if(n.t=='neg')return ruleOf(n.a);if(!hasX(n))return 'Constant rule: the derivative of a constant is 0';if(n.t=='x')return 'Power rule: d/dx[x] = 1';
+  if(n.t=='^'){if(!hasX(n.b))return n.a.t=='x'?'Power rule: d/dx[xⁿ] = n·xⁿ⁻¹':'Chain rule with the power rule';return hasX(n.a)?'Logarithmic differentiation':'Exponential rule: d/dx[aᵘ] = aᵘ·ln(a)·u′'}
+  if(n.t=='*'){if(!hasX(n.a)||!hasX(n.b))return 'Constant multiple rule';return 'Product rule: (uv)′ = u′v + uv′'}
+  if(n.t=='/')return hasX(n.b)?'Quotient rule: (u/v)′ = (u′v − uv′)/v²':'Constant multiple rule';
+  if(n.t=='f')return n.a.t=='x'?'Derivative of '+n.n+'(x)':'Chain rule: f(u)′ = f′(u)·u′';return 'Differentiate'}
+function terms(n,s=1,o=[]){if(n.t=='+'){terms(n.a,s,o);terms(n.b,s,o)}else if(n.t=='-'){terms(n.a,s,o);terms(n.b,-s,o)}else o.push(s<0?sN(n):n);return o}
+cards($('#g-alg'),[
+{k:'aso',t:'Solve an equation, step by step',f:[['e','Equation in x','t','2x^2 - 3x = 5']],n:'Exact answers for polynomials (fractions, surds and complex roots). Other equations are solved numerically.',c:v=>{const pr=v.e.split('=');if(pr.length>2)throw 'Use only one = sign';const L=pr[0],Rr=pr.length>1?pr[1]:'0';if(!L.trim()||!Rr.trim())throw 'Enter an equation like 2x + 3 = 7';
+  const fl=mkf(L),fr=mkf(Rr),f=x=>fl(x)-fr(x),S=[];let c=polyFit(f);
+  if(!c){const R=numRoots(f);S.push(['This isn’t a polynomial in x','Searching for crossings between −100 and 100 numerically']);return{r:R.length?R.map((r,i)=>['x'+sub(i+1),F(+r.toPrecision(10))]):[['Solutions','None found between −100 and 100']],s:S}}
+  S.push(['Move every term to one side and collect like terms',polyStr(c)+' = 0']);const deg=c.length-1;
+  if(deg==0)return{r:[['Result',c[0]==0?'True for every x':'No solution']],s:S};
+  const I=intPoly(c);if(I){const J=I[deg]<0?I.map(x=>-x):I;if(J.some((x,i)=>x!==c[i]))S.push(['Clear fractions and divide out common factors',polyStr(J)+' = 0']);c=J}
+  if(deg==1){const[b,a]=c;if(b)S.push([`${b>0?'Subtract':'Add'} ${rs(Math.abs(b))} on both sides`,`${polyStr([0,a])} = ${rs(-b)}`]);if(a!=1)S.push([`Divide both sides by ${rs(a)}`,`x = ${rs(-b/a)}`]);return{r:[['x',rs(-b/a)]],s:S}}
+  if(deg==2)return{r:quadSteps(c,S),s:S};
+  const{R,P,T}=ratRoots(c);if(T.length)S.push(['Try rational roots ±p/q','p divides the constant term, q divides the leading coefficient']);
+  T.forEach(([r,Q])=>S.push([`x = ${fq(r)} is a root, so ${factorOf(r)} is a factor`,Q.length>1?'Divide it out: '+polyStr(Q):'All roots found']));
+  let rows=R.map(r=>['x',fq(r)]);const d2=P.length-1;
+  if(d2==2)rows=rows.concat(quadSteps(P,S));else if(d2==1)rows.push(['x',rs(-P[0]/P[1])]);
+  else if(d2>=3){const nr=numRoots(x=>peval(P,x));S.push([T.length?'No more rational roots':'No rational roots','Solve '+polyStr(P)+' = 0 numerically']);rows=rows.concat(nr.map(r=>['x ≈',F(+r.toPrecision(10))]));if(!nr.length)rows.push(['Remaining','No more real roots'])}
+  const seen=new Set();rows=rows.filter(r=>{const k=r[0]+r[1];if(seen.has(k))return false;seen.add(k);return true});
+  return{r:rows.length?rows:[['Solutions','No real roots']],s:S}}},
+{k:'afa',t:'Expand, simplify and factor',f:[['e','Expression in x','t','(x^2 - 1)/(x - 1) * (2x^2 + 5x - 3)']],n:'Works on any expression that simplifies to a polynomial in x.',c:v=>{const c=polyFit(mkf(v.e));if(!c)throw 'This doesn’t simplify to a polynomial in x';const S=[['Expand and collect like terms',polyStr(c)]];
+  if(c.length==1)return{r:[['Simplified',rs(c[0])]],s:S};const{R,P,T}=ratRoots(c);
+  T.forEach(([r,Q])=>S.push([`x = ${fq(r)} makes it zero, so ${factorOf(r)} is a factor`,Q.length>1?'What’s left: '+polyStr(Q):'All factors found']));
+  const cnt=new Map();R.forEach(r=>{const k=r.join('/');cnt.set(k,[r,(cnt.get(k)?.[1]||0)+1])});
+  let rest=P,Ip=P.length>1?intPoly(P):null;if(Ip&&Ip[Ip.length-1]<0)Ip=Ip.map(x=>-x);
+  const Kv=c[c.length-1]/(R.reduce((m,r)=>m*r[1],1)*(P.length>1?(Ip?Ip[Ip.length-1]:P[P.length-1]):1));
+  let fs=[...cnt.values()].map(([r,k])=>factorOf(r)+(k>1?sup(k):'')).join('');
+  if(P.length>1){const rp=Ip?polyStr(Ip):polyStr(P.map(x=>x/P[P.length-1]));fs+=(fs||Math.abs(Kv-1)>1e-12?'('+rp+')':rp);if(P.length>2)S.push(['No more rational roots',rp+' doesn’t factor over the rationals'])}
+  const ks=Math.abs(Kv-1)<1e-12?'':Math.abs(Kv+1)<1e-12?'−':rs(Kv);
+  return{r:[['Factored',ks+fs],['Expanded',polyStr(c)],['Degree',String(c.length-1)]],s:S}}},
+{k:'ade',t:'Derivative, step by step',f:[['e','f(x) =','t','x^2*sin(x) + ln(x^2 + 1)']],n:'Product, quotient and chain rules, trig, logs, exponentials and roots.',c:v=>{const A=simp2(ast(v.e)),S=[];const T=terms(A);
+  T.forEach(t=>S.push([ruleOf(t),`d/dx[${PR(t)}] = ${PR(tidy(D(t)))}`]));const d1=tidy(D(A)),d2=PR(tidy(D(d1)));if(T.length>1)S.push(['Add the parts together','f′(x) = '+PR(d1)]);
+  return{r:[['f′(x)',PR(d1)],...(d2.length<=80?[['f″(x)',d2]]:[])],s:S}}},
+{k:'ain',t:'Integral, step by step',f:[['e','f(x) =','t','3x^2 - 4x + 1'],['a','From (optional)','n','0'],['b','To (optional)','n','2']],n:'Exact antiderivatives for polynomials. Other functions get a numerical value between the limits.',c:v=>{const f=mkf(v.e),c=polyFit(f),S=[],lim=isFinite(v.a)&&isFinite(v.b);
+  if(!c){if(!lim)throw 'Only polynomials have exact antiderivatives here, so add limits for a numerical value';const N=2000,w=(v.b-v.a)/N;let s=f(v.a)+f(v.b);for(let i=1;i<N;i++)s+=f(v.a+i*w)*(i%2?4:2);return{r:[['Definite integral',F(s*w/3)],['Method','Simpson’s rule, 2000 slices']],s:S}}
+  const Fc=[0,...c.map((a,i)=>a/(i+1))];S.push(['Power rule: ∫xⁿ dx = xⁿ⁺¹/(n+1)','Integrate each term separately']);
+  [...c.keys()].reverse().forEach(i=>{const a=c[i];if(!a)return;const t=c.map((_,j)=>j==i?a:0),u=Fc.map((_,j)=>j==i+1?Fc[j]:0);S.push(['∫ '+polyStr(t)+' dx',polyStr(u)])});
+  const r=[['∫ f(x) dx',polyStr(Fc)+' + C']];if(lim){const Fa=peval(Fc,v.a),Fb=peval(Fc,v.b);S.push(['Evaluate F(b) − F(a)',`F(${rs(v.b)}) − F(${rs(v.a)}) = ${rs(Fb)} − ${Fa<0?'('+rs(Fa)+')':rs(Fa)} = ${rs(Fb-Fa)}`]);r.push(['Definite integral',rs(Fb-Fa)])}return{r,s:S}}},
+{k:'aex',t:'Exact value',f:[['e','Expression','t','sin(pi/3) + 1/6']],n:'Recognises fractions, square roots, multiples of π and e. Uses radians.',c:v=>{const x=num(v.e);if(!isFinite(x))throw 'Can’t evaluate that';return[['Exact',exact(x)||rs(x)],['Decimal',F(x)]]}}]);
+
+/* ---------- precision lab ---------- */
+/* arbitrary precision: BigInt fixed point with S digits after the point */
+let HS=70,HSC=10n**70n;const HC={};
+function hpSet(d){HS=d+20;HSC=10n**BigInt(HS);for(const k in HC)delete HC[k]}
+const hm=(a,b)=>a*b/HSC,hd=(a,b)=>{if(b==0n)throw 'Division by zero';return a*HSC/b},hab=a=>a<0n?-a:a,hI=n=>BigInt(n)*HSC;
+function hlit(s){const m=/^(\d*)\.?(\d*)(?:e([+-]?\d+))?$/i.exec(s);const fp=m[2]||'',dg=BigInt((m[1]||'0')+fp),k=HS-(fp.length-(+(m[3]||0)));return k>=0?dg*10n**BigInt(k):dg/10n**BigInt(-k)}
+function isqrt(n){if(n<2n)return n;let x=1n<<BigInt(Math.ceil(n.toString(2).length/2)+1);for(;;){const y=(x+n/x)>>1n;if(y>=x)return x;x=y}}
+const hsqrt=a=>{if(a<0n)throw 'Square root of a negative number';return isqrt(a*HSC)};
+function hatanInv(n){const N=BigInt(n),n2=N*N;let p=HSC/N,s=p,k=1n,sg=-1n;for(;;){p/=n2;const t=p/(2n*k+1n);if(t==0n)break;s+=sg*t;sg=-sg;k++}return s}
+const hpi=()=>HC.pi??=16n*hatanInv(5)-4n*hatanInv(239);
+function hatanh(t){const t2=hm(t,t);let p=t,s=t;for(let n=3n;;n+=2n){p=hm(p,t2);const x=p/n;if(x==0n)break;s+=x}return s}
+const hln2=()=>HC.ln2??=2n*hatanh(HSC/3n);
+function hexp(a){if(a==0n)return HSC;if(a<0n)return hd(HSC,hexp(-a));if(a>hI(2400000))throw 'Result too large';let k=0,r=a;while(r>HSC>>10n){r>>=1n;k++}let s=HSC,t=HSC;for(let n=1n;;n++){t=hm(t,r)/n;if(t==0n)break;s+=t}for(;k>0;k--)s=hm(s,s);return s}
+function hln(a){if(a<=0n)throw 'Logarithm of a non-positive number';let p=0n,x=a;while(x>2n*HSC){x>>=1n;p++}while(x<HSC){x<<=1n;p--}return 2n*hatanh(hd(x-HSC,x+HSC))+p*hln2()}
+const hln10=()=>HC.ln10??=hln(hI(10));
+function hred(x){const tp=2n*hpi(),q=x/tp;let r=x-q*tp;if(r>hpi())r-=tp;if(r<-hpi())r+=tp;return r}
+function hsin(x){const r=hred(x),r2=hm(r,r);let t=r,s=r;for(let n=1n;;n++){t=-hm(t,r2)/(2n*n*(2n*n+1n));if(t==0n)break;s+=t}return s}
+function hcos(x){const r=hred(x),r2=hm(r,r);let t=HSC,s=HSC;for(let n=1n;;n++){t=-hm(t,r2)/((2n*n-1n)*2n*n);if(t==0n)break;s+=t}return s}
+function hatan(x){if(x<0n)return -hatan(-x);if(x>HSC)return hpi()/2n-hatan(hd(HSC,x));for(let i=0;i<3;i++)x=hd(x,HSC+hsqrt(HSC+hm(x,x)));const x2=hm(x,x);let p=x,s=x,sg=-1n;for(let n=3n;;n+=2n){p=hm(p,x2);const t=p/n;if(t==0n)break;s+=sg*t;sg=-sg}return 8n*s}
+function hasin(x){if(hab(x)>HSC)throw 'asin needs a value from −1 to 1';if(hab(x)==HSC)return x>0n?hpi()/2n:-hpi()/2n;return hatan(hd(x,hsqrt(HSC-hm(x,x))))}
+function hfact(a){if(a%HSC!=0n||a<0n)throw 'Factorial needs a whole number ≥ 0';const n=a/HSC;if(n>5000n)throw 'Factorial limit is 5000';let r=1n;for(let i=2n;i<=n;i++)r*=i;return r*HSC}
+function hpow(a,b){if(b%HSC==0n&&hab(b/HSC)<=100000n){let n=b/HSC,neg=n<0n;if(neg)n=-n;let r=HSC,x=a;while(n>0n){if(n&1n)r=hm(r,x);x=hm(x,x);n>>=1n}return neg?hd(HSC,r):r}if(a==0n)return 0n;if(a<0n)throw 'Negative number to a fractional power is complex';return hexp(hm(b,hln(a)))}
+function hroot(a,n){if(a<0n&&n%2n==1n)return -hroot(-a,n);if(a<0n)throw 'Even root of a negative number';if(a==0n)return 0n;return hexp(hln(a)/n)}
+const hncr=(n,k)=>{if(n%HSC!=0n||k%HSC!=0n)throw 'nCr needs whole numbers';n/=HSC;k/=HSC;if(k<0n||k>n)return 0n;let r=1n;for(let i=1n;i<=k;i++)r=r*(n-k+i)/i;return r*HSC};
+function hpEval(src,deg){const t=tok(src);if(!t.length)throw 'Enter an expression';let i=0;const pk=()=>t[i];
+  const ang=x=>deg?hd(hm(x,hpi()),hI(180)):x,iang=x=>deg?hd(hm(x,hI(180)),hpi()):x;
+  const FH={sqrt:a=>hsqrt(a),cbrt:a=>hroot(a,3n),root:(a,n)=>hroot(a,n/HSC),exp:a=>hexp(a),ln:a=>hln(a),log:(a,b)=>b===undefined?hd(hln(a),hln10()):hd(hln(a),hln(b)),log2:a=>hd(hln(a),hln2()),
+    sin:a=>hsin(ang(a)),cos:a=>hcos(ang(a)),tan:a=>hd(hsin(ang(a)),hcos(ang(a))),asin:a=>iang(hasin(a)),acos:a=>iang(hpi()/2n-hasin(a)),atan:a=>iang(hatan(a)),
+    sinh:a=>(hexp(a)-hexp(-a))/2n,cosh:a=>(hexp(a)+hexp(-a))/2n,tanh:a=>{const p=hexp(a),q=hexp(-a);return hd(p-q,p+q)},abs:a=>hab(a),fact:a=>hfact(a),nCr:(a,b)=>hncr(a,b),
+    floor:a=>{const q=a/HSC;return(a<0n&&a%HSC?q-1n:q)*HSC},ceil:a=>{const q=a/HSC;return(a>0n&&a%HSC?q+1n:q)*HSC}};
+  const CH={pi:()=>hpi(),e:()=>HC.e??=hexp(HSC),phi:()=>(HSC+hsqrt(hI(5)))/2n,tau:()=>2n*hpi()};
+  function expr(){let n=term();while(pk()&&(pk().v=='+'||pk().v=='-')){const o=t[i++].v,r=term();n=o=='+'?n+r:n-r}return n}
+  function term(){let n=unary();for(;;){const p=pk();if(!p)break;if(p.v=='*'){i++;n=hm(n,unary())}else if(p.v=='/'){i++;n=hd(n,unary())}else if(p.t=='n'||p.t=='i'||p.v=='('){n=hm(n,power())}else break}return n}
+  function unary(){const p=pk();if(p&&p.v=='-'){i++;return -unary()}if(p&&p.v=='+'){i++;return unary()}return power()}
+  function power(){const b=postfix();if(pk()&&pk().v=='^'){i++;return hpow(b,unary())}return b}
+  function postfix(){let n=primary();while(pk()&&(pk().v=='!'||pk().v=='%'))n=t[i++].v=='!'?hfact(n):n/100n;return n}
+  function primary(){const p=t[i++];if(!p)throw 'Incomplete expression';if(p.t=='n')return hlit(p.s);if(p.v=='('){const n=expr();if(pk()&&pk().v==')')i++;return n}
+    if(p.t=='i'){const k=p.v;if(FH[k]){let a=[];if(pk()&&pk().v=='('){i++;a.push(expr());while(pk()&&pk().v==','){i++;a.push(expr())}if(pk()&&pk().v==')')i++}else a=[power()];return FH[k](...a)}if(CH[k])return CH[k]();throw '“'+k+'” isn’t available in high precision'}throw 'Syntax error'}
+  const r=expr();if(i<t.length)throw 'Syntax error';return r}
+function hfmt(v,D,plain){if(v==0n)return '0';const neg=v<0n;let s=(neg?-v:v).toString(),e=s.length-1-HS;
+  if(s.length>D){let k=BigInt(s.slice(0,D));if(+s[D]>=5)k+=1n;s=k.toString();if(s.length>D){s=s.slice(0,D);e++}}s=s.replace(/0+$/,'')||'0';
+  let o;if(e>=-8&&e<Math.max(D,21)){if(e>=0){const ip=s.slice(0,e+1).padEnd(e+1,'0'),fp=s.slice(e+1);o=ip+(fp?'.'+fp:'')}else o='0.'+'0'.repeat(-e-1)+s}
+  else o=plain?s[0]+(s.length>1?'.'+s.slice(1):'')+'e'+e:s[0]+(s.length>1?'.'+s.slice(1):'')+' × 10'+sup(e).replace('-','⁻');return (neg?(plain?'-':'−'):'')+o}
+let hpRaw='';
+function hpRun(){const D=+$('#hpd').value,src=$('#hpe').value;store.set('hp',{e:src,d:D,a:$('#hpa').value});hpSet(D);
+  try{const t0=performance.now(),v=hpEval(src,$('#hpa').value=='Degrees'),ms=performance.now()-t0;hpRaw=hfmt(v,D,true);const shown=hfmt(v,D);
+    {const[a,b]=shown.split(' × '),[ip,fp]=a.split('.');$('#hpr').textContent=ip+(fp?'.'+fp.replace(/(\d{5})(?=\d)/g,'$1 '):'')+(b?' × '+b:'')}
+    let dbl;try{dbl=compile(src)({deg:$('#hpa').value=='Degrees',v:{ans:S.ans,M:S.M,x:0}})}catch(e){dbl=NaN}let ok='—';
+    if(isFinite(dbl)){const er=hab(hlit(dbl.toExponential(20).replace(/^-/,''))*(dbl<0?-1n:1n)-v);ok=er==0n?'All (exact)':String(Math.max(0,Math.min(16,hab(v).toString().length-er.toString().length)))}
+    $('#hpo').innerHTML=row('Significant digits shown',String(D))+row('Standard 64-bit result',isFinite(dbl)?String(dbl):'—')+row('Correct digits in the 64-bit result',ok)+row('Computed in',ms<1?'under 1 ms':Math.round(ms)+' ms')}
+  catch(e){hpRaw='';$('#hpr').textContent='';$('#hpo').innerHTML=row('Error',typeof e=='string'?e:e.message,true)}}
+{const h=store.get('hp',{e:'sqrt(2)',d:50,a:'Radians'});$('#hpe').value=h.e;$('#hpd').value=h.d;$('#hpa').value=h.a}
+$('#hpe').addEventListener('input',hpRun);$('#hpd').addEventListener('change',hpRun);$('#hpa').addEventListener('change',hpRun);
+$('#hpcp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(hpRaw);$('#hpcp').textContent='Copied'}catch(e){$('#hpcp').textContent='Copy blocked'}setTimeout(()=>$('#hpcp').textContent='Copy all digits',1200)});
+hpRun();
+
+/* unit-aware quantities: dims = [m, kg, s, A, K, mol, cd] */
+const DN=['m','kg','s','A','K','mol','cd'];
+const dimOf=s=>{const d=[0,0,0,0,0,0,0];s.split(' ').filter(Boolean).forEach(p=>{const m=/^([a-zA-Z]+)(-?\d*)$/.exec(p);d[DN.indexOf(m[1])]+=m[2]?+m[2]:1});return d};
+const UL=[['m',1,'m',1],['g',1e-3,'kg',1],['s',1,'s',1],['A',1,'A',1],['K',1,'K',1],['mol',1,'mol',1],['cd',1,'cd',1],
+['N',1,'kg m s-2',1],['J',1,'kg m2 s-2',1],['W',1,'kg m2 s-3',1],['Pa',1,'kg m-1 s-2',1],['Hz',1,'s-1',1],['C',1,'A s',1],['V',1,'kg m2 s-3 A-1',1],['Ω',1,'kg m2 s-3 A-2',1],['ohm',1,'kg m2 s-3 A-2',1],['F',1,'kg-1 m-2 s4 A2',1],['H',1,'kg m2 s-2 A-2',1],['T',1,'kg s-2 A-1',1],['Wb',1,'kg m2 s-2 A-1',1],['S',1,'kg-1 m-2 s3 A2',1],
+['L',1e-3,'m3',1],['l',1e-3,'m3',1],['eV',1.602176634e-19,'kg m2 s-2',1],['bar',1e5,'kg m-1 s-2',1],['cal',4.184,'kg m2 s-2',1],['Wh',3600,'kg m2 s-2',1],['t',1000,'kg',1],
+['min',60,'s'],['h',3600,'s'],['day',86400,'s'],['wk',604800,'s'],['yr',31557600,'s'],['in',.0254,'m'],['ft',.3048,'m'],['yd',.9144,'m'],['mi',1609.344,'m'],['nmi',1852,'m'],['au',149597870700,'m'],['ly',9460730472580800,'m'],['pc',3.0856775814913673e16,'m'],['Å',1e-10,'m'],
+['lb',.45359237,'kg'],['oz',.028349523125,'kg'],['ton',907.18474,'kg'],['u',1.66053906892e-27,'kg'],['Da',1.66053906892e-27,'kg'],['gal',3.785411784e-3,'m3'],['qt',9.46352946e-4,'m3'],['cup',2.365882365e-4,'m3'],['floz',2.95735295625e-5,'m3'],
+['atm',101325,'kg m-1 s-2'],['psi',6894.757293168361,'kg m-1 s-2'],['mmHg',133.322387415,'kg m-1 s-2'],['torr',101325/760,'kg m-1 s-2'],['lbf',4.4482216152605,'kg m s-2'],['hp',745.69987158227022,'kg m2 s-3'],['BTU',1055.05585262,'kg m2 s-2'],['kcal',4184,'kg m2 s-2'],
+['mph',.44704,'m s-1'],['kn',1852/3600,'m s-1'],['acre',4046.8564224,'m2'],['ha',1e4,'m2'],['rpm',1/60,'s-1'],['rad',1,''],['sr',1,''],['deg',PI/180,''],['°',PI/180,''],
+['c',299792458,'m s-1'],['G',6.6743e-11,'m3 kg-1 s-2'],['g0',9.80665,'m s-2'],['hP',6.62607015e-34,'kg m2 s-1'],['hbar',1.054571817e-34,'kg m2 s-1'],['kB',1.380649e-23,'kg m2 s-2 K-1'],['NA',6.02214076e23,'mol-1'],['qe',1.602176634e-19,'A s'],['me',9.1093837139e-31,'kg'],['mp',1.67262192595e-27,'kg'],['Rgas',8.314462618,'kg m2 s-2 K-1 mol-1'],['eps0',8.8541878188e-12,'kg-1 m-3 s4 A2'],['mu0',1.25663706127e-6,'kg m s-2 A-2'],['sigma',5.670374419e-8,'kg s-3 K-4'],['Mearth',5.9722e24,'kg'],['Rearth',6.3781e6,'m'],['Msun',1.98847e30,'kg'],['pi',PI,'']];
+const UT={};UL.forEach(([n,f,d,p])=>UT[n]={f,d:dimOf(d),p:!!p});
+const PFX={da:10,Y:1e24,Z:1e21,E:1e18,P:1e15,T:1e12,G:1e9,M:1e6,k:1e3,h:100,d:.1,c:.01,m:1e-3,'µ':1e-6,u:1e-6,n:1e-9,p:1e-12,f:1e-15,a:1e-18};
+function ulook(n){if(UT[n])return UT[n];for(const p of Object.keys(PFX)){if(n.startsWith(p)&&n.length>p.length){const b=UT[n.slice(p.length)];if(b&&b.p)return{f:b.f*PFX[p],d:b.d}}}
+  const m=/^(.*?)(\d+)$/.exec(n);if(m&&m[1]){const b=ulook(m[1]);if(b)return{f:b.f**+m[2],d:b.d.map(x=>x*+m[2])}}throw 'Unknown unit “'+n+'”'}
+const Q=(v,d)=>({v,d}),dEq=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-9),dZero=d=>d.every(x=>Math.abs(x)<1e-9);
+const DER=[['N','kg m s-2'],['J','kg m2 s-2'],['W','kg m2 s-3'],['Pa','kg m-1 s-2'],['C','A s'],['V','kg m2 s-3 A-1'],['Ω','kg m2 s-3 A-2'],['F','kg-1 m-2 s4 A2'],['H','kg m2 s-2 A-2'],['T','kg s-2 A-1'],['Wb','kg m2 s-2 A-1']].map(([n,d])=>[n,dimOf(d)]);
+const DNAME=[['length','m'],['mass','kg'],['time','s'],['speed','m s-1'],['acceleration','m s-2'],['force','kg m s-2'],['energy','kg m2 s-2'],['power','kg m2 s-3'],['pressure or stress','kg m-1 s-2'],['area','m2'],['volume','m3'],['density','kg m-3'],['frequency','s-1'],['momentum','kg m s-1'],['charge','A s'],['voltage','kg m2 s-3 A-1'],['resistance','kg m2 s-3 A-2'],['temperature','K'],['amount of substance','mol'],['current','A'],['dimensionless','']].map(([n,d])=>[n,dimOf(d)]);
+const supS=n=>sup(Math.abs(n)).replace(/^/,n<0?'⁻':'');
+function dstr(d){const pos=[],ng=[];d.forEach((x,i)=>{if(Math.abs(x)<1e-9)return;const e=+x.toFixed(6);(e>0?pos:ng).push(DN[i]+(Math.abs(e)==1?'':supS(Math.abs(e)))) });if(!pos.length&&!ng.length)return '';if(!pos.length)return d.map((x,i)=>Math.abs(x)<1e-9?'':DN[i]+supS(+x.toFixed(6))).filter(Boolean).join('·');return pos.join('·')+(ng.length?'/'+(ng.length>1?'('+ng.join('·')+')':ng[0]):'')}
+function utok(s){s=s.replace(/²/g,'^2').replace(/³/g,'^3').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/π/g,'pi');const t=[];let i=0;
+  while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}let m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));if(m){t.push({t:'n',v:parseFloat(m[0])});i+=m[0].length;continue}
+    m=/^[A-Za-zµΩÅ°_][A-Za-z0-9_]*/.exec(s.slice(i));if(m){t.push({t:'i',v:m[0]});i+=m[0].length;continue}if('+-*/^(),'.includes(c)){t.push({t:'o',v:c});i++;continue}throw 'Unexpected “'+c+'”'}return t}
+const UFN={sqrt:a=>upow(a,.5),cbrt:a=>upow(a,1/3),abs:a=>Q(Math.abs(a.v),a.d)};['sin','cos','tan','ln','exp','log','asin','acos','atan'].forEach(f=>UFN[f]=a=>{if(!dZero(a.d))throw f+'() needs a dimensionless value, not '+dstr(a.d);return Q(FN[f]({deg:false},a.v),a.d)});
+function upow(a,n){const d=a.d.map(x=>x*n);if(d.some(x=>Math.abs(x-Math.round(x*6)/6)>1e-9))throw 'That power gives a fractional unit';return Q(Math.pow(a.v,n),d)}
+function uEval(src,UV){const t=utok(src);UV=UV||{};if(!t.length)throw 'Enter a quantity';let i=0;const pk=()=>t[i];
+  const add=(a,b,s)=>{if(!dEq(a.d,b.d))throw `Units don’t match: can’t ${s>0?'add':'subtract'} ${dstr(b.d)||'a plain number'} ${s>0?'to':'from'} ${dstr(a.d)||'a plain number'}`;return Q(a.v+s*b.v,a.d)};
+  const mul=(a,b,s)=>Q(s>0?a.v*b.v:a.v/b.v,a.d.map((x,k)=>x+s*b.d[k]));
+  function expr(){let n=term();while(pk()&&(pk().v=='+'||pk().v=='-')){const o=t[i++].v;n=add(n,term(),o=='+'?1:-1)}return n}
+  function impl(){let n=unary();while(pk()&&(pk().t=='n'||pk().t=='i'||pk().v=='('))n=mul(n,power(),1);return n}
+  function term(){let n=impl();while(pk()&&(pk().v=='*'||pk().v=='/')){const o=t[i++].v;n=mul(n,impl(),o=='*'?1:-1)}return n}
+  function unary(){const p=pk();if(p&&p.v=='-'){i++;const a=unary();return Q(-a.v,a.d)}if(p&&p.v=='+'){i++;return unary()}return power()}
+  function power(){const b=primary();if(pk()&&pk().v=='^'){i++;const e=unary();if(!dZero(e.d))throw 'An exponent can’t have units';return upow(b,e.v)}return b}
+  function primary(){const p=t[i++];if(!p)throw 'Incomplete expression';if(p.t=='n')return Q(p.v,[0,0,0,0,0,0,0]);if(p.v=='('){const n=expr();if(pk()&&pk().v==')')i++;return n}
+    if(p.t=='i'){if(UFN[p.v]&&pk()&&pk().v=='('){i++;const a=expr();if(pk()&&pk().v==')')i++;return UFN[p.v](a)}if(UV[p.v])return Q(UV[p.v].v,UV[p.v].d.slice());const u=ulook(p.v);return Q(u.f,u.d.slice())}throw 'Syntax error'}
+  const r=expr();if(i<t.length)throw 'Syntax error';return r}
+const TMP={'°C':[1,273.15],degC:[1,273.15],C:[1,273.15],'°F':[5/9,459.67*5/9],degF:[5/9,459.67*5/9],F:[5/9,459.67*5/9],K:[1,0],'°R':[5/9,0],degR:[5/9,0]};
+function unitCalc(src){const tm=/^\s*(-?[\d.]+(?:e[+-]?\d+)?)\s*(°C|degC|°F|degF|K|°R|degR)\s*(?:to|->|→)\s*(°C|degC|°F|degF|K|°R|degR)\s*$/i.exec(src);
+  if(tm){const[a,b]=TMP[tm[2]],[c,d]=TMP[tm[3]],k=+tm[1]*a+b;return{v:(k-d)/c,unit:tm[3].replace('deg','°'),si:k,d:[0,0,0,0,1,0,0]}}
+  const sp=src.split(/\s+(?:to|->|→)\s+|\s*→\s*/);if(sp.length>2)throw 'Use only one “to”';const q=uEval(sp[0]);
+  if(sp.length==2){const tq=uEval(sp[1]);if(!dEq(q.d,tq.d))throw `Can’t convert ${dstr(q.d)||'a plain number'} to ${dstr(tq.d)||'a plain number'}: they measure different things`;return{v:q.v/tq.v,unit:sp[1].trim(),si:q.v,d:q.d}}
+  const der=DER.find(([,d])=>dEq(d,q.d));return{v:q.v,unit:der?der[0]:dstr(q.d),si:q.v,d:q.d}}
+
+/* uncertainty, significant figures */
+const PMRE=/(\d*\.?\d+(?:e[+-]?\d+)?)\s*(?:±|\+\/-|\+-)\s*(\d*\.?\d+(?:e[+-]?\d+)?)/gi;
+function uncert(src){const X=[];const s2=src.replace(PMRE,(m,a,b)=>{if(X.length>=20)throw 'Up to 20 ± values';X.push([+a,+b,m.replace(/\s+/g,' ')]);return '_'+'abcdefghijklmnopqrst'[X.length-1]});if(!X.length)throw 'Add at least one value like 9.81 ± 0.02';
+  const g=compile(s2),ev=vals=>{const v={ans:S.ans,M:S.M,x:0};vals.forEach((x,k)=>v['_'+'abcdefghijklmnopqrst'[k]]=x);return g({deg:false,v})};
+  const x0=X.map(x=>x[0]),f0=ev(x0);if(!isFinite(f0))throw 'The expression has no finite value';
+  const parts=X.map(([v,u],k)=>{if(!u)return 0;const h=u*1e-3,p=x0.slice(),m=x0.slice();p[k]+=h;m[k]-=h;return(ev(p)-ev(m))/(2*h)*u});const vr=parts.reduce((s,p)=>s+p*p,0),uc=Math.sqrt(vr);
+  let n=0,mu=0,m2=0;const t0=performance.now();for(let k=0;k<50000&&performance.now()-t0<150;k++){const xs=X.map(([v,u])=>{const r=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*PI*Math.random());return v+u*r});const y=ev(xs);if(!isFinite(y))continue;n++;const dl=y-mu;mu+=dl/n;m2+=dl*(y-mu)}
+  return{f0,uc,parts,X,vr,mc:[mu,Math.sqrt(m2/(n-1)),n]}}
+function pmFmt(v,u){if(!(u>0))return F(v);const e=Math.floor(Math.log10(u))-1;if(e<0){const d=-e;return mn(v.toFixed(d))+' ± '+u.toFixed(d)}const p=10**e;return mn(String(Math.round(v/p)*p))+' ± '+String(Math.round(u/p)*p)}
+function sfCount(s){s=s.toLowerCase();const[man0,ex0]=s.split('e'),man=man0.replace(/^[-+]/,''),ex=+(ex0||0),dot=man.includes('.'),dg=man.replace('.','').replace(/^0+/,'');
+  const sf=dot?Math.max(dg.length,1):Math.max(dg.replace(/0+$/,'').length,1),dp=(dot?man.split('.')[1].length:-(man.length-man.replace(/0+$/,'').length))-ex;return{sf,dp}}
+function sfRun(src){const tk=src.replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').match(/\d*\.?\d+(?:e[+-]?\d+)?|[+\-*/^()]|\S/gi)||[];let i=0;const S2=[],pk=()=>tk[i];
+  const mag=v=>v==0?0:Math.floor(Math.log10(Math.abs(v)));
+  const place=dp=>dp>0?dp+' decimal place'+(dp>1?'s':''):dp==0?'the ones place':['','the tens place','the hundreds place','the thousands place'][-dp]||'the 10'+supS(-dp)+' place';
+  function expr(){let a=term();while(pk()=='+'||pk()=='-'){const o=tk[i++],b=term(),v=o=='+'?a.v+b.v:a.v-b.v,dp=Math.min(a.dp,b.dp);const r={v,dp,sf:Math.max(1,mag(v)+1+dp)};S2.push([`${o=='+'?'Addition':'Subtraction'}: keep the fewest decimal places (${place(dp)})`,`${a.s??fmt(a.v)} ${mn(o)} ${b.s??fmt(b.v)} = ${fmt(v)}`]);a=r}return a}
+  function term(){let a=pw();while(pk()=='*'||pk()=='/'){const o=tk[i++],b=pw(),v=o=='*'?a.v*b.v:a.v/b.v,sf=Math.min(a.sf,b.sf);S2.push([`${o=='*'?'Multiplication':'Division'}: keep the fewest significant figures (${sf})`,`${a.s??fmt(a.v)} ${o=='*'?'×':'÷'} ${b.s??fmt(b.v)} = ${fmt(v)}`]);a={v,sf,dp:sf-mag(v)-1}}return a}
+  function pw(){const a=un();if(pk()=='^'){i++;const n=tk[i++];if(!/^\d+$/.test(n||''))throw 'Exponents must be exact whole numbers';const v=a.v**+n;S2.push([`Power: keep the base’s significant figures (${a.sf})`,`${fmt(a.v)}${sup(n)} = ${fmt(v)}`]);return{v,sf:a.sf,dp:a.sf-mag(v)-1}}return a}
+  function un(){if(pk()=='-'){i++;const a=un();return{...a,v:-a.v}}if(pk()=='('){i++;const a=expr();if(pk()==')')i++;return a}const n=tk[i++];if(!n||!/\d/.test(n))throw 'Use numbers with + − × ÷ ^ and brackets';const c=sfCount(n);return{v:parseFloat(n),s:n,...c}}
+  const r=expr();if(i<tk.length)throw 'Syntax error';return{r,S:S2}}
+const sfFmt=(v,sf)=>{const s=v.toPrecision(Math.min(Math.max(sf,1),21));if(!s.includes('e'))return mn(s);const[a,b]=s.split('e');return mn(a)+' × 10'+supS(+b)};
+
+/* density & materials */
+const MAT=[['Balsa wood',.16],['Cork',.24],['Pine',.5],['Oak',.75],['Gasoline',.74],['Olive oil',.92],['Ice',.917],['HDPE plastic',.95],['Water',1],['Seawater',1.025],['ABS plastic',1.05],['Nylon',1.15],['Acrylic',1.18],['PLA plastic',1.24],['PVC',1.38],['Carbon fibre',1.6],['Magnesium',1.74],['Concrete',2.4],['Glass',2.5],['Quartz',2.65],['Aluminium',2.7],['Granite',2.75],['Diamond',3.51],['Titanium',4.51],['Zinc',7.13],['Tin',7.29],['Steel',7.85],['Iron',7.87],['Stainless steel',8],['Brass',8.5],['Bronze',8.8],['Nickel',8.91],['Copper',8.96],['Sterling silver',10.36],['Silver',10.49],['Lead',11.34],['14k gold',13.1],['Mercury',13.53],['18k gold',15.6],['Tungsten',19.25],['Gold (24k)',19.32],['Platinum',21.45]];
+const match=d=>[...MAT].sort((a,b)=>Math.abs(Math.log(a[1]/d))-Math.abs(Math.log(b[1]/d))).slice(0,3).map(([n,x])=>`${n} (${x} g/cm³, ${(d/x*100-100>=0?'+':'')+(d/x*100-100).toFixed(1)}%)`);
+function densRows(m,vol){const d=m/vol;if(!(d>0))return[['Density','—']];return[['Density',F(+d.toPrecision(5))+' g/cm³'],['In kg/m³',F(+(d*1000).toPrecision(5))],['Closest materials',match(d).join('; ')],['In fresh water',d<1?'Floats':d==1?'Neutrally buoyant':'Sinks'],['In seawater',d<1.025?'Floats':'Sinks']]}
+
+cards($('#g-prec'),[
+{k:'uq',t:'Unit-aware calculator',f:[['e','Quantity','t','60 mph * 25 min to km']],n:'Units are checked through every step, so 1 m + 1 s is an error. Use “to” to convert. Units: SI with prefixes (km, mg, µs, kN, MPa, GHz…), in ft yd mi nmi au ly pc, lb oz ton u, L gal cup, h min day yr, atm psi bar mmHg, cal kcal Wh eV BTU, hp lbf mph kn, deg rad, °C °F K. Constants: c G g0 hP hbar kB NA qe me mp Rgas eps0 mu0 sigma Mearth Rearth Msun.',
+  c:v=>{const r=unitCalc(v.e),dn=DNAME.find(([,d])=>dEq(d,r.d));return[['Result',F(r.v)+' '+r.unit],['In SI base units',F(r.si)+(dstr(r.d)?' '+dstr(r.d):'')],['Measures',dn?dn[0]:dstr(r.d)]]}},
+{k:'unc',t:'Uncertainty propagation',f:[['e','Expression with ± values','t','(2.50 ± 0.02) * (9.81 ± 0.01) * (1.20 ± 0.05)']],n:'First-order (GUM) propagation, treating inputs as independent, plus a Monte Carlo check. The uncertainty is rounded to 2 significant figures.',
+  c:v=>{const R0=uncert(v.e),{f0,uc,parts,X,vr,mc}=R0;const S2=X.map(([a,u,m],k)=>[`Input ${k+1}: ${m}`,`∂f/∂x × u = ${fmt(parts[k])}  →  ${vr?(parts[k]**2/vr*100).toFixed(1):0}% of the variance`]);
+    return{r:[['Result',pmFmt(f0,uc)],['Relative uncertainty',uc&&f0?F(+(Math.abs(uc/f0)*100).toPrecision(3))+'%':'0%'],['95% interval (k = 2)',pmFmt(f0,2*uc)],['Monte Carlo check',pmFmt(mc[0],mc[1])+` (${mc[2].toLocaleString()} samples)`]],s:S2}}},
+{k:'sfa',t:'Significant figures',f:[['e','Calculation with measured values','t','12.11 + 0.3 * 4.0']],n:'Applies the standard rules at each step and rounds once at the end. Write trailing zeros you measured (4.0, not 4).',
+  c:v=>{const{r,S:S2}=sfRun(v.e);return{r:[['Answer',sfFmt(r.v,r.sf)],['Significant figures',String(r.sf)],['Unrounded',fmt(r.v)]],s:S2}}},
+{k:'sfc',t:'Count significant figures',f:[['n','Number','t','0.004050']],c:v=>{const s=v.n.trim();if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s))return[['Significant figures','Enter a number']];const{sf,dp}=sfCount(s);return[['Significant figures',String(sf)],['Precise to',dp>0?dp+' decimal place'+(dp>1?'s':''):dp==0?'the ones place':(['the tens place','the hundreds place','the thousands place'][-dp-1]||'the 10'+supS(-dp)+' place')],['Scientific notation',(()=>{const[a,b]=parseFloat(s).toExponential(sf-1).split('e');return mn(a)+' × 10'+supS(+b)})()]]}},
+{k:'cod',t:'CODATA 2022 constants',flat:1,f:[],n:'Source: NIST, 2022 CODATA adjustment. Values marked exact are fixed by the definition of SI units.',c:()=>[
+  ['Speed of light c','299 792 458 m/s (exact)'],['Planck constant h','6.626 070 15 × 10⁻³⁴ J·s (exact)'],['Reduced Planck ħ','1.054 571 817… × 10⁻³⁴ J·s (exact)'],['Elementary charge e','1.602 176 634 × 10⁻¹⁹ C (exact)'],['Boltzmann k','1.380 649 × 10⁻²³ J/K (exact)'],['Avogadro Nᴀ','6.022 140 76 × 10²³ /mol (exact)'],['Gas constant R','8.314 462 618… J/(mol·K) (exact)'],['Faraday constant F','96 485.332 12… C/mol (exact)'],['Stefan–Boltzmann σ','5.670 374 419… × 10⁻⁸ W/(m²·K⁴) (exact)'],['Standard gravity g₀','9.806 65 m/s² (exact)'],['Standard atmosphere','101 325 Pa (exact)'],
+  ['Gravitational constant G','6.674 30(15) × 10⁻¹¹ m³/(kg·s²)'],['Electron mass mₑ','9.109 383 7139(28) × 10⁻³¹ kg'],['Proton mass mₚ','1.672 621 925 95(52) × 10⁻²⁷ kg'],['Neutron mass mₙ','1.674 927 500 56(85) × 10⁻²⁷ kg'],['Atomic mass constant u','1.660 539 068 92(52) × 10⁻²⁷ kg'],['Fine-structure α','7.297 352 5643(11) × 10⁻³'],['Rydberg R∞','10 973 731.568 157(12) /m'],['Vacuum permittivity ε₀','8.854 187 8188(14) × 10⁻¹² F/m'],['Vacuum permeability μ₀','1.256 637 061 27(20) × 10⁻⁶ N/A²'],['Bohr radius a₀','5.291 772 105 44(82) × 10⁻¹¹ m'],['Bohr magneton μB','9.274 010 0657(29) × 10⁻²⁴ J/T']]}]);
+
+/* self-test */
+const TESTS=[
+['2 + 3 × 4 = 14',()=>num('2+3*4'),14],['2^3^2 = 512 (right-associative)',()=>num('2^3^2'),512],['−2² = −4',()=>num('-2^2'),-4],['10! = 3 628 800',()=>num('10!'),3628800],['√2² = 2',()=>num('sqrt(2)^2'),2,1e-15],
+['sin(π/6) = 0.5',()=>num('sin(pi/6)'),.5,1e-15],['sin 30° = 0.5 (degree mode)',()=>compile('sin(30)')({deg:true,v:{}}),.5,1e-15],['asin 1 = 90° (degree mode)',()=>compile('asin(1)')({deg:true,v:{}}),90,1e-13],['ln(e³) = 3',()=>num('ln(e^3)'),3,1e-15],['log₂ 8 = 3',()=>compile('log(8,2)')({deg:false,v:{}}),3,1e-15],
+['nCr(52, 5) = 2 598 960',()=>compile('nCr(52,5)')({deg:false,v:{}}),2598960],['Γ(½)² = π',()=>num('gamma(0.5)^2'),PI,1e-13],['∛−27 = −3',()=>num('cbrt(-27)'),-3],['−7 mod 3 = 2',()=>compile('mod(-7,3)')({deg:false,v:{}}),2],['hypot(3, 4) = 5',()=>compile('hypot(3,4)')({deg:false,v:{}}),5],
+['π to 50 digits',()=>{hpSet(50);return hfmt(hpEval('pi'),50,true)},'3.1415926535897932384626433832795028841971693993751'],['e to 50 digits',()=>{hpSet(50);return hfmt(hpEval('e'),50,true)},'2.7182818284590452353602874713526624977572470937'],
+['√2 to 50 digits',()=>{hpSet(50);return hfmt(hpEval('sqrt(2)'),50,true)},'1.4142135623730950488016887242096980785696718753769'],['ln 2 to 50 digits',()=>{hpSet(50);return hfmt(hpEval('ln(2)'),50,true)},'0.69314718055994530941723212145817656807550013436026'],
+['2¹⁰⁰ exactly',()=>{hpSet(50);return hfmt(hpEval('2^100'),50,true)},'1267650600228229401496703205376'],['25! exactly',()=>{hpSet(50);return hfmt(hpEval('25!'),50,true)},'15511210043330985984000000'],
+['sin(π) ≈ 0 at 100 digits',()=>{hpSet(100);const v=hpEval('sin(pi)');return hab(v)<10n**BigInt(HS-100)?'ok':'bad'},'ok'],
+['1 mile = 1.609344 km',()=>unitCalc('1 mi to km').v,1.609344,1e-15],['1 atm = 14.6959488 psi',()=>unitCalc('1 atm to psi').v,14.69594877551,1e-11],['1 kWh = 3.6 MJ',()=>unitCalc('1 kWh to J').v,3.6e6,1e-15],['100 km/h = 27.7778 m/s',()=>unitCalc('100 km/h to m/s').v,250/9,1e-15],
+['5 kN / 20 cm² = 362.6 psi',()=>unitCalc('5 kN / 20 cm^2 to psi').v,362.5943443255231,1e-12],['1 lbf = 4.4482216152605 N',()=>unitCalc('1 lbf to N').v,4.4482216152605,1e-14],['100 °C = 212 °F',()=>unitCalc('100 °C to °F').v,212,1e-13],['−40 °F = −40 °C',()=>unitCalc('-40 °F to °C').v,-40,1e-13],['1 m + 1 s is rejected',()=>{try{unitCalc('1 m + 1 s');return 'accepted'}catch(e){return 'rejected'}},'rejected'],
+['kB × Nᴀ = R (CODATA)',()=>unitCalc('kB*NA').v,8.314462618,1e-9],['Earth surface gravity ≈ 9.8 m/s²',()=>unitCalc('G*Mearth/Rearth^2').v,9.798,1e-3],
+['Molar mass H₂O = 18.015 g/mol',()=>{const t=formula('H2O');return t.H*AW.H+t.O*AW.O},18.015,1e-3],['Molar mass CuSO₄·5H₂O = 249.68',()=>Object.entries(formula('CuSO4·5H2O')).reduce((s,[e,n])=>s+AW[e]*n,0),249.68,1e-4],
+['(2 ± 0.1)(3 ± 0.2) = 6.0 ± 0.5',()=>{const r=uncert('(2±0.1)*(3±0.2)');return r.uc},.5,1e-6],['12.11 + 0.3 → 12.4 (sig figs)',()=>{const{r}=sfRun('12.11+0.3');return sfFmt(r.v,r.sf)},'12.4'],['4.0 × 2.25 → 9.0 (sig figs)',()=>{const{r}=sfRun('4.0*2.25');return sfFmt(r.v,r.sf)},'9.0'],
+['x² − 5x + 6 = 0 → 2, 3',()=>{const S2=[];return quadSteps([6,-5,1],S2).map(r=>r[1]).join(',')},'3,2'],['(x + 1)² expands to x² + 2x + 1',()=>polyStr(polyFit(x=>(x+1)**2)),'x² + 2x + 1'],['d/dx x³ = 3x²',()=>PR(tidy(D(ast('x^3')))),'3x²'],
+['det [[4,−2,1],[3,6,−4],[2,1,8]] = 263',()=>det([[4,-2,1],[3,6,-4],[2,1,8]]),263,1e-12],['Sample SD of 2,4,4,4,5,5,7,9 = 2.13809',()=>{const a=[2,4,4,4,5,5,7,9],m=5;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/7)},2.138089935299395,1e-14],
+['0 °C = 273.15 K (converter)',()=>CAT.Temperature[2].fr(CAT.Temperature[0].to(0)),273.15,1e-13]];
+$('#strun').addEventListener('click',()=>{const D0=+$('#hpd').value;let pass=0;const L=TESTS.map(([n,f,want,tol])=>{let got,ok;try{got=f();ok=typeof want=='string'?got===want:Math.abs(got-want)<=(tol??0)*Math.max(1,Math.abs(want))}catch(e){got='error: '+e;ok=false}if(ok)pass++;
+  return `<li><b class="${ok?'ok':'bad'}">${ok?'✓ Pass':'✗ Fail'}</b><span>${esc(n)}${ok?'':' — got '+esc(String(got))}</span></li>`});
+  hpSet(D0);$('#sto').innerHTML=row('Result',`${pass} of ${TESTS.length} passed`,true)+row('Run at',new Date().toLocaleString());$('#stl').innerHTML=L.join('');hpRun()});
+
+/* complex numbers */
+function pcx(s){s=String(s).replace(/\s|\*/g,'').replace(/[−–]/g,'-').replace(/j$/,'i');if(!s)throw 'Enter a number like 3+4i';
+  if(!s.endsWith('i')){const r=num(s);if(!isFinite(r))throw 'Can’t read “'+s+'”';return[r,0]}
+  const b=s.slice(0,-1);let k=-1;for(let q=b.length-1;q>0;q--)if('+-'.includes(b[q])&&!/[eE]/.test(b[q-1])){k=q;break}
+  const re=k>0?num(b.slice(0,k)):0,ims=k>0?b.slice(k):b,im=ims==''||ims=='+'?1:ims=='-'?-1:num(ims);
+  if(!isFinite(re)||!isFinite(im))throw 'Can’t read “'+s+'”';return[re,im]}
+const cmul=([a,b],[c,d])=>[a*c-b*d,a*d+b*c],cdiv=([a,b],[c,d])=>{const n=c*c+d*d;return[(a*c+b*d)/n,(b*c-a*d)/n]},cexp=([a,b])=>[Math.exp(a)*Math.cos(b),Math.exp(a)*Math.sin(b)],cln=([a,b])=>[Math.log(Math.hypot(a,b)),Math.atan2(b,a)],cpow=(z,w)=>z[0]==0&&z[1]==0?[0,0]:cexp(cmul(w,cln(z)));
+const cl=x=>Math.abs(x)<1e-12?0:+x.toPrecision(12);
+const fc=([a,b])=>{a=cl(a);b=cl(b);if(!isFinite(a)||!isFinite(b))return 'Undefined';if(b==0)return F(a);const im=(Math.abs(b)==1?'':F(Math.abs(b)))+'i';return a==0?(b<0?'−':'')+im:F(a)+(b<0?' − ':' + ')+im};
+const pol=z=>F(cl(Math.hypot(z[0],z[1])))+' ∠ '+F(cl(Math.atan2(z[1],z[0])*180/PI))+'°';
+cards($('#g-cx'),[
+{k:'cxa',t:'Complex arithmetic',f:[['a','A','t','3+4i'],['o','Operation','s','×',['+','−','×','÷','^']],['b','B','t','1-2i']],n:'Write numbers like 3+4i, -2i, 5 or sqrt(2)+i. j works too.',c:v=>{const A=pcx(v.a),B=pcx(v.b);const r={'+':()=>[A[0]+B[0],A[1]+B[1]],'−':()=>[A[0]-B[0],A[1]-B[1]],'×':()=>cmul(A,B),'÷':()=>cdiv(A,B),'^':()=>cpow(A,B)}[v.o]();
+  return[['Result',fc(r)],['Polar form',pol(r)],['Magnitude |z|',F(cl(Math.hypot(...r)))],['Conjugate',fc([r[0],-r[1]])]]}},
+{k:'cxf',t:'Functions of z',f:[['z','z','t','-4']],c:v=>{const z=pcx(v.z),sq=cpow(z,[.5,0]);return[['√z',fc(sq)+(cl(sq[0])||cl(sq[1])?'  and  '+fc([-sq[0],-sq[1]]):'')],['z²',fc(cmul(z,z))],['1/z',fc(cdiv([1,0],z))],['eᶻ',fc(cexp(z))],['ln z',fc(cln(z))],['|z|',F(Math.hypot(...z))],['arg z',F(cl(Math.atan2(z[1],z[0])*180/PI))+'°']]}},
+{k:'cxr',t:'nth roots',f:[['z','z','t','1'],['n','n','n','3']],c:v=>{const z=pcx(v.z),n=Math.round(v.n);if(!(n>=1&&n<=24))return[['Roots','Use n from 1 to 24']];const r=Math.hypot(...z)**(1/n),t=Math.atan2(z[1],z[0]);return[...Array(n)].map((_,k)=>['Root '+(k+1),fc([r*Math.cos((t+2*PI*k)/n),r*Math.sin((t+2*PI*k)/n)])])}},
+{k:'cxp',t:'Polar to rectangular',f:[['r','Magnitude r','n','2'],['t','Angle θ (degrees)','n','60']],c:v=>{const t=v.t*PI/180;return[['Rectangular',fc([v.r*Math.cos(t),v.r*Math.sin(t)])],['Exponential form',F(v.r)+' e^('+F(cl(t))+'i)'],['Angle in radians',F(t)]]}}]);
+
+/* physics & chemistry */
+const AW={};'H 1.008 He 4.0026 Li 6.94 Be 9.0122 B 10.81 C 12.011 N 14.007 O 15.999 F 18.998 Ne 20.180 Na 22.990 Mg 24.305 Al 26.982 Si 28.085 P 30.974 S 32.06 Cl 35.45 Ar 39.948 K 39.098 Ca 40.078 Sc 44.956 Ti 47.867 V 50.942 Cr 51.996 Mn 54.938 Fe 55.845 Co 58.933 Ni 58.693 Cu 63.546 Zn 65.38 Ga 69.723 Ge 72.630 As 74.922 Se 78.971 Br 79.904 Kr 83.798 Rb 85.468 Sr 87.62 Y 88.906 Zr 91.224 Nb 92.906 Mo 95.95 Tc 98 Ru 101.07 Rh 102.91 Pd 106.42 Ag 107.87 Cd 112.41 In 114.82 Sn 118.71 Sb 121.76 Te 127.60 I 126.90 Xe 131.29 Cs 132.91 Ba 137.33 La 138.91 Ce 140.12 Pr 140.91 Nd 144.24 Pm 145 Sm 150.36 Eu 151.96 Gd 157.25 Tb 158.93 Dy 162.50 Ho 164.93 Er 167.26 Tm 168.93 Yb 173.05 Lu 174.97 Hf 178.49 Ta 180.95 W 183.84 Re 186.21 Os 190.23 Ir 192.22 Pt 195.08 Au 196.97 Hg 200.59 Tl 204.38 Pb 207.2 Bi 208.98 Po 209 At 210 Rn 222 Fr 223 Ra 226 Ac 227 Th 232.04 Pa 231.04 U 238.03'.split(' ').forEach((x,i,a)=>{if(i%2==0)AW[x]=+a[i+1]});
+function formula(s){s=s.replace(/\s/g,'');if(!s)throw 'Enter a formula';const tot={};s.split(/[·.*]/).forEach(pt=>{let k=1;const m=/^(\d+)/.exec(pt);if(m){k=+m[1];pt=pt.slice(m[1].length)}
+  const st=[{}],re=/([A-Z][a-z]?)(\d*)|([(\[])|([)\]])(\d*)/g;let x,pos=0;
+  while((x=re.exec(pt))){if(x.index!=pos)break;pos=re.lastIndex;const top=st[st.length-1];
+    if(x[1]){if(!(x[1] in AW))throw 'Unknown element '+x[1];top[x[1]]=(top[x[1]]||0)+(+x[2]||1)}
+    else if(x[3])st.push({});else{if(st.length<2)throw 'Unmatched bracket';const g=st.pop(),n=+x[5]||1,t2=st[st.length-1];for(const e in g)t2[e]=(t2[e]||0)+g[e]*n}}
+  if(pos!=pt.length)throw 'Check the formula near “'+pt.slice(pos)+'”';if(st.length!=1)throw 'Unmatched bracket';for(const e in st[0])tot[e]=(tot[e]||0)+st[0][e]*k});return tot}
+function solveFor(v,L,R,K,names){const keys=[...L,...R],blank=keys.filter(k=>!isFinite(v[k]));if(blank.length!=1)return[['Fill in','All but one value']];const x=blank[0],pr=a=>a.filter(k=>k!=x).reduce((p,k)=>p*v[k],1);
+  const r=L.includes(x)?K*pr(R)/pr(L):pr(L)/(K*pr(R));return[[names[x],F(r)],...keys.filter(k=>k!=x).map(k=>[names[k],F(v[k])])]}
+const g0=9.80665;
+cards($('#g-sci'),[
+{k:'mm',t:'Molar mass',f:[['f','Chemical formula','t','C6H12O6'],['g','Mass of sample (g)','n','10']],n:'Brackets and hydrates work: Ca(OH)2, CuSO4·5H2O.',c:v=>{const t=formula(v.f),M=Object.entries(t).reduce((s,[e,n])=>s+AW[e]*n,0),mol=v.g/M;
+  return[['Molar mass',F(+M.toFixed(3))+' g/mol'],...(isFinite(mol)?[['Moles in sample',F(mol)+' mol'],['Molecules',F(mol*6.02214076e23)]]:[]),...Object.entries(t).map(([e,n])=>[e+(n>1?sub(n):''),F(+(AW[e]*n/M*100).toFixed(2))+'% by mass'])]}},
+{k:'gas',t:'Ideal gas  PV = nRT',f:[['P','Pressure (kPa)','n','101.325'],['V','Volume (L)','n',''],['n','Amount (mol)','n','1'],['T','Temperature (K)','n','273.15']],n:'Leave one box blank to solve for it.',c:v=>solveFor(v,['P','V'],['n','T'],8.314462618,{P:'Pressure (kPa)',V:'Volume (L)',n:'Amount (mol)',T:'Temperature (K)'})},
+{k:'dil',t:'Dilution  C₁V₁ = C₂V₂',f:[['a','C₁','n','2'],['b','V₁','n',''],['c','C₂','n','0.5'],['d','V₂','n','250']],n:'Leave one box blank. Use the same units on both sides.',c:v=>solveFor(v,['a','b'],['c','d'],1,{a:'C₁',b:'V₁',c:'C₂',d:'V₂'})},
+{k:'kin',t:'Motion with constant acceleration',f:[['u','Initial speed (m/s)','n','0'],['a','Acceleration (m/s²)','n','9.81'],['t','Time (s)','n','3']],c:v=>{const vf=v.u+v.a*v.t,s=v.u*v.t+.5*v.a*v.t*v.t;return[['Final speed',F(vf)+' m/s'],['Distance',F(s)+' m'],['Average speed',F(s/v.t)+' m/s']]}},
+{k:'proj',t:'Projectile',f:[['v','Launch speed (m/s)','n','20'],['a','Angle (degrees)','n','45'],['h','Launch height (m)','n','0']],n:'Ignores air resistance. g = 9.80665 m/s².',c:v=>{const t=v.a*PI/180,vx=v.v*Math.cos(t),vy=v.v*Math.sin(t),h=v.h||0,T=(vy+Math.sqrt(vy*vy+2*g0*h))/g0;return[['Range',F(vx*T)+' m'],['Flight time',F(T)+' s'],['Max height',F(h+vy*vy/(2*g0))+' m']]}},
+{k:'nrg',t:'Energy, force and momentum',f:[['m','Mass (kg)','n','70'],['v','Speed (m/s)','n','5'],['h','Height (m)','n','10'],['a','Acceleration (m/s²)','n','2']],c:v=>[['Kinetic energy',F(.5*v.m*v.v*v.v)+' J'],['Potential energy',F(v.m*g0*v.h)+' J'],['Momentum',F(v.m*v.v)+' kg·m/s'],['Force F = ma',F(v.m*v.a)+' N'],['Weight',F(v.m*g0)+' N']]},
+{k:'wave',t:'Waves  v = fλ',f:[['v','Wave speed (m/s)','n','343'],['f','Frequency (Hz)','n','440'],['l','Wavelength (m)','n','']],n:'Leave one blank. Sound in air ≈ 343 m/s, light = 299792458 m/s.',c:v=>solveFor(v,['v'],['f','l'],1,{v:'Speed (m/s)',f:'Frequency (Hz)',l:'Wavelength (m)'})},
+{k:'dens',t:'Density  m = ρV',f:[['d','Density','n','1000'],['V','Volume','n','0.002'],['m','Mass','n','']],n:'Leave one blank. Water is 1000 kg/m³ or 1 g/mL.',c:v=>solveFor(v,['m'],['d','V'],1,{d:'Density',V:'Volume',m:'Mass'})},
+{k:'dmat',t:'What is it made of?',f:[['m','Mass (g)','n','193.2'],['v','Volume (cm³ or mL)','n','10']],n:'Weigh it, then get the volume from the Shapes card or by water displacement. Alloys and hollow objects won’t match exactly.',c:v=>densRows(v.m,v.v)},
+{k:'ddis',t:'Density by water displacement',f:[['m','Mass (g)','n','52.5'],['a','Water level before (mL)','n','200'],['b','Water level after (mL)','n','205']],n:'Sink the object fully. 1 mL of water displaced = 1 cm³ of volume.',c:v=>{const vol=v.b-v.a;if(!(vol>0))return[['Volume','The level must rise']];return[['Volume',F(vol)+' cm³'],...densRows(v.m,vol)]}},
+{k:'dwt',t:'Weight from material and volume',f:[['s','Material','s','Steel',MAT.map(m=>m[0])],['v','Volume (cm³)','n','1000']],n:'Get the volume from the Shapes card on the Solve & calculus tab.',c:v=>{const d=MAT.find(m=>m[0]==v.s)[1];return[['Mass',F(+(d*v.v).toPrecision(6))+' g'],['In kg',F(+(d*v.v/1000).toPrecision(6))],['In lb',F(+(d*v.v/453.59237).toPrecision(6))],['Density used',d+' g/cm³']]}},
+{k:'cst',t:'Physical constants',flat:1,f:[],c:()=>[['Speed of light c','299,792,458 m/s'],['Standard gravity g','9.80665 m/s²'],['Gravitational constant G','6.6743 × 10⁻¹¹ N·m²/kg²'],['Planck constant h','6.62607015 × 10⁻³⁴ J·s'],['Avogadro constant','6.02214076 × 10²³ /mol'],['Boltzmann constant k','1.380649 × 10⁻²³ J/K'],['Gas constant R','8.314462618 J/(mol·K)'],['Elementary charge e','1.602176634 × 10⁻¹⁹ C'],['Electron mass','9.1093837 × 10⁻³¹ kg'],['Proton mass','1.67262192 × 10⁻²⁷ kg'],['Standard atmosphere','101,325 Pa'],['Absolute zero','−273.15 °C']]}]);
+
+/* electronics */
+const eng=(v,u)=>{if(!isFinite(v))return '—';if(v==0)return '0 '+u;const e=Math.max(-12,Math.min(9,Math.floor(Math.log10(Math.abs(v))/3)*3));return +(v/10**e).toPrecision(4)+' '+{'-12':'p','-9':'n','-6':'µ','-3':'m','0':'','3':'k','6':'M','9':'G'}[e]+u};
+const lst=s=>String(s).split(/[\s,;]+/).filter(Boolean).map(num).filter(isFinite);
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+const nextE12=r=>{const d=10**Math.floor(Math.log10(r));const m=E12.find(x=>x*d>=r*.9999);return m?m*d:10*d};
+const RC=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White'];
+const TOL={'Brown ±1%':1,'Red ±2%':2,'Green ±0.5%':.5,'Blue ±0.25%':.25,'Violet ±0.1%':.1,'Grey ±0.05%':.05,'Gold ±5%':5,'Silver ±10%':10,'None ±20%':20};
+cards($('#g-el'),[
+{k:'ohm',t:'Ohm’s law',f:[['v','Voltage (V)','n',''],['i','Current (A)','n','20m'],['r','Resistance (Ω)','n','220'],['p','Power (W)','n','']],n:'Fill any two and leave the others blank. Suffixes work: 20m, 4k7, 2.2M.',c:v=>{let{v:V,i:I,r:R,p:P}=v;const h=x=>isFinite(x);if([V,I,R,P].filter(h).length<2)return[['Need','Any two values']];
+  if(h(V)&&h(I)){R=V/I;P=V*I}else if(h(V)&&h(R)){I=V/R;P=V*I}else if(h(V)&&h(P)){I=P/V;R=V/I}else if(h(I)&&h(R)){V=I*R;P=V*I}else if(h(I)&&h(P)){V=P/I;R=V/I}else{V=Math.sqrt(P*R);I=V/R}
+  return[['Voltage',eng(V,'V')],['Current',eng(I,'A')],['Resistance',eng(R,'Ω')],['Power',eng(P,'W')]]}},
+{k:'rsp',t:'Resistors in series and parallel',f:[['l','Values (Ω)','t','220, 470, 1k']],c:v=>{const a=lst(v.l);if(!a.length)return[['Series','—']];return[['Parallel',eng(1/a.reduce((s,x)=>s+1/x,0),'Ω')],['Series',eng(a.reduce((s,x)=>s+x,0),'Ω')]]}},
+{k:'csp',t:'Capacitors in series and parallel',f:[['l','Values (F)','t','10u, 22u, 100n']],c:v=>{const a=lst(v.l);if(!a.length)return[['Parallel','—']];return[['Parallel',eng(a.reduce((s,x)=>s+x,0),'F')],['Series',eng(1/a.reduce((s,x)=>s+1/x,0),'F')]]}},
+{k:'vdv',t:'Voltage divider',f:[['v','Input voltage (V)','n','12'],['a','R1 (top)','n','10k'],['b','R2 (bottom)','n','4k7'],['l','Load (optional)','n','']],c:v=>{const r2=isFinite(v.l)?v.b*v.l/(v.b+v.l):v.b,o=v.v*r2/(v.a+r2);return[['Output voltage',eng(o,'V')],['Ratio',F(r2/(v.a+r2))],['Divider current',eng(v.v/(v.a+r2),'A')]]}},
+{k:'led',t:'LED resistor',f:[['s','Supply voltage (V)','n','5'],['f','LED forward voltage (V)','n','2'],['i','LED current (mA)','n','20']],c:v=>{const I=v.i/1000,R=(v.s-v.f)/I;if(!(R>0))return[['Resistor','Supply must be above the LED voltage']];const E=nextE12(R);return[['Use (nearest E12 up)',eng(E,'Ω')],['Exact value',eng(R,'Ω')],['Actual current',eng((v.s-v.f)/E,'A')],['Resistor power',eng((v.s-v.f)**2/E,'W')]]}},
+{k:'rcc',t:'Resistor colour code (4 band)',f:[['a','Band 1','s','Yellow',RC],['b','Band 2','s','Violet',RC],['m','Multiplier','s','Red',[...RC.slice(0,8),'Gold','Silver']],['t','Tolerance','s','Gold ±5%',Object.keys(TOL)]],c:v=>{const mi=RC.indexOf(v.m),mul=v.m=='Gold'?.1:v.m=='Silver'?.01:10**mi,R=(RC.indexOf(v.a)*10+RC.indexOf(v.b))*mul,t=TOL[v.t];return[['Resistance',eng(R,'Ω')],['Tolerance','±'+t+'%'],['Range',eng(R*(1-t/100),'Ω')+' – '+eng(R*(1+t/100),'Ω')]]}},
+{k:'rcv',t:'Value to colour bands',f:[['r','Resistance (Ω)','n','4k7']],c:v=>{const r=v.r;if(!(r>=.1))return[['Bands','Use 0.1 Ω or more']];let e=Math.floor(Math.log10(r))-1,d=Math.round(r/10**e);if(d>=100){d=10;e++}if(e>7)return[['Bands','Too large for 4 bands']];
+  const m=e==-1?'Gold':e==-2?'Silver':RC[e];return[['Bands',RC[Math.floor(d/10)]+' · '+RC[d%10]+' · '+m],['Shown value',eng(d*10**e,'Ω')]]}},
+{k:'t555',t:'555 timer (astable)',f:[['a','R1','n','1k'],['b','R2','n','10k'],['c','C','n','10u']],c:v=>{const th=.693*(v.a+v.b)*v.c,tl=.693*v.b*v.c;return[['Frequency',eng(1/(th+tl),'Hz')],['Duty cycle',F(+(th/(th+tl)*100).toFixed(2))+'%'],['High time',eng(th,'s')],['Low time',eng(tl,'s')]]}},
+{k:'rct',t:'RC time constant and filter',f:[['r','R','n','10k'],['c','C','n','100n']],c:v=>{const t=v.r*v.c;return[['Cutoff frequency',eng(1/(2*PI*t),'Hz')],['Time constant τ',eng(t,'s')],['Fully charged (5τ)',eng(5*t,'s')]]}},
+{k:'bat',t:'Battery life',f:[['c','Capacity (mAh)','n','5000'],['d','Average draw (mA)','n','250'],['e','Efficiency %','n','85']],c:v=>{const h=v.c/v.d*(v.e||100)/100;return[['Runtime',fh(h*3600)],['In hours',F(+h.toFixed(2))],['In days',F(+(h/24).toFixed(2))]]}},
+{k:'cost',t:'Electricity cost',f:[['w','Power (W)','n','300'],['h','Hours per day','n','4'],['p','Price per kWh','n','0.17']],c:v=>{const d=v.w/1000*v.h;return[['Per month',money(d*v.p*30.44)],['Per day',money(d*v.p)],['Per year',money(d*v.p*365)],['Energy per day',F(+d.toFixed(3))+' kWh']]}}]);
+
+/* ---------- aerospace ---------- */
+const BOD={Sun:[1.32712440018e20,6.957e8,2192832],Mercury:[2.2031868551e13,2.4397e6,5067032],Venus:[3.24858592e14,6.0518e6,20996798],Earth:[3.986004418e14,6.3781366e6,86164.0905],Moon:[4.9028e12,1.7374e6,2360591.5],Mars:[4.282837e13,3.3962e6,88642.66],Jupiter:[1.26686534e17,7.1492e7,35730],Saturn:[3.7931187e16,6.0268e7,38362],Uranus:[5.793939e15,2.5559e7,62064],Neptune:[6.836529e15,2.4764e7,57996],Pluto:[8.71e11,1.1883e6,551856.7]};
+const BN=Object.keys(BOD),AU=149597870700;
+const PL={Mercury:.387098,Venus:.723332,Earth:1.000001,Mars:1.523679,Jupiter:5.2044,Saturn:9.5826,Uranus:19.2184,Neptune:30.11};
+const ks=v=>F(+(v/1000).toPrecision(6))+' km/s',dur=t=>{if(!isFinite(t))return '—';const d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sec=Math.round(t%60);return d>365?F(+(t/31557600).toPrecision(5))+' years':d?`${d} d ${h} h ${m} min`:h?`${h} h ${m} min ${sec} s`:`${m} min ${sec} s`};
+function isa(z){const r0=6356766,h=r0*z/(r0+z),HB=[0,11000,20000,32000,47000,51000,71000,84852],LR=[-.0065,0,.001,.0028,0,-.0028,-.002],GMR=9.80665*.0289644/8.31432;
+  if(h>84852)throw 'The standard atmosphere model covers up to 86 km';let T=288.15,P=101325,k=0;
+  for(;k<6&&h>HB[k+1];k++){const dh=HB[k+1]-HB[k],T1=T+LR[k]*dh;P=LR[k]?P*Math.pow(T/T1,GMR/LR[k]):P*Math.exp(-GMR*dh/T);T=T1}
+  const dh=h-HB[k],T1=T+LR[k]*dh;P=LR[k]?P*Math.pow(T/T1,GMR/LR[k]):P*Math.exp(-GMR*dh/T);T=T1;const rho=P/(287.05287*T);return{T,P,rho,a:Math.sqrt(1.4*287.05287*T),mu:1.458e-6*T**1.5/(T+110.4),h}}
+const alt=v=>v.u=='feet'?v.z*.3048:v.z;
+cards($('#g-aero'),[
+{k:'orb',t:'Circular orbit',f:[['b','Body','s','Earth',BN],['h','Altitude (km)','n','400']],n:'Gravitational parameters (GM) from NASA JPL. Spherical body, no drag or J2 perturbations.',c:v=>{const[GM,R]=BOD[v.b],r=R+v.h*1000;return[['Orbital speed',ks(Math.sqrt(GM/r))],['Period',dur(2*PI*Math.sqrt(r**3/GM))],['Escape speed here',ks(Math.sqrt(2*GM/r))],['Gravity at this altitude',F(+(GM/r/r).toPrecision(5))+' m/s²'],['Orbits per day',F(+(86400/(2*PI*Math.sqrt(r**3/GM))).toPrecision(4))]]}},
+{k:'ell',t:'Elliptical orbit',f:[['b','Body','s','Earth',BN],['p','Perigee altitude (km)','n','200'],['a','Apogee altitude (km)','n','35786']],c:v=>{const[GM,R]=BOD[v.b];let rp=R+v.p*1000,ra=R+v.a*1000;if(ra<rp)[rp,ra]=[ra,rp];const a=(rp+ra)/2,e=(ra-rp)/(ra+rp);
+  return[['Period',dur(2*PI*Math.sqrt(a**3/GM))],['Speed at perigee',ks(Math.sqrt(GM*(2/rp-1/a)))],['Speed at apogee',ks(Math.sqrt(GM*(2/ra-1/a)))],['Eccentricity',F(+e.toPrecision(6))],['Semi-major axis',F(+(a/1000).toPrecision(7))+' km'],['Specific energy',F(+(-GM/(2*a)/1e6).toPrecision(6))+' MJ/kg']]}},
+{k:'hoh',t:'Hohmann transfer',f:[['b','Body','s','Earth',BN],['a','Start altitude (km)','n','300'],['c','Target altitude (km)','n','35786']],n:'Two impulsive burns between coplanar circular orbits.',c:v=>{const[GM,R]=BOD[v.b],r1=R+v.a*1000,r2=R+v.c*1000,s=r1+r2,d1=Math.abs(Math.sqrt(GM/r1)*(Math.sqrt(2*r2/s)-1)),d2=Math.abs(Math.sqrt(GM/r2)*(1-Math.sqrt(2*r1/s)));
+  return[['Total Δv',ks(d1+d2)],['Burn 1',ks(d1)],['Burn 2',ks(d2)],['Transfer time',dur(PI*Math.sqrt((s/2)**3/GM))]]}},
+{k:'ipt',t:'Interplanetary transfer',f:[['a','From','s','Earth',Object.keys(PL)],['b','To','s','Mars',Object.keys(PL)],['p','Parking orbit altitude (km)','n','200']],n:'Hohmann transfer between circular, coplanar planetary orbits. Real missions use Lambert solutions and launch windows.',
+  c:v=>{if(v.a==v.b)return[['Transfer','Pick two different planets']];const mu=BOD.Sun[0],r1=PL[v.a]*AU,r2=PL[v.b]*AU,s=r1+r2,vi=Math.abs(Math.sqrt(mu/r1)*(Math.sqrt(2*r2/s)-1)),vo=Math.abs(Math.sqrt(mu/r2)*(1-Math.sqrt(2*r1/s))),t=PI*Math.sqrt((s/2)**3/mu);
+  const[GM,R]=BOD[v.a],rp=R+v.p*1000,dep=Math.sqrt(vi*vi+2*GM/rp)-Math.sqrt(GM/rp),T1=2*PI*Math.sqrt(r1**3/mu),T2=2*PI*Math.sqrt(r2**3/mu),syn=1/Math.abs(1/T1-1/T2);let ph=(180-360*t/T2)%360;if(ph<-180)ph+=360;
+  return[['Transfer time',dur(t)],['Departure burn from parking orbit',ks(dep)],['Departure v∞ (C3)',ks(vi)+` (C3 = ${F(+(vi*vi/1e6).toPrecision(4))} km²/s²)`],['Arrival v∞',ks(vo)],['Launch window every',dur(syn)],['Target phase angle at departure',F(+ph.toFixed(1))+'°']]}},
+{k:'rkt',t:'Rocket equation (Tsiolkovsky)',f:[['i','Specific impulse Isp (s)','n','311'],['m','Initial mass (kg)','n','549054'],['f','Final (dry) mass (kg)','n','25600'],['d','Target Δv, optional (m/s)','n','']],c:v=>{const ve=v.i*9.80665,dv=ve*Math.log(v.m/v.f),r=[['Δv',F(+dv.toPrecision(6))+' m/s'],['Exhaust velocity',F(+ve.toPrecision(6))+' m/s'],['Mass ratio',F(+(v.m/v.f).toPrecision(5))],['Propellant',F(v.m-v.f)+' kg ('+F(+((1-v.f/v.m)*100).toPrecision(4))+'%)']];
+  if(isFinite(v.d)){const m0=v.f*Math.exp(v.d/ve);r.push(['Propellant needed for target',F(+(m0-v.f).toPrecision(6))+' kg'])}return r}},
+{k:'twr',t:'Thrust-to-weight',f:[['t','Thrust (kN)','n','7607'],['m','Mass (kg)','n','549054'],['b','Body','s','Earth',BN]],c:v=>{const[GM,R]=BOD[v.b],g=GM/R/R,w=v.t*1000/(v.m*g);return[['Thrust-to-weight',F(+w.toPrecision(4))],['Can it lift off?',w>1?'Yes':'No'],['Initial acceleration',F(+((w-1)*g).toPrecision(4))+' m/s²'],['Surface gravity',F(+g.toPrecision(5))+' m/s²']]}},
+{k:'syn',t:'Synchronous orbit',f:[['b','Body','s','Earth',BN]],n:'Orbit period equals the body’s sidereal rotation (geostationary for Earth).',c:v=>{const[GM,R,T]=BOD[v.b],r=Math.cbrt(GM*T*T/(4*PI*PI));return[['Altitude',F(+((r-R)/1000).toPrecision(6))+' km'],['Orbital speed',ks(2*PI*r/T)],['Rotation period',dur(T)]]}},
+{k:'pch',t:'Plane change',f:[['v','Orbital speed (km/s)','n','7.67'],['a','Inclination change (°)','n','28.5']],c:v=>[['Δv needed',F(+(2*v.v*Math.sin(v.a*PI/360)).toPrecision(5))+' km/s']]},
+{k:'isa',t:'Standard atmosphere (ISA 1976)',f:[['z','Altitude','n','10000'],['u','Units','s','metres',['metres','feet']]],n:'U.S. Standard Atmosphere 1976, valid from sea level to 86 km.',c:v=>{const a=isa(alt(v));return[['Temperature',F(+a.T.toFixed(2))+' K ('+F(+(a.T-273.15).toFixed(2))+' °C)'],['Pressure',F(+a.P.toPrecision(6))+' Pa ('+F(+(a.P/101325).toPrecision(4))+' atm)'],['Density',F(+a.rho.toPrecision(5))+' kg/m³'],['Speed of sound',F(+a.a.toPrecision(5))+' m/s'],['Density ratio σ',F(+(a.rho/1.225).toPrecision(4))],['Dynamic viscosity',F(+a.mu.toPrecision(4))+' Pa·s']]}},
+{k:'aer',t:'Lift, drag and flight conditions',f:[['z','Altitude (m)','n','10000'],['v','True airspeed (m/s)','n','250'],['s','Wing area (m²)','n','122.6'],['c','Mean chord (m)','n','4.2'],['l','Lift coefficient CL','n','0.5'],['d','Drag coefficient CD','n','0.03']],n:'Air properties from the ISA model above.',c:v=>{const a=isa(v.z),q=.5*a.rho*v.v*v.v;return[['Lift',F(+(q*v.s*v.l/1000).toPrecision(5))+' kN'],['Drag',F(+(q*v.s*v.d/1000).toPrecision(5))+' kN'],['Lift-to-drag',F(+(v.l/v.d).toPrecision(4))],['Mach',F(+(v.v/a.a).toPrecision(4))],['Dynamic pressure',F(+q.toPrecision(5))+' Pa'],['Reynolds number',F(+(a.rho*v.v*v.c/a.mu).toPrecision(4))],['Equivalent airspeed',F(+(v.v*Math.sqrt(a.rho/1.225)).toPrecision(4))+' m/s']]}},
+{k:'mach',t:'Mach and airspeed',f:[['m','Mach number','n','0.78'],['z','Altitude (m)','n','11000']],c:v=>{const a=isa(v.z),t=v.m*a.a;return[['True airspeed',F(+t.toPrecision(5))+' m/s'],['In km/h',F(+(t*3.6).toPrecision(5))],['In knots',F(+(t/.514444).toPrecision(5))],['Equivalent airspeed',F(+(t*Math.sqrt(a.rho/1.225)/.514444).toPrecision(4))+' kn'],['Regime',v.m<.8?'Subsonic':v.m<1.2?'Transonic':v.m<5?'Supersonic':'Hypersonic']]}},
+{k:'term',t:'Terminal velocity',f:[['m','Mass (kg)','n','80'],['c','Drag coefficient','n','1.0'],['a','Frontal area (m²)','n','0.7'],['z','Altitude (m)','n','3000']],c:v=>{const a=isa(v.z),vt=Math.sqrt(2*v.m*9.80665/(a.rho*v.c*v.a));return[['Terminal velocity',F(+vt.toPrecision(4))+' m/s'],['In km/h',F(+(vt*3.6).toPrecision(4))],['In mph',F(+(vt/.44704).toPrecision(4))]]}}]);
+
+/* ---------- engineering ---------- */
+const EM=[['Steel A36',200,250,7.85,11.7,50],['Steel 4140 (quenched & tempered)',205,655,7.85,12.3,42.6],['Stainless steel 304',193,215,8,17.3,16.2],['Aluminium 6061-T6',68.9,276,2.7,23.6,167],['Aluminium 7075-T6',71.7,503,2.81,23.6,130],['Titanium Ti-6Al-4V',113.8,880,4.43,8.6,6.7],['Inconel 718',200,1034,8.19,13,11.4],['Copper (annealed)',117,70,8.96,16.5,401],['Magnesium AZ31B',45,200,1.77,26,96]];
+const EMN=EM.map(m=>m[0]),em=n=>EM.find(m=>m[0]==n);
+const MPa=v=>F(+(v/1e6).toPrecision(5))+' MPa';
+cards($('#g-eng'),[
+{k:'mat',t:'Material properties',f:[['m','Material','s','Aluminium 6061-T6',EMN]],flat:1,n:'Typical room-temperature values. Use certified supplier data for design.',c:v=>{const[n,E,y,d,a,k]=em(v.m);return[['Young’s modulus E',E+' GPa'],['Yield strength',y+' MPa'],['Density',d+' g/cm³'],['Thermal expansion',a+' × 10⁻⁶ /K'],['Thermal conductivity',k+' W/(m·K)'],['Specific stiffness',F(+(E/d).toPrecision(4))+' GPa/(g/cm³)']]}},
+{k:'sec',t:'Section properties',f:[['s','Shape','s','Rectangle',['Rectangle','Solid circle','Tube','I-beam']],['a','Width b or outer D (mm)','n','50'],['b','Height h or inner d (mm)','n','100'],['c','Flange thickness (I-beam, mm)','n','8'],['d','Web thickness (I-beam, mm)','n','6']],c:v=>{let A,I,c;switch(v.s){
+  case'Rectangle':A=v.a*v.b;I=v.a*v.b**3/12;c=v.b/2;break;case'Solid circle':A=PI*v.a**2/4;I=PI*v.a**4/64;c=v.a/2;break;case'Tube':if(!(v.b<v.a))throw 'Inner diameter must be smaller';A=PI*(v.a**2-v.b**2)/4;I=PI*(v.a**4-v.b**4)/64;c=v.a/2;break;
+  default:A=2*v.a*v.c+(v.b-2*v.c)*v.d;I=(v.a*v.b**3-(v.a-v.d)*(v.b-2*v.c)**3)/12;c=v.b/2}
+  return[['Second moment I',F(+(I/1e4).toPrecision(5))+' cm⁴'],['Area',F(+A.toPrecision(5))+' mm²'],['Section modulus I/c',F(+(I/c/1e3).toPrecision(5))+' cm³'],['Radius of gyration',F(+Math.sqrt(I/A).toPrecision(4))+' mm'],['Distance to edge c',F(c)+' mm']]}},
+{k:'bm',t:'Beam deflection and bending stress',f:[['t','Case','s','Simply supported, centre load',['Simply supported, centre load','Simply supported, uniform load','Cantilever, end load','Cantilever, uniform load','Fixed both ends, centre load']],['m','Material','s','Steel A36',EMN],['p','Load (N, or N/m if uniform)','n','5000'],['l','Span (m)','n','3'],['i','Second moment I (cm⁴)','n','416.7'],['d','Section depth (mm)','n','100']],n:'Euler–Bernoulli beam theory, small deflections, elastic material. Get I from the Section properties card.',
+  c:v=>{const[,E,y]=em(v.m),EI=E*1e9*v.i*1e-8,P=v.p,L=v.l;const C={'Simply supported, centre load':[P*L**3/(48*EI),P*L/4],'Simply supported, uniform load':[5*P*L**4/(384*EI),P*L*L/8],'Cantilever, end load':[P*L**3/(3*EI),P*L],'Cantilever, uniform load':[P*L**4/(8*EI),P*L*L/2],'Fixed both ends, centre load':[P*L**3/(192*EI),P*L/8]}[v.t];
+  const sg=C[1]*(v.d/2000)/(v.i*1e-8);return[['Max deflection',F(+(C[0]*1000).toPrecision(4))+' mm'],['Max bending moment',F(+(C[1]/1000).toPrecision(4))+' kN·m'],['Max bending stress',MPa(sg)],['Safety factor (yield)',F(+(y*1e6/sg).toPrecision(3))],['Deflection ratio',isFinite(L/C[0])?'L/'+Math.round(L/C[0]):'—']]}},
+{k:'ss',t:'Stress, strain and safety factor',f:[['f','Axial force (N)','n','20000'],['a','Cross-section area (mm²)','n','80'],['m','Material','s','Aluminium 6061-T6',EMN],['l','Length (mm)','n','500']],c:v=>{const[,E,y]=em(v.m),s=v.f/v.a,e=s/(E*1000);return[['Stress',F(+s.toPrecision(5))+' MPa'],['Safety factor (yield)',F(+(y/Math.abs(s)).toPrecision(3))],['Strain',F(+e.toPrecision(4))],['Elongation',F(+(e*v.l).toPrecision(4))+' mm'],['Yields?',Math.abs(s)>=y?'Yes, it exceeds yield':'No']]}},
+{k:'pv',t:'Thin-walled pressure vessel',f:[['p','Internal pressure (MPa)','n','2'],['d','Inner diameter (mm)','n','500'],['t','Wall thickness (mm)','n','6'],['m','Material','s','Stainless steel 304',EMN]],n:'Valid when the wall is thin (diameter ÷ thickness above about 20). Cylinder with closed ends.',c:v=>{const[,,y]=em(v.m),h=v.p*v.d/(2*v.t),l=v.p*v.d/(4*v.t);return[['Hoop stress',F(+h.toPrecision(4))+' MPa'],['Longitudinal stress',F(+l.toPrecision(4))+' MPa'],['Sphere stress (same size)',F(+l.toPrecision(4))+' MPa'],['Safety factor (yield)',F(+(y/h).toPrecision(3))],['Thin-wall valid?',v.d/v.t>=20?'Yes':'No, use thick-wall (Lamé) equations']]}},
+{k:'tx',t:'Thermal expansion',f:[['m','Material','s','Aluminium 6061-T6',EMN],['l','Length (m)','n','2'],['t','Temperature change (°C)','n','60']],c:v=>{const[,E,,,a]=em(v.m);return[['Change in length',F(+(a*1e-6*v.l*v.t*1000).toPrecision(4))+' mm'],['Stress if fully restrained',F(+(E*1000*a*1e-6*v.t).toPrecision(4))+' MPa']]}},
+{k:'hc',t:'Heat conduction through a wall',f:[['k','Conductivity k (W/(m·K))','n','0.04'],['a','Area (m²)','n','10'],['t','Thickness (mm)','n','100'],['d','Temperature difference (°C)','n','20']],c:v=>{const R=v.t/1000/v.k;return[['Heat flow',F(+(v.a*v.d/R).toPrecision(4))+' W'],['Heat flux',F(+(v.d/R).toPrecision(4))+' W/m²'],['Thermal resistance R',F(+R.toPrecision(4))+' m²·K/W'],['U-value',F(+(1/R).toPrecision(4))+' W/(m²·K)']]}},
+{k:'pipe',t:'Pipe flow and pressure drop',f:[['q','Flow rate (L/s)','n','5'],['d','Inner diameter (mm)','n','50'],['l','Pipe length (m)','n','100'],['e','Roughness (mm)','n','0.045'],['f','Fluid','s','Water 20 °C',['Water 20 °C','Water 60 °C','Seawater','Air 20 °C','Hydraulic oil ISO 46']]],n:'Darcy–Weisbach with the Colebrook equation. Commercial steel ≈ 0.045 mm, PVC ≈ 0.0015 mm.',
+  c:v=>{const[rho,mu]={'Water 20 °C':[998.2,1.002e-3],'Water 60 °C':[983.2,4.67e-4],'Seawater':[1025,1.08e-3],'Air 20 °C':[1.204,1.825e-5],'Hydraulic oil ISO 46':[870,.04]}[v.f],D=v.d/1000,A=PI*D*D/4,u=v.q/1000/A,Re=rho*u*D/mu;let f;
+  if(Re<2300)f=64/Re;else{f=.02;for(let i=0;i<50;i++)f=(-2*Math.log10(v.e/1000/(3.7*D)+2.51/(Re*Math.sqrt(f))))**-2}const dp=f*v.l/D*rho*u*u/2;
+  return[['Pressure drop',F(+(dp/1000).toPrecision(4))+' kPa'],['Velocity',F(+u.toPrecision(4))+' m/s'],['Reynolds number',F(+Re.toPrecision(4))],['Flow regime',Re<2300?'Laminar':Re<4000?'Transitional':'Turbulent'],['Friction factor',F(+f.toPrecision(4))],['Head loss',F(+(dp/(rho*9.80665)).toPrecision(4))+' m']]}},
+{k:'pwr',t:'Torque, speed and power',f:[['t','Torque (N·m)','n','350'],['r','Speed (rpm)','n','3000'],['a','Driver gear teeth','n','20'],['b','Driven gear teeth','n','60']],c:v=>{const P=v.t*v.r*2*PI/60,g=v.b/v.a;return[['Power',F(+(P/1000).toPrecision(5))+' kW'],['In horsepower',F(+(P/745.69987158227022).toPrecision(5))+' hp'],['Gear ratio',F(+g.toPrecision(4))+' : 1'],['Output speed',F(+(v.r/g).toPrecision(5))+' rpm'],['Output torque (no losses)',F(+(v.t*g).toPrecision(5))+' N·m']]}},
+{k:'db',t:'Decibels',f:[['x','Value','n','2'],['k','Conversion','s','Power ratio → dB',['Power ratio → dB','Amplitude ratio → dB','dB → power ratio','dB → amplitude ratio']]],c:v=>{const x=v.x;switch(v.k){case'Power ratio → dB':return[['Decibels',F(+(10*Math.log10(x)).toPrecision(6))+' dB']];case'Amplitude ratio → dB':return[['Decibels',F(+(20*Math.log10(x)).toPrecision(6))+' dB']];case'dB → power ratio':return[['Power ratio',F(+(10**(x/10)).toPrecision(6))]];default:return[['Amplitude ratio',F(+(10**(x/20)).toPrecision(6))]]}}}]);
+TESTS.push(['ISA at 11 km (geopotential): 216.65 K',()=>isa(6356766*11000/(6356766-11000)).T,216.65,1e-9],['ISA at 11 km: 22 632.06 Pa',()=>isa(6356766*11000/(6356766-11000)).P,22632.06,1e-5],['ISA sea level density 1.225 kg/m³',()=>isa(0).rho,1.225,1e-4],['ISA sea level speed of sound 340.29 m/s',()=>isa(0).a,340.294,1e-5],
+  ['Geostationary altitude 35 786 km',()=>{const[GM,R,T]=BOD.Earth;return(Math.cbrt(GM*T*T/(4*PI*PI))-R)/1000},35786,1e-4],['Earth escape speed 11.186 km/s',()=>Math.sqrt(2*BOD.Earth[0]/BOD.Earth[1]),11186,1e-3],['Hohmann Earth→Mars ≈ 259 days',()=>{const s=(PL.Earth+PL.Mars)*AU;return PI*Math.sqrt((s/2)**3/BOD.Sun[0])/86400},259,5e-3]);
+
+/* ---------- matrix ---------- */
+const MA=store.get('mA',[[4,-2,1,0],[3,6,-4,2],[2,1,8,-1],[1,0,2,5]].map(r=>r.map(String))),MB=store.get('mB',[[1,2,3,4],[0,1,4,2],[5,6,0,1],[2,0,1,3]].map(r=>r.map(String)));
+let MN=store.get('mn',3),MOP=store.get('mop','A × B');$('#mn').value=MN;
+const MO=['det A','det B','A⁻¹','Aᵀ','A + B','A − B','A × B','A⁻¹ × B','A²'];
+$('#mops').innerHTML=MO.map(o=>`<button class=btn data-o="${o}">${o}</button>`).join('');
+function mgrid(){[['mA',MA],['mB',MB]].forEach(([id,M])=>{const el=$('#'+id);el.style.gridTemplateColumns=`repeat(${MN},minmax(0,1fr))`;let h='';for(let i=0;i<MN;i++)for(let j=0;j<MN;j++)h+=`<input data-m="${id}" data-i=${i} data-j=${j} value="${esc(M[i][j])}" inputmode=decimal aria-label="${id[1]} row ${i+1} column ${j+1}">`;el.innerHTML=h})}
+const rd=M=>M.slice(0,MN).map(r=>r.slice(0,MN).map(num));
+function det(A){A=A.map(r=>[...r]);const n=A.length;let d=1;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-12)return 0;if(p!=c){[A[p],A[c]]=[A[c],A[p]];d=-d}d*=A[c][c];for(let r=c+1;r<n;r++){const f=A[r][c]/A[c][c];for(let k=c;k<n;k++)A[r][k]-=f*A[c][k]}}return d}
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i==j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)throw 'A is singular (no inverse)';[M[p],M[c]]=[M[c],M[p]];const d=M[c][c];for(let k=0;k<2*n;k++)M[c][k]/=d;for(let r=0;r<n;r++)if(r!=c){const f=M[r][c];for(let k=0;k<2*n;k++)M[r][k]-=f*M[c][k]}}return M.map(r=>r.slice(n))}
+const mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,x,k)=>s+x*B[k][j],0)));
+const mtab=M=>`<div class=scroll><table class=mt>${M.map(r=>`<tr>${r.map(x=>`<td>${esc(F(sn(x)))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function mcalc(){$$('#mops button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o==MOP));const A=rd(MA),B=rd(MB);let h;
+  try{if([...A,...B].flat().some(x=>!isFinite(x)))throw 'Fill every cell with a number';switch(MOP){
+    case'det A':h=`<div class=bigres>${esc(F(det(A)))}</div>`;break;case'det B':h=`<div class=bigres>${esc(F(det(B)))}</div>`;break;
+    case'A⁻¹':h=mtab(inv(A));break;case'Aᵀ':h=mtab(A[0].map((_,j)=>A.map(r=>r[j])));break;
+    case'A + B':h=mtab(A.map((r,i)=>r.map((x,j)=>x+B[i][j])));break;case'A − B':h=mtab(A.map((r,i)=>r.map((x,j)=>x-B[i][j])));break;
+    case'A × B':h=mtab(mul(A,B));break;case'A⁻¹ × B':h=mtab(mul(inv(A),B));break;case'A²':h=mtab(mul(A,A));break}}
+  catch(e){h=`<p class=note>${esc(typeof e=='string'?e:e.message)}</p>`}
+  $('#mout').innerHTML=`<p class=note>${esc(MOP)}</p>`+h}
+$('#p-matrix').addEventListener('input',e=>{const t=e.target;if(!t.dataset.m)return;(t.dataset.m=='mA'?MA:MB)[+t.dataset.i][+t.dataset.j]=t.value;store.set('mA',MA);store.set('mB',MB);mcalc()});
+$('#mops').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;MOP=b.dataset.o;store.set('mop',MOP);mcalc()});
+$('#mn').addEventListener('change',e=>{MN=+e.target.value;store.set('mn',MN);mgrid();mcalc()});
+mgrid();mcalc();
+
+/* ---------- export, report, worksheets ---------- */
+async function copyText(t,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Copy blocked'}setTimeout(()=>btn.textContent=o,1200)}
+const stamp=()=>new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+function cardData(k){const c=CARDS[k];const inputs=c.f.map(f=>[f[1].replace(/<[^>]+>/g,''),$('#'+k+'_'+f[0]).value]);
+  const outputs=[...$$('#o_'+k+' div')].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent]);
+  const steps=[...$$('#s_'+k+' li')].map(l=>[l.querySelector('b').textContent,l.querySelector('span').textContent]);return{title:c.t,inputs,outputs,steps,time:stamp()}}
+function asText(e){let t=e.title+'\n'+e.time+'\n';if(e.inputs.length)t+='Inputs\n'+e.inputs.map(([a,b])=>`  ${a}: ${b}`).join('\n')+'\n';t+='Results\n'+e.outputs.map(([a,b])=>`  ${a}: ${b}`).join('\n')+'\n';if(e.steps.length)t+='Working\n'+e.steps.map(([a,b],i)=>`  ${i+1}. ${a}: ${b}`).join('\n')+'\n';return t}
+const mdc=s=>String(s).replace(/\|/g,'\\|');
+function asMd(e){let t=`## ${e.title}\n_${e.time}_\n\n`;if(e.inputs.length)t+='| Input | Value |\n|---|---|\n'+e.inputs.map(([a,b])=>`| ${mdc(a)} | ${mdc(b)} |`).join('\n')+'\n\n';t+='| Result | Value |\n|---|---|\n'+e.outputs.map(([a,b])=>`| ${mdc(a)} | ${mdc(b)} |`).join('\n')+'\n';if(e.steps.length)t+='\n'+e.steps.map(([a,b],i)=>`${i+1}. ${a}: \`${b}\``).join('\n')+'\n';return t}
+const csvq=s=>'"'+String(s).replace(/"/g,'""')+'"';
+const asCsv=E=>['Calculation,Time,Kind,Label,Value',...E.flatMap(e=>[...e.inputs.map(([a,b])=>[e.title,e.time,'Input',a,b]),...e.outputs.map(([a,b])=>[e.title,e.time,'Result',a,b])].map(r=>r.map(csvq).join(',')))].join('\n');
+let REP=store.get('report',[]);
+function renderRep(){$('#rpl').innerHTML=REP.length?REP.map((e,i)=>`<div class=rpe><div class=hh><h4>${esc(e.title)}</h4><button class=btn data-rd="${i}" aria-label="Remove">Remove</button></div><p class=note>${esc(e.time)}</p><dl class=out>${e.outputs.map(([a,b],j)=>row(a,b,j==0)).join('')}</dl></div>`).join(''):'<p class=note>Nothing here yet.</p>';
+  const a=$('#nav a[data-t=report]');if(a)a.textContent='Report'+(REP.length?' ('+REP.length+')':'')}
+function addRep(e,btn){REP.push(e);store.set('report',REP);renderRep();if(btn){const o=btn.textContent;btn.textContent='Added';setTimeout(()=>btn.textContent=o,1200)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cc],[data-cr],[data-rd],[data-rx]');if(!b)return;
+  if(b.dataset.cc)copyText(asText(cardData(b.dataset.cc)),b);else if(b.dataset.cr)addRep(cardData(b.dataset.cr),b);
+  else if(b.dataset.rd){REP.splice(+b.dataset.rd,1);store.set('report',REP);renderRep()}
+  else{const k=b.dataset.rx;if(!REP.length)return;copyText(k=='md'?'# Calculation report\n\n'+REP.map(asMd).join('\n'):k=='csv'?asCsv(REP):REP.map(asText).join('\n'),b)}});
+$('#rclr').addEventListener('click',()=>{REP=[];store.set('report',REP);renderRep()});
+
+const WSD={cur:0,list:[{name:'Orbit of the ISS',mode:'Units',text:'# Orbit of the ISS\nh = 400 km\nr = Rearth + h\nv = sqrt(G*Mearth/r)\nv to km/s\nT = 2*pi*r/v\nT to min'},{name:'Loan check',mode:'Numbers, radians',text:'# Monthly payment on a loan\nP = 250000\nr = 6.5/100/12\nn = 30*12\npay = P*r/(1-(1+r)^-n)\n# Total interest\npay*n - P'}]};
+const WS=store.get('ws',WSD);WS.list.forEach(w=>{if(w.mode=='Numbers')w.mode='Numbers, radians'});let WOUT=[];
+const wsc=()=>WS.list[WS.cur];
+function wsRun(){const w=wsc(),L=w.text.split('\n'),out=[],V={},UV={};let last=0;
+  for(const ln of L){const s=ln.trim();if(!s)continue;if(s[0]=='#'){out.push({c:s.slice(1).trim()});continue}
+    const m=(w.mode=='Units'?/^([A-Za-z_][A-Za-z_0-9]*)\s*=\s*(.+)$/:/^([A-Za-z_]+)\s*=\s*(.+)$/).exec(s);const name=m?m[1]:null,ex=m?m[2]:s;
+    try{if(name&&w.mode!='Units'&&(name in FN||name in CN))throw '“'+name+'” is a built-in name';
+      if(w.mode=='Units'){const sp=ex.split(/\s+(?:to|->|→)\s+/);let q=uEval(sp[0],UV),txt;
+        if(sp.length>1){const tq=uEval(sp[1]);if(!dEq(q.d,tq.d))throw `Can’t convert ${dstr(q.d)||'a plain number'} to ${dstr(tq.d)||'a plain number'}`;txt=F(q.v/tq.v)+' '+sp[1].trim()}
+        else{const der=DER.find(([,d])=>dEq(d,q.d));txt=F(q.v)+(der?' '+der[0]:dstr(q.d)?' '+dstr(q.d):'')}
+        if(name)UV[name]=q;out.push({e:s,r:txt,n:name})}
+      else{const ks=Object.keys(V),v=compile(ex,ks)({deg:w.mode=='Numbers, degrees',v:{...V,ans:last,M:S.M,x:V.x??0}});if(Number.isNaN(v))throw 'Undefined';if(name)V[name]=v;last=v;const xe=exact(v);out.push({e:s,r:fmt(v)+(xe&&xe!=fmt(v)?'  ('+xe+')':''),n:name})}}
+    catch(err){out.push({e:s,x:typeof err=='string'?err:'Error'})}}
+  WOUT=out;$('#wso').innerHTML=out.length?out.map(o=>o.c!=null?`<li class=c>${esc(o.c)}</li>`:`<li><span class=e>${esc(o.e)}</span><span class="r${o.x?' x':''}">${esc(o.x||o.r)}</span></li>`).join(''):'<li class=c>Results appear here as you type.</li>'}
+function wsFill(){$('#wss').innerHTML=WS.list.map((w,i)=>`<option value=${i}>${esc(w.name)}</option>`).join('');$('#wss').value=WS.cur;const w=wsc();$('#wsn').value=w.name;$('#wsm').value=w.mode;$('#wst').value=w.text;wsRun()}
+const wsSave=()=>store.set('ws',WS);
+$('#wst').addEventListener('input',e=>{wsc().text=e.target.value;wsSave();wsRun()});
+$('#wsn').addEventListener('input',e=>{wsc().name=e.target.value||'Untitled';wsSave();$('#wss').options[WS.cur].textContent=wsc().name});
+$('#wsm').addEventListener('change',e=>{wsc().mode=e.target.value;wsSave();wsRun()});
+$('#wss').addEventListener('change',e=>{WS.cur=+e.target.value;wsSave();wsFill()});
+$('#wsnew').addEventListener('click',()=>{WS.list.push({name:'Worksheet '+(WS.list.length+1),mode:'Numbers, radians',text:'# Notes\na = 2\nb = 3\na^2 + b^2'});WS.cur=WS.list.length-1;wsSave();wsFill()});
+$('#wsdup').addEventListener('click',()=>{WS.list.push({...wsc(),name:wsc().name+' copy'});WS.cur=WS.list.length-1;wsSave();wsFill()});
+$('#wsdel').addEventListener('click',()=>{if(WS.list.length<2){wsc().text='';wsc().name='Untitled'}else{WS.list.splice(WS.cur,1);WS.cur=Math.max(0,WS.cur-1)}wsSave();wsFill()});
+const texE=s=>String(s).replace(/\\/g,'\\textbackslash{}').replace(/([#$%&_{}])/g,'\\$1').replace(/\^/g,'\\^{}').replace(/~/g,'\\~{}');
+$$('[data-wx]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.wx,R2=WOUT.filter(o=>o.c==null);
+  if(k=='rep')return addRep({title:'Worksheet: '+wsc().name,inputs:[['Mode',wsc().mode]],outputs:R2.map(o=>[o.e,o.x||o.r]),steps:[],time:stamp()},b);
+  const t=k=='csv'?'Line,Result\n'+R2.map(o=>csvq(o.e)+','+csvq(o.x||o.r)).join('\n'):k=='tex'?'\\begin{align*}\n'+R2.map(o=>o.n?`\\text{${texE(o.n)}} &= \\text{${texE(o.x||o.r)}}`:`\\text{${texE(o.e)}} &= \\text{${texE(o.x||o.r)}}`).join(' \\\\\n')+'\n\\end{align*}':wsc().name+'\n'+WOUT.map(o=>o.c!=null?'# '+o.c:o.e+'  =>  '+(o.x||o.r)).join('\n');copyText(t,b)}));
+wsFill();
+
+/* ---------- routing ---------- */
+function show(){const h=location.hash.slice(1),k=TABS.some(t=>t[0]==h)?h:'scientific';$$('.pane').forEach(p=>p.classList.toggle('on',p.id=='p-'+k));
+  $$('#nav a').forEach(a=>{if(a.dataset.t==k){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+  if(k=='graph')requestAnimationFrame(drawG)}
+window.addEventListener('hashchange',show);show();renderRep();
+if(window.Android&&window.Android.bubble){$('#bub').hidden=MINI;$('#bub').addEventListener('click',()=>window.Android.bubble())}
+}
+</script>
+</body></html>

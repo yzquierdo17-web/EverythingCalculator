@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="graph" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_graph">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.everything.calculator" android:targetClass="com.everything.calculator.MainActivity">
+            <extra android:name="tab" android:value="graph" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="convert" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_convert">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.everything.calculator" android:targetClass="com.everything.calculator.MainActivity">
+            <extra android:name="tab" android:value="convert" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="precision" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_precision">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.everything.calculator" android:targetClass="com.everything.calculator.MainActivity">
+            <extra android:name="tab" android:value="precision" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="worksheet" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_worksheet">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.everything.calculator" android:targetClass="com.everything.calculator.MainActivity">
+            <extra android:name="tab" android:value="worksheet" />
+        </intent>
+    </shortcut>
+</shortcuts>

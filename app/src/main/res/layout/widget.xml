@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="#111214"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:paddingStart="4dp"
+        android:paddingBottom="6dp" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <Button android:id="@+id/w_sci" style="@style/WidgetKey" android:text="Scientific" />
+        <Button android:id="@+id/w_graph" style="@style/WidgetKey" android:text="Graph" />
+        <Button android:id="@+id/w_conv" style="@style/WidgetKey" android:text="Convert" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <Button android:id="@+id/w_alg" style="@style/WidgetKey" android:text="Algebra" />
+        <Button android:id="@+id/w_prec" style="@style/WidgetKey" android:text="Precision" />
+        <Button android:id="@+id/w_float" style="@style/WidgetKey" android:text="Float"
+            android:background="@drawable/widget_key_accent" android:textColor="#FFFFFF" />
+    </LinearLayout>
+</LinearLayout>
