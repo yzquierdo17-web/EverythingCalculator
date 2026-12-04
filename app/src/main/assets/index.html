@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026120302"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026120401"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -49,11 +49,34 @@ html.mini header,html.mini #p-scientific>.card{display:none}html.mini main{paddi
 :root[data-skin=neon]{color-scheme:dark;--bg:#0a0a14;--pn:#13132a;--ink:#ecebff;--mut:#9d9bd0;--ln:#2a2a52;--key:#1a1a36;--acc:#ff2bd6;--acct:#ff5ce1;--op:#2a1250}
 :root[data-skin=neon] #pv{text-shadow:0 0 18px rgba(255,43,214,.55)}:root[data-skin=neon] .kp button{box-shadow:0 var(--dp) 0 var(--ks),0 0 14px rgba(124,92,255,.25),inset 0 1px 0 var(--kh)}
 :root[data-skin=ocean]{color-scheme:dark;--bg:#0a2540;--pn:#0f2f50;--ink:#eaf6ff;--mut:#8fb8d8;--ln:#1d4569;--key:#123a60;--acc:#22c3ff;--acct:#5fd4ff;--op:#06213b}
-:root[data-skin=lcd] .kp{--k1:#eef1e2;--k2:#d2d8bd;--kb:#9aa486;--ks:#7c866a}:root[data-skin=neon] .kp{--k1:#26264a;--k2:#171733;--kb:#34346a;--ks:#05050c}:root[data-skin=ocean] .kp{--k1:#1a4a78;--k2:#103457;--kb:#24578a;--ks:#04182c}
+:root[data-skin=lcd]{--k1:#eef1e2;--k2:#d2d8bd;--kb:#9aa486;--ks:#7c866a}:root[data-skin=neon]{--k1:#26264a;--k2:#171733;--kb:#34346a;--ks:#05050c}:root[data-skin=ocean]{--k1:#1a4a78;--k2:#103457;--kb:#24578a;--ks:#04182c}
 :root[data-skin=neon] .nk .o{--k1:#4a1f8a;--k2:#2a1250;--kb:#5a2aa0;--ks:#120624}:root[data-skin=ocean] .nk .o{--k1:#0b2c4c;--k2:#041a30;--kb:#0e3558;--ks:#000c18}:root[data-skin=lcd] .nk .o{--k1:#4d6038;--k2:#2f3d22;--kb:#273319;--ks:#151d0e}
-:root[data-keys=flat] .kp button{box-shadow:none;margin-bottom:0;background:var(--k1)}:root[data-keys=flat] .kp button:active{transform:none;filter:brightness(.9)}
+:root[data-depth=flat] .kp button{box-shadow:none;margin-bottom:0;background:var(--k1)}:root[data-depth=flat] .kp button:active{transform:none;filter:brightness(.9)}
 :root[data-size=large] body{font-size:18px}:root[data-size=large] .nk button{font-size:28px;min-height:66px}:root[data-size=large] .fk button{font-size:16px;min-height:50px}:root[data-size=large] dl.out dd{font-size:17px}
 @media(orientation:landscape) and (max-height:600px) and (min-width:700px){#p-scientific.on{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:12px;align-items:start}#p-scientific .screen{margin:0}#p-scientific>.card{grid-column:1/-1}.nk button{min-height:46px}.fk button{min-height:36px}}
+/* ---- depth: physical-device look ---- */
+:root{--lit:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));--drop:light-dark(rgba(20,22,28,.16),rgba(0,0,0,.55));--well:light-dark(rgba(20,22,28,.14),rgba(0,0,0,.6))}
+body{background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--bg) 88%,#fff),var(--bg) 60%) fixed}
+:root:not([data-depth=flat]) .card{background:linear-gradient(180deg,color-mix(in srgb,var(--pn) 96%,#fff),var(--pn) 40%,color-mix(in srgb,var(--pn) 96%,#000));box-shadow:inset 0 1px 0 var(--lit),0 1px 2px var(--drop),0 12px 28px -12px var(--drop)}
+:root:not([data-depth=flat]) .screen,:root:not([data-depth=flat]) .fig{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--pn) 90%,#000),var(--pn) 55%);box-shadow:inset 0 3px 10px var(--well),inset 0 1px 2px var(--well),0 1px 0 var(--lit)}
+:root:not([data-depth=flat]) .screen::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(165deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%)}
+:root:not([data-depth=flat]) #pv{text-shadow:0 1px 0 var(--lit),0 3px 6px var(--drop)}
+:root:not([data-depth=flat]) input:not([type=range]):not([type=checkbox]):not([type=color]),:root:not([data-depth=flat]) select,:root:not([data-depth=flat]) textarea{box-shadow:inset 0 2px 4px var(--well),0 1px 0 var(--lit)}
+:root:not([data-depth=flat]) #ex{box-shadow:none}
+:root:not([data-depth=flat]) .btn,:root:not([data-depth=flat]) nav a{background:linear-gradient(180deg,var(--k1),var(--k2));border-color:var(--kb);box-shadow:0 3px 0 var(--ks),0 6px 10px -4px var(--drop),inset 0 1px 0 var(--kh);margin-bottom:3px;transition:transform .07s,box-shadow .07s}
+:root:not([data-depth=flat]) .btn:active,:root:not([data-depth=flat]) nav a:active{transform:translateY(3px);box-shadow:0 0 0 var(--ks),inset 0 2px 4px var(--well)}
+:root:not([data-depth=flat]) nav a[aria-current],:root:not([data-depth=flat]) .btn[aria-pressed=true],:root:not([data-depth=flat]) .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 82%,var(--bg)),var(--ink));border-color:var(--ink);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 60%,#000),0 6px 10px -4px var(--drop),inset 0 1px 0 rgba(255,255,255,.18)}
+:root:not([data-depth=flat]) .cf .btn,:root:not([data-depth=flat]) .star,:root:not([data-depth=flat]) .hx,:root:not([data-depth=flat]) .mic{box-shadow:none;background:none;margin:0}
+:root:not([data-depth=flat]) .srr{box-shadow:0 18px 40px -10px var(--drop),inset 0 1px 0 var(--lit)}
+:root:not([data-depth=flat]) .bits button.one{box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+:root[data-depth=extra]{--dp:6px}:root[data-depth=extra] .fk{--dp:4px}
+:root[data-depth=extra] .kp button{border-radius:16px}
+:root[data-depth=extra] .kp button::before{content:'';position:absolute;left:2px;right:2px;top:2px;height:46%;border-radius:14px 14px 50% 50%/14px 14px 12px 12px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;opacity:.7}
+:root[data-depth=extra] .nk .o::before,:root[data-depth=extra] .nk .eq::before{opacity:.35}
+:root[data-depth=extra] .card{box-shadow:inset 0 1px 0 var(--lit),0 2px 3px var(--drop),0 22px 40px -16px var(--drop)}
+.tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform}
+@media(prefers-reduced-motion:reduce){.tilt{transform:none!important}}
+
 .exa{text-align:right;font:500 clamp(18px,3vw,22px)/1.2 'Geist Mono','Geist Mono Local',monospace;color:var(--acct);margin:-2px 0 6px}.exa:empty{display:none}
 .steps{margin:12px 0 0;padding-left:24px}.steps:empty{display:none}.steps li{margin:0 0 10px;padding-left:2px}
 .steps b{display:block;font-weight:500;font-size:14px;color:var(--mut)}.steps span{font:16px/1.4 'Geist Mono','Geist Mono Local',monospace;overflow-wrap:anywhere}
@@ -62,7 +85,7 @@ html.mini header,html.mini #p-scientific>.card{display:none}html.mini main{paddi
 .pads{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
 .kp{display:grid;gap:6px}
 .fk{grid-template-columns:repeat(6,minmax(0,1fr))}.nk{grid-template-columns:repeat(4,minmax(0,1fr))}
-.kp{--k1:light-dark(#fff,#3a3d43);--k2:light-dark(#e8eaed,#26292d);--kb:light-dark(#cfd2d7,#45494f);--ks:light-dark(#b3b7bd,#08090a);--kh:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--dp:4px}
+:root{--k1:light-dark(#fff,#3a3d43);--k2:light-dark(#e8eaed,#26292d);--kb:light-dark(#cfd2d7,#45494f);--ks:light-dark(#b3b7bd,#08090a);--kh:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.14));--dp:4px}
 .kp button{position:relative;min-height:46px;border:1px solid var(--kb);border-radius:13px;background:linear-gradient(180deg,var(--k1),var(--k2));color:var(--ink);font:500 15px Geist,'Geist Local',sans-serif;cursor:pointer;padding:0 2px;margin-bottom:var(--dp);
   box-shadow:0 var(--dp) 0 var(--ks),0 calc(var(--dp) + 4px) 10px -2px rgba(0,0,0,.28),inset 0 1px 0 var(--kh),inset 0 -2px 3px rgba(0,0,0,.06);transition:transform .07s ease-out,box-shadow .07s ease-out;-webkit-tap-highlight-color:transparent}
 .kp button:active{transform:translateY(var(--dp));box-shadow:0 0 0 var(--ks),0 1px 3px rgba(0,0,0,.25),inset 0 1px 0 var(--kh),inset 0 2px 5px rgba(0,0,0,.12)}
@@ -121,12 +144,12 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
 <nav id=nav aria-label="Calculator modes"></nav><div id=favs class="row favs" hidden></div></header>
 <main>
 <section class=pane id=p-scientific>
-  <div class=screen>
+  <div class="screen tiltable">
     <input id=ex inputmode=none autocomplete=off spellcheck=false aria-label="Expression" placeholder="0">
     <div id=pv aria-live=polite>0</div><div id=exa class=exa></div>
     <div class=meta><span id=mt></span><span class=row><button class=btn id=scn hidden>Scan</button><button class=btn id=bub hidden>Float</button><button class=btn id=cp>Copy</button></span></div>
   </div>
-  <div class=pads>
+  <div class="pads tiltable">
     <div class="kp fk" id=fk></div>
     <div class="kp nk" id=nk></div>
   </div>
@@ -184,7 +207,7 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
   <section class=card><h3>Appearance</h3><div class=f2>
     <label>Colour mode<select id=st_mode><option>Auto</option><option>Light</option><option>Dark</option></select></label>
     <label>Style<select id=st_skin><option>Graphite</option><option>Paper white</option><option>Retro LCD</option><option>Neon</option><option>Ocean</option></select></label>
-    <label>Keys<select id=st_keys><option>3D</option><option>Flat</option></select></label>
+    <label>Depth<select id=st_depth><option>Extra 3D</option><option>3D</option><option>Flat</option></select></label>
     <label>Text size<select id=st_size><option>Normal</option><option>Large</option></select></label>
     <label class=wide>Accent colour<input type=color id=st_acc value="#ff4f00" style="padding:4px;height:48px"></label></div>
     <div class=row><button class=btn id=st_accr>Default accent</button></div></section>
@@ -1255,14 +1278,22 @@ if(window.Android&&window.Android.scan){$('#scn').hidden=MINI;$('#scn').addEvent
     if(maths.length)e=maths[0];else if(money2.length>1)e=money2.join(' + ');else e=(t.match(/-?\d+(\.\d+)?/)||[''])[0];
     ex.value=e;caret=null;live();exa.textContent=money2.length>1&&!maths.length?`Added ${money2.length} prices from the photo`:'Read from the photo — check it before pressing ='}}
 
+/* ---------- tilt with the phone (Extra 3D) ---------- */
+let TILT=false,tb=null,traf=0,tx=0,ty=0;
+function tiltApply(){traf=0;$$('.tiltable').forEach(el=>{el.style.setProperty('--rx',ty.toFixed(2)+'deg');el.style.setProperty('--ry',tx.toFixed(2)+'deg')})}
+function tiltSet(x,y){tx=Math.max(-4,Math.min(4,x));ty=Math.max(-4,Math.min(4,y));if(!traf)traf=requestAnimationFrame(tiltApply)}
+window.addEventListener('deviceorientation',e=>{if(!TILT||e.beta==null)return;if(!tb)tb=[e.beta,e.gamma];tb=[tb[0]*.995+e.beta*.005,tb[1]*.995+e.gamma*.005];tiltSet((e.gamma-tb[1])*.35,-(e.beta-tb[0])*.35)});
+document.addEventListener('pointermove',e=>{if(!TILT||e.pointerType!='mouse')return;tiltSet((e.clientX/innerWidth-.5)*5,-(e.clientY/innerHeight-.5)*5)});
+function tiltOn(on){TILT=on&&!matchMedia('(prefers-reduced-motion: reduce)').matches;$$('.tiltable').forEach(el=>el.classList.toggle('tilt',TILT));if(!TILT){tx=ty=0;tiltApply()}}
+
 /* ---------- settings ---------- */
-const ST=Object.assign({mode:'Auto',skin:'Graphite',keys:'3D',size:'Normal',acc:'',vib:false,snd:false,sty:'Click'},store.get('prefs',{}));
+const ST=Object.assign({mode:'Auto',skin:'Graphite',depth:'Extra 3D',size:'Normal',acc:'',vib:false,snd:false,sty:'Click'},store.get('prefs',{}));
 const SKIN={Graphite:'','Paper white':'paper','Retro LCD':'lcd',Neon:'neon',Ocean:'ocean'};
 function applyST(){const r=document.documentElement;if(ST.mode=='Auto'){if(r.dataset.mine)delete r.dataset.theme}else{r.dataset.theme=ST.mode.toLowerCase();r.dataset.mine='1'}
-  SKIN[ST.skin]?r.dataset.skin=SKIN[ST.skin]:delete r.dataset.skin;ST.keys=='Flat'?r.dataset.keys='flat':delete r.dataset.keys;ST.size=='Large'?r.dataset.size='large':delete r.dataset.size;
+  SKIN[ST.skin]?r.dataset.skin=SKIN[ST.skin]:delete r.dataset.skin;r.dataset.depth={'Flat':'flat','3D':'3d','Extra 3D':'extra'}[ST.depth]||'extra';tiltOn(ST.depth=='Extra 3D');ST.size=='Large'?r.dataset.size='large':delete r.dataset.size;
   if(ST.acc){r.style.setProperty('--acc',ST.acc);r.style.setProperty('--acct',`color-mix(in srgb,${ST.acc} 85%,currentColor)`)}else{r.style.removeProperty('--acc');r.style.removeProperty('--acct')}
   store.set('prefs',ST);requestAnimationFrame(()=>{drawG();if(typeof g3Draw=='function')g3Draw()})}
-[['mode','st_mode'],['skin','st_skin'],['keys','st_keys'],['size','st_size'],['sty','st_sty']].forEach(([k,id])=>{$('#'+id).value=ST[k];$('#'+id).addEventListener('change',e=>{ST[k]=e.target.value;applyST()})});
+[['mode','st_mode'],['skin','st_skin'],['depth','st_depth'],['size','st_size'],['sty','st_sty']].forEach(([k,id])=>{$('#'+id).value=ST[k];$('#'+id).addEventListener('change',e=>{ST[k]=e.target.value;applyST()})});
 $('#st_vib').checked=ST.vib;$('#st_snd').checked=ST.snd;$('#st_acc').value=ST.acc||'#ff4f00';
 $('#st_vib').addEventListener('change',e=>{ST.vib=e.target.checked;applyST();keyFx()});$('#st_snd').addEventListener('change',e=>{ST.snd=e.target.checked;applyST();keyFx()});
 $('#st_acc').addEventListener('input',e=>{ST.acc=e.target.value;applyST()});$('#st_accr').addEventListener('click',()=>{ST.acc='';$('#st_acc').value='#ff4f00';applyST()});
