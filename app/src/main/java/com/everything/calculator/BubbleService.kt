@@ -32,6 +32,8 @@ class BubbleService : Service() {
     private lateinit var bp: WindowManager.LayoutParams
     private lateinit var pp: WindowManager.LayoutParams
     private var panel: View? = null
+    private var panelShown = false
+    private var panelWeb: WebView? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -74,13 +76,27 @@ class BubbleService : Service() {
     }
 
     override fun onDestroy() {
-        panel?.let { wm.removeView(it) }
+        if (panelShown) panel?.let { wm.removeView(it) }
+        panelWeb?.destroy()
+        panelWeb = null
         if (::bubble.isInitialized && bubble.isAttachedToWindow) wm.removeView(bubble)
         super.onDestroy()
     }
 
     private fun togglePanel() {
-        panel?.let { wm.removeView(it); panel = null; return }
+        if (panelShown) {
+            panel?.let { wm.removeView(it) }
+            panelShown = false
+            return
+        }
+        panel?.let {
+            placePanel()
+            wm.addView(it, pp)
+            panelShown = true
+            return
+        }
+        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
         val loader = MainActivity.assetLoader(this)
         val web = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -91,8 +107,9 @@ class BubbleService : Service() {
             }
             loadUrl(MainActivity.BASE + "?mini#scientific")
         }
+        panelWeb = web
         val frame = FrameLayout(this).apply {
-            background = GradientDrawable().apply { setColor(0xFFE9EAEC.toInt()); cornerRadius = dp(20).toFloat() }
+            background = GradientDrawable().apply { setColor(if (night) 0xFF141517.toInt() else 0xFFE9EAEC.toInt()); cornerRadius = dp(20).toFloat() }
             clipToOutline = true
             elevation = dp(12).toFloat()
             addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -101,20 +118,23 @@ class BubbleService : Service() {
         pp = WindowManager.LayoutParams(
             minOf(dp(340), m.widthPixels - dp(16)), minOf(dp(560), m.heightPixels - dp(96)),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            // Not focusable: the app underneath keeps its keyboard and back button. The mini page uses its own keypad.
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.START }
         panel = frame
         placePanel()
         wm.addView(frame, pp)
+        panelShown = true
     }
 
     private fun placePanel() {
         val p = panel ?: return
+        if (!::pp.isInitialized) return
         val m = resources.displayMetrics
         pp.x = (bp.x + dp(64)).coerceAtMost(m.widthPixels - pp.width).coerceAtLeast(0)
         pp.y = bp.y.coerceAtMost(m.heightPixels - pp.height - dp(48)).coerceAtLeast(0)
-        if (p.isAttachedToWindow) wm.updateViewLayout(p, pp)
+        if (panelShown && p.isAttachedToWindow) wm.updateViewLayout(p, pp)
     }
 
     private fun startInForeground() {
