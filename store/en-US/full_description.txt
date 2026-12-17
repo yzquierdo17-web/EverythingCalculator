@@ -40,6 +40,19 @@ PRECISION LAB
 • Up to 1000 significant digits, units that check themselves, uncertainty and significant figures, CODATA 2022 constants
 • A built-in self-test checks the engines against known answers
 
+PERIODIC TABLE AND CHEMISTRY
+• All 118 elements with sourced data, coloured by any property
+• Balance equations (including redox with charges), limiting reagent, pH, decay, binding energy
+
+FOR SCIENTISTS AND MATHEMATICIANS
+• Special functions: gamma, zeta, erf, Bessel, Lambert W and more
+• Hypothesis tests, distributions, curve fitting, matrix decompositions
+• Number theory on huge integers, LaTeX copy of results
+
+ARCHITECTURE
+• Feet-inch-fraction calculator, drawing scales, stairs, ramps, roofs
+• FAR, occupant load and egress, U-values, sun position and shadows
+
 AND MUCH MORE
 • Unit and currency converter with live rates
 • Finance: loans, mortgages, compound interest, tax, tips, discounts
