@@ -133,7 +133,7 @@ class MeasureActivity : ComponentActivity(), GLSurfaceView.Renderer {
         val modes = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         Mode.values().forEach { m ->
             val b = pill(m.label)
-            b.setOnClickListener { setMode(m) }
+            b.setOnClickListener { chooseMode(m) }
             modeBtns[m] = b
             modes.addView(b, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f).toInt() })
         }
@@ -174,10 +174,10 @@ class MeasureActivity : ComponentActivity(), GLSurfaceView.Renderer {
             bottom.setPadding(dp(12f).toInt(), 0, dp(12f).toInt(), b.bottom + dp(16f).toInt())
             insets
         }
-        setMode(Mode.LENGTH)
+        chooseMode(Mode.LENGTH)
     }
 
-    private fun setMode(m: Mode) {
+    private fun chooseMode(m: Mode) {
         mode = m
         synchronized(lock) { clearRequest = true }
         modeBtns.forEach { (k, b) ->
