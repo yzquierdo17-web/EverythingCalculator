@@ -29,12 +29,12 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.util.Base64
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
-import com.google.mlkit.vision.digitalink.DigitalInkRecognition
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModel
-import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModelIdentifier
-import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions
-import com.google.mlkit.vision.digitalink.Ink
-import com.google.mlkit.vision.digitalink.WritingArea
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognition
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModel
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognitionModelIdentifier
+import com.google.mlkit.vision.digitalink.recognition.DigitalInkRecognizerOptions
+import com.google.mlkit.vision.digitalink.recognition.Ink
+import com.google.mlkit.vision.digitalink.recognition.WritingArea
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -241,7 +241,7 @@ class MainActivity : ComponentActivity() {
         }
         val area = WritingArea(o.optDouble("w", 400.0).toFloat(), o.optDouble("h", 200.0).toFloat())
         val run = {
-            inkRecognizer.recognize(ink.build(), com.google.mlkit.vision.digitalink.RecognitionContext.builder()
+            inkRecognizer.recognize(ink.build(), com.google.mlkit.vision.digitalink.recognition.RecognitionContext.builder()
                 .setPreContext("").setWritingArea(area).build())
                 .addOnSuccessListener { r ->
                     val c = JSONArray()

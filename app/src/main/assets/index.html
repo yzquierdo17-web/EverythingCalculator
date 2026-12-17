@@ -511,7 +511,10 @@ function graphPNG(){const W=gfig.clientWidth,H=gfig.clientHeight,dpr=devicePixel
   G.src.forEach((s,i)=>{if(!s.trim())return;c.fillStyle=COL[i];c.fillRect(x,H+9,10,10);c.fillStyle=cssCol('--ink');const t='y'+sub(i+1)+' = '+s;c.fillText(t,x+15,H+19);x+=c.measureText(t).width+30});
   c.fillStyle=cssCol('--mut');c.textAlign='right';c.fillText('Everything Calculator',W-10,H+19);return o.toDataURL('image/png')}
 if(window.Android&&window.Android.shareImage)$('#gsv').textContent='Share image';
-$('#gsv').addEventListener('click',()=>{drawG();const url=graphPNG();if(window.Android&&window.Android.shareImage){window.Android.shareImage(url.split(',')[1],'graph.png');return}const a=document.createElement('a');a.href=url;a.download='graph.png';document.body.appendChild(a);a.click();a.remove()});
+let DLS;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>DLS=d,()=>DLS=null);
+$('#gsv').addEventListener('click',async()=>{drawG();const url=graphPNG();if(window.Android&&window.Android.shareImage){window.Android.shareImage(url.split(',')[1],'graph.png');return}
+  if(DLS){try{const blob=await (await fetch(url)).blob();await DLS.save({filename:'graph.png',data:blob});toast('Graph saved')}catch(e){const c=e&&e.code;if(c=='host_unavailable')toast('Open this page in a browser to save images');else if(c&&c!='declined')toast('Couldn’t save the image here')}return}
+  const a=document.createElement('a');a.href=url;a.download='graph.png';document.body.appendChild(a);a.click();a.remove()});
 function zoomAt(f,px,py){const W=gfig.clientWidth,H=gfig.clientHeight,x0=G.cx+(px-W/2)/G.sc,y0=G.cy-(py-H/2)/G.sc;G.sc=Math.min(Math.max(G.sc*f,1e-4),1e7);G.cx=x0-(px-W/2)/G.sc;G.cy=y0+(py-H/2)/G.sc;drawG()}
 const PT=new Map();let moved=false,pdist=0;
 const dist=()=>{const [a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
