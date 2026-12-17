@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026121701"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026121702"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@ COLOUR and TYPE: aluminium, black keys, one orange pointer for answers; Geist an
 LAYOUT: mode rail on top, readout, then controls; everything stacks to one column under 600px */
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#f7f7f8,#1c1e21);--ink:light-dark(#111214,#ececee);--mut:light-dark(#5a5e65,#9a9fa7);--ln:light-dark(#d3d5d9,#2e3136);--key:light-dark(#fff,#25282c);--op:light-dark(#1a1b1e,#3a3d43);--acc:#ff4f00;--acct:light-dark(#d23f00,#ff6a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.steps li>span{display:block}.out dd,.steps li>span{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}math{font-size:1.12em;font-family:'STIX Two Math','Cambria Math','Latin Modern Math','Noto Sans Math',math}dd math{white-space:normal}.steps math{font-size:1.06em}
 *{box-sizing:border-box;min-width:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,'Geist Local',system-ui,sans-serif;overflow-x:clip}
 header,main{max-width:1240px;margin:auto;padding-inline:max(4vw,14px)}
@@ -82,6 +83,9 @@ body{background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--bg)
 @media(prefers-reduced-motion:reduce){.tilt{transform:none!important}}
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70;max-width:90vw}#toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(8,10,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}.sheet[hidden]{display:none}.shc{background:var(--pn);color:var(--ink);border-radius:22px;padding:16px;width:100%;max-width:720px;max-height:92dvh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#camimg{display:block;max-width:100%;max-height:34vh;border-radius:14px;margin:10px 0;border:1px solid var(--ln)}#camimg[hidden]{display:none}#pmcv{display:block;width:100%;height:min(58vh,520px);border-radius:14px;background:#000;touch-action:none;margin:10px 0}
+.solvebar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;grid-column:1/-1}.solvebar>div{flex:1 1 260px}#p-algebra>.solvebar{margin-bottom:14px}code{font-family:'Geist Mono',monospace;font-size:.92em}
 #hwp{position:fixed;inset:0;z-index:55;background:rgba(8,10,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}#hwp[hidden]{display:none}.hwc{background:var(--pn);color:var(--ink);border-radius:22px;padding:16px;width:100%;max-width:640px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 #hwcv{display:block;width:100%;height:min(42vh,300px);border-radius:16px;background:var(--bg);border:1px solid var(--ln);touch-action:none;cursor:crosshair}#hwr button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tour{position:fixed;inset:0;z-index:60}.tring{position:fixed;border-radius:16px;box-shadow:0 0 0 2px var(--acc),0 0 0 9999px rgba(8,10,14,.64);transition:all .3s ease;pointer-events:none}.tcard{position:fixed;left:16px;right:16px;margin:0 auto;max-width:380px;background:var(--pn);color:var(--ink);border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.4);transition:top .3s ease}.tstep{margin:0;color:var(--mut);font-size:13px}.ttitle{margin:4px 0 6px;font-size:21px;line-height:1.2}.ttext{margin:0 0 14px}@media(prefers-reduced-motion:reduce){.tring,.tcard{transition:none}}
@@ -249,6 +253,10 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
     <label class=chk><input type=checkbox id=st_snd> Key sounds</label>
     <label>Sound<select id=st_sty><option>Click</option><option>Soft tick</option><option>Typewriter</option></select></label>
     <p class=note>Vibration works on Android phones (and in the app). iPhones don’t allow websites to vibrate.</p></section>
+  <section class=card><h3>Claude AI</h3><p class=note style="margin-top:0">Lets <b>Solve a problem</b> send word problems, diagrams and the hardest questions to Claude. Uses your own Anthropic API key (pay per use, from console.anthropic.com). The key stays on this device and isn’t included in backups. The problem and photo you send go to Anthropic.</p>
+    <label class=wide>Anthropic API key<input id=ai_key type=password autocomplete=off spellcheck=false placeholder="sk-ant-…"></label>
+    <div class=f2><label>Model<select id=ai_model><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (fast)</option><option value="claude-opus-5-5">Claude Opus 5.5 (hardest problems)</option></select></label><label class=chk style="align-self:end"><input type=checkbox id=ai_think> Think longer (slower, more careful)</label></div>
+    <div class=row style="margin-top:8px"><button class="btn pri" id=ai_test>Test connection</button><button class=btn id=ai_clr>Remove key</button></div><p class=note id=ai_st aria-live=polite></p></section>
   <section class=card><h3>Backup and sync</h3><p class=note style="margin-top:0">Copies your history, worksheets, reports, favourites and settings as one code. Paste it on another phone or computer to move everything across.</p>
     <div class=row style="margin:8px 0"><button class="btn pri" id=st_bk>Copy backup code</button></div>
     <label>Restore from a backup code<textarea id=st_rt rows=3 spellcheck=false></textarea></label>
@@ -301,6 +309,18 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
 <section class=pane id=p-numbers><div class=grid id=g-num></div></section>
 <section class=pane id=p-health><div class=grid id=g-health></div></section>
 </main>
+<div id=cam class=sheet hidden role=dialog aria-modal=true aria-labelledby=camt><div class=shc><div class=hh><h3 id=camt>Solve a problem</h3><button class=btn id=camx>Close</button></div>
+<div class=row><button class="btn pri" id=camp>Take a photo</button><button class=btn id=camf>Choose a photo</button><button class=btn id=camclr>Clear</button></div>
+<input type=file id=camin accept="image/*" capture=environment hidden><input type=file id=camin2 accept="image/*" hidden><img id=camimg alt="Your photo of the problem" hidden>
+<label class=wide>The problem: check what was read, or type your own<textarea id=camq rows=3 spellcheck=false autocapitalize=off placeholder="x^2 - 5x + 6 = 0  ·  integrate x*e^(x^2)  ·  limit sin(x)/x as x→0  ·  y'' + 4y = sin(2x)"></textarea></label>
+<div class=row><button class="btn pri" id=cams>Solve</button><button class=btn id=camai>Ask Claude</button><button class=btn id=campdf hidden>Save PDF</button></div><p class=note id=camn aria-live=polite></p>
+<dl class=out id=o_cam></dl><ol class=steps id=s_cam></ol></div></div>
+<div id=pm class=sheet hidden role=dialog aria-modal=true aria-labelledby=pmt><div class=shc><div class=hh><h3 id=pmt>Measure from a photo</h3><button class=btn id=pmx>Close</button></div>
+<p class=note style="margin-top:0">Put a card, coin or sheet of paper flat next to the object, then take the photo straight on from above. Tap both ends of the reference first, then both ends of each thing to measure. Drag a dot to fine-tune it.</p>
+<div class=f2><label>Reference<select id=pmref></select></label><label>Units<select id=pmu><option value=cm>cm</option><option value=mm>mm</option><option value=in>inches</option></select></label></div><label id=pmcw hidden>Custom reference length (mm)<input id=pmcu inputmode=decimal value="100"></label>
+<div class=row><button class="btn pri" id=pmtake>Take a photo</button><button class=btn id=pmpick>Choose a photo</button></div><input type=file id=pmin accept="image/*" capture=environment hidden>
+<div id=pmw hidden><canvas id=pmcv aria-label="Your photo. Tap to place measuring points."></canvas><dl class=out id=pmo></dl><div class=row><button class=btn id=pmun>Undo point</button><button class=btn id=pmcl>Clear points</button><button class="btn pri" id=pmuse>Use in calculator</button></div>
+<p class=note>Accurate to a few percent when the photo is taken straight on and the object is flat and at the same distance as the reference.</p></div></div></div>
 <div id=hwp hidden role=dialog aria-modal=true aria-labelledby=hwt><div class=hwc><div class=hh><h3 id=hwt>Write a calculation</h3><button class=btn id=hwx aria-label="Close">Close</button></div>
 <canvas id=hwcv aria-label="Writing area: draw your sum here with a finger or stylus"></canvas><p class=note id=hwn>Write numbers and symbols like + − × ÷ ( ) ^ √ π. It reads your writing when you pause.</p>
 <div class=row id=hwr role=listbox aria-label="What it read"></div><div class=row><button class=btn id=hwu>Undo stroke</button><button class=btn id=hwc>Clear</button><button class="btn pri" id=hwi disabled>Insert</button></div></div></div>
@@ -645,12 +665,12 @@ const CARDS={};
 function cards(host,list,app){list.forEach(c=>CARDS[c.k]=c);const _H=list.map(c=>`<section class=card><div class=hh><h3>${c.t}</h3></div><div class="${c.cols==3?'f3':c.f.length>1?'f2':''}">${c.f.map(f=>{const id=c.k+'_'+f[0],d=typeof f[3]=='function'?f[3]():f[3],v=store.get('f:'+id,d),l=f[1];
     if(f[2]=='s')return `<label>${l}<select id=${id}>${f[4].map(o=>`<option${o==v?' selected':''}>${o}</option>`).join('')}</select></label>`;
     if(f[2]=='a')return `<label class=wide>${l}<textarea id=${id} rows=5 spellcheck=false>${esc(v)}</textarea></label>`;
-    return `<label${f[2]=='t'?' class=wide':''}>${l}<input id=${id} type=${f[2]=='d'?'date':f[2]=='dt'?'datetime-local':'text'}${f[2]=='n'?' inputmode=decimal':''} value="${esc(v)}" autocomplete=off spellcheck=false></label>`}).join('')}</div><dl class=out id=o_${c.k}></dl><ol class=steps id=s_${c.k}></ol><div class=scroll id=h_${c.k}></div>${c.n?`<p class=note>${c.n}</p>`:''}<div class="cb cf"><button class=btn data-cc="${c.k}">Copy</button><button class=btn data-cr="${c.k}">+ Report</button></div></section>`).join('');if(app)host.insertAdjacentHTML('beforeend',_H);else host.innerHTML=_H;
+    return `<label${f[2]=='t'?' class=wide':''}>${l}<input id=${id} type=${f[2]=='d'?'date':f[2]=='dt'?'datetime-local':'text'}${f[2]=='n'?' inputmode=decimal':''} value="${esc(v)}" autocomplete=off spellcheck=false></label>`}).join('')}</div><dl class=out id=o_${c.k}></dl><ol class=steps id=s_${c.k}></ol><div class=scroll id=h_${c.k}></div>${c.n?`<p class=note>${c.n}</p>`:''}<div class="cb cf">${c.m?`<button class=btn data-cpdf="${c.k}">PDF</button>`:''}<button class=btn data-cc="${c.k}">Copy</button><button class=btn data-cr="${c.k}">+ Report</button></div></section>`).join('');if(app)host.insertAdjacentHTML('beforeend',_H);else host.innerHTML=_H;
   list.forEach(c=>{let first=true;const run=()=>{const v={};c.f.forEach(f=>{const el=$('#'+c.k+'_'+f[0]);if(!first)store.set('f:'+c.k+'_'+f[0],el.value);v[f[0]]=f[2]=='n'?num(el.value):el.value});
       let out,st=[];try{out=c.c(v)}catch(e){out=[['Error',typeof e=='string'?e:e.message]]}
       let hx='';if(!Array.isArray(out)){st=out.s||[];hx=out.h||'';out=out.r}$('#h_'+c.k).innerHTML=hx;
       $('#o_'+c.k).innerHTML=out.map((r,i)=>row(r[0],r[1],i==0&&!c.flat)).join('');
-      $('#s_'+c.k).innerHTML=st.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')};
+      $('#s_'+c.k).innerHTML=st.map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('');if(c.m&&window.mathify){mathify($('#o_'+c.k),true);mathify($('#s_'+c.k))}};
     c.f.forEach(f=>$('#'+c.k+'_'+f[0]).addEventListener(f[2]=='s'?'change':'input',()=>{done=true;first=false;run()}));let done=false;c.run=()=>{if(done)return;done=true;run();first=false};
     const sec=$('#o_'+c.k).closest('section');if(sec&&sec.offsetParent){c.run()}else{LAZY.push(c);LIO.observe(sec)}})}
 /* cards on hidden tabs are worked out when they first come into view, or quietly in the background */
@@ -847,7 +867,7 @@ function ruleOf(n){if(n.t=='neg')return ruleOf(n.a);if(!hasX(n))return 'Constant
   if(n.t=='f')return n.a.t=='x'?'Derivative of '+n.n+'(x)':'Chain rule: f(u)′ = f′(u)·u′';return 'Differentiate'}
 function terms(n,s=1,o=[]){if(n.t=='+'){terms(n.a,s,o);terms(n.b,s,o)}else if(n.t=='-'){terms(n.a,s,o);terms(n.b,-s,o)}else o.push(s<0?sN(n):n);return o}
 cards($('#g-alg'),[
-{k:'aso',t:'Solve an equation, step by step',f:[['e','Equation in x','t','2x^2 - 3x = 5']],n:'Exact answers for polynomials (fractions, surds and complex roots). Other equations are solved numerically.',c:v=>{const pr=v.e.split('=');if(pr.length>2)throw 'Use only one = sign';const L=pr[0],Rr=pr.length>1?pr[1]:'0';if(!L.trim()||!Rr.trim())throw 'Enter an equation like 2x + 3 = 7';
+{k:'aso',m:1,t:'Solve an equation, step by step',f:[['e','Equation in x','t','2x^2 - 3x = 5']],n:'Exact answers for polynomials (fractions, surds and complex roots). Other equations are solved numerically.',c:v=>{const pr=v.e.split('=');if(pr.length>2)throw 'Use only one = sign';const L=pr[0],Rr=pr.length>1?pr[1]:'0';if(!L.trim()||!Rr.trim())throw 'Enter an equation like 2x + 3 = 7';
   const fl=mkf(L),fr=mkf(Rr),f=x=>fl(x)-fr(x),S=[];let c=polyFit(f);
   if(!c){const R=numRoots(f);S.push(['This isn’t a polynomial in x','Searching for crossings between −100 and 100 numerically']);return{r:R.length?R.map((r,i)=>['x'+sub(i+1),F(+r.toPrecision(10))]):[['Solutions','None found between −100 and 100']],s:S}}
   S.push(['Move every term to one side and collect like terms',polyStr(c)+' = 0']);const deg=c.length-1;
@@ -872,10 +892,10 @@ cards($('#g-alg'),[
   if(P.length>1){const rp=Ip?polyStr(Ip):polyStr(P.map(x=>x/P[P.length-1]));fs+=(fs||Math.abs(Kv-1)>1e-12?'('+rp+')':rp);if(P.length>2)S.push(['No more rational roots',rp+' doesn’t factor over the rationals'])}
   const ks=Math.abs(Kv-1)<1e-12?'':Math.abs(Kv+1)<1e-12?'−':rs(Kv);
   return{r:[['Factored',ks+fs],['Expanded',polyStr(c)],['Degree',String(c.length-1)]],s:S}}},
-{k:'ade',t:'Derivative, step by step',f:[['e','f(x) =','t','x^2*sin(x) + ln(x^2 + 1)']],n:'Product, quotient and chain rules, trig, logs, exponentials and roots.',c:v=>{const A=simp2(ast(v.e)),S=[];const T=terms(A);
-  T.forEach(t=>S.push([ruleOf(t),`d/dx[${PR(t)}] = ${PR(tidy(D(t)))}`]));const d1=tidy(D(A)),d2=PR(tidy(D(d1)));if(T.length>1)S.push(['Add the parts together','f′(x) = '+PR(d1)]);
+{k:'ade',m:1,t:'Derivative, step by step',f:[['e','f(x) =','t','x^2*sin(x) + ln(x^2 + 1)']],n:'Product, quotient and chain rules, trig, logs, exponentials and roots.',c:v=>{const A=simp2(ast(v.e)),S=[];const T=terms(A);
+  T.forEach(t=>{S.push([ruleOf(t),`d/dx[${PR(t)}] = ${PR(tidy(D(t)))}`]);const d=[];dSteps(t,d,1);if(d.length>1)S.push(...d)});const d1=tidy(D(A)),d2=PR(tidy(D(d1)));if(T.length>1)S.push(['Add the parts together','f′(x) = '+PR(d1)]);
   return{r:[['f′(x)',PR(d1)],...(d2.length<=80?[['f″(x)',d2]]:[])],s:S}}},
-{k:'ain',t:'Integral, step by step',f:[['e','f(x) =','t','3x^2 - 4x + 1'],['a','From (optional)','n','0'],['b','To (optional)','n','2']],n:'Exact antiderivatives for polynomials, trig, exponentials, logs, substitutions and integration by parts, each checked by differentiating back. Other functions get a numerical value between the limits.',c:v=>{const f=mkf(v.e),c=polyFit(f),S=[],lim=isFinite(v.a)&&isFinite(v.b);
+{k:'ain',m:1,t:'Integral, step by step',f:[['e','f(x) =','t','3x^2 - 4x + 1'],['a','From (optional)','n','0'],['b','To (optional)','n','2']],n:'Exact antiderivatives for polynomials, trig, exponentials, logs, substitutions and integration by parts, each checked by differentiating back. Other functions get a numerical value between the limits.',c:v=>{const f=mkf(v.e),c=polyFit(f),S=[],lim=isFinite(v.a)&&isFinite(v.b);
   if(!c){const sy=symInt(v.e,v.a,v.b,lim);if(sy)return sy;if(!lim)throw 'No exact antiderivative found with the rules here. Add limits for a numerical value';const N=2000,w=(v.b-v.a)/N;let s=f(v.a)+f(v.b);for(let i=1;i<N;i++)s+=f(v.a+i*w)*(i%2?4:2);return{r:[['Definite integral',F(s*w/3)],['Method','Simpson’s rule, 2000 slices']],s:S}}
   const Fc=[0,...c.map((a,i)=>a/(i+1))];S.push(['Power rule: ∫xⁿ dx = xⁿ⁺¹/(n+1)','Integrate each term separately']);
   [...c.keys()].reverse().forEach(i=>{const a=c[i];if(!a)return;const t=c.map((_,j)=>j==i?a:0),u=Fc.map((_,j)=>j==i+1?Fc[j]:0);S.push(['∫ '+polyStr(t)+' dx',polyStr(u)])});
@@ -902,8 +922,8 @@ function limitCalc(src,pt,dir){const{a,side}=parsePoint(pt),f=mkf(src),S=[];let 
   if(A&&A.t=='/'&&isFinite(a)){let N=A.a,Dn=A.b;S.push(['Substitute x = '+an,'Top → '+nice(ev(N,a))+', bottom → '+nice(ev(Dn,a))]);
     for(let k=0;k<6;k++){const n=ev(N,a),d=ev(Dn,a);if(Math.abs(n)<1e-12&&Math.abs(d)<1e-12){S.push(['0/0 is indeterminate, so use L’Hôpital’s rule','Differentiate the top and the bottom separately']);N=tidy(simp2(D(N)));Dn=tidy(simp2(D(Dn)));const t=PR(N)+'  /  '+PR(Dn);S.push(['New quotient',t.length>240?t.slice(0,240)+'…':t]);continue}
       if(isFinite(n)&&isFinite(d)&&Math.abs(d)>1e-12){const v=n/d;S.push(['Substitute x = '+an+' again',nice(n)+' / '+nice(d)+' = '+nice(v)]);const chk=want?sideLimit(f,a,want):(sideLimit(f,a,-1)+sideLimit(f,a,1))/2;if(Math.abs(chk-v)<1e-5*Math.max(1,Math.abs(v)))return{r:[['Limit',nice(v)],['Method',k?'L’Hôpital’s rule':'Direct substitution']],s:S}}if(k)S.push(['L’Hôpital’s rule doesn’t settle it here','So check numerically instead']);break}}
-  const L=sideLimit(f,a,-1),R=sideLimit(f,a,1),same=(p,q)=>p===q||(isFinite(p)&&isFinite(q)&&Math.abs(p-q)<=1e-5*Math.max(1,Math.abs(p)));
-  if(!isFinite(a)){const v=sideLimit(f,a,0);S.push(['Let x grow '+(a>0?'large and positive':'large and negative'),'f(10ⁿ) for larger and larger n'].map(String));
+  const r10=v=>isFinite(v)?+v.toPrecision(10):v,L=r10(sideLimit(f,a,-1)),R=r10(sideLimit(f,a,1)),same=(p,q)=>p===q||(isFinite(p)&&isFinite(q)&&Math.abs(p-q)<=1e-5*Math.max(1,Math.abs(p)));
+  if(!isFinite(a)){const v=r10(sideLimit(f,a,0));S.push(['Let x grow '+(a>0?'large and positive':'large and negative'),'f(10ⁿ) for larger and larger n'].map(String));
     [3,6,9].forEach(k=>{const x=(a>0?1:-1)*10**k;S.push(['x = '+(a>0?'':'−')+'10'+sup(k),'f(x) = '+F(f(x))])});
     return{r:[['Limit',isNaN(v)?'Does not exist':nice(v)],['Method','Numerical, x → '+an]],s:S}}
   S.push(['Approach x = '+an+' from each side','Evaluate f a little to the left and right, closing in, then extrapolate']);
@@ -959,8 +979,8 @@ function nlSystem(eqs,guess){const E=eqs.map(s=>s.trim()).filter(Boolean);if(E.l
   sol.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);return{sol:sol.slice(0,16),vars,log}}
 
 cards($('#g-alg'),[
-{k:'lim',t:'Limit, step by step',f:[['f','f(x) =','t','sin(x)/x'],['a','x approaches','t','0'],['d','Direction','s','Both sides',['Both sides','From the left (x → a⁻)','From the right (x → a⁺)']]],n:'Use inf or −inf for infinity, or write 0+ or 0− for one side. Radians. Uses L’Hôpital’s rule for 0/0 and checks numerically.',c:v=>limitCalc(v.f,v.a,v.d)},
-{k:'tay',t:'Taylor series',f:[['f','f(x) =','t','e^x * cos(x)'],['a','Centre a','n','0'],['n','Order','n','5'],['x','Check at x =','n','0.5']],n:'Builds the series from the exact derivatives. Centre 0 gives the Maclaurin series.',c:v=>{const T=taylor(v.f,v.a,v.n);const r=[['Series',T.str]];
+{k:'lim',m:1,t:'Limit, step by step',f:[['f','f(x) =','t','sin(x)/x'],['a','x approaches','t','0'],['d','Direction','s','Both sides',['Both sides','From the left (x → a⁻)','From the right (x → a⁺)']]],n:'Use inf or −inf for infinity, or write 0+ or 0− for one side. Radians. Uses L’Hôpital’s rule for 0/0 and checks numerically.',c:v=>limitCalc(v.f,v.a,v.d)},
+{k:'tay',m:1,t:'Taylor series',f:[['f','f(x) =','t','e^x * cos(x)'],['a','Centre a','n','0'],['n','Order','n','5'],['x','Check at x =','n','0.5']],n:'Builds the series from the exact derivatives. Centre 0 gives the Maclaurin series.',c:v=>{const T=taylor(v.f,v.a,v.n);const r=[['Series',T.str]];
   if(isFinite(v.x)){const p=T.c.reduce((s,c,k)=>s+c*(v.x-v.a)**k,0),t=mkf(v.f)(v.x);r.push(['Series at x = '+fmt(v.x),mn(F(+p.toPrecision(12)))],['True value',mn(F(+t.toPrecision(12)))],['Error',isFinite(t)?(Math.abs(t-p)<1e-15?'0':Math.abs(t-p).toExponential(2).replace('-','−')):'—'])}
   return{r,s:T.S}}},
 {k:'ode',t:'Differential equation',f:[['o','Type','s','First order y′ = f(x, y)',['First order y′ = f(x, y)','Second order y″ = f(x, y, y′)']],['f','Right-hand side','t','x - y'],['x0','Start x₀','n','0'],['y0','y(x₀)','n','1'],['p0','y′(x₀) (second order)','n','0'],['x1','Solve up to x =','n','2']],
@@ -971,7 +991,7 @@ cards($('#g-alg'),[
     const S2=[['Equation',(o2?'y″ = ':'y′ = ')+v.f],['Start',`x₀ = ${fmt(v.x0)},  y = ${fmt(v.y0)}`+(o2?`,  y′ = ${fmt(v.p0)}`:'')],['Method','Runge–Kutta 5(4) with automatic step size, error kept below about 10⁻¹⁰']];
     const P=R.path,k=Math.max(1,Math.floor(P.length/6));P.filter((p,i)=>i%k==0||i==P.length-1).slice(0,8).forEach(p=>S2.push(['x = '+F(+p[0].toPrecision(6)),'y = '+mn(F(+p[1].toPrecision(8)))]));
     return{r,s:S2,h:lineChart(P,'x','y')}}},
-{k:'nls',t:'Non-linear system',f:[['e1','Equation 1','t','x^2 + y^2 = 25'],['e2','Equation 2','t','x*y = 12'],['e3','Equation 3 (optional, adds z)','t',''],['gx','Guess x','n','1'],['gy','Guess y','n','2'],['gz','Guess z','n','1']],
+{k:'nls',m:1,t:'Non-linear system',f:[['e1','Equation 1','t','x^2 + y^2 = 25'],['e2','Equation 2','t','x*y = 12'],['e3','Equation 3 (optional, adds z)','t',''],['gx','Guess x','n','1'],['gy','Guess y','n','2'],['gz','Guess z','n','1']],
   n:'Finds every solution it can reach from many starting points. The steps show Newton’s method from your guess. Radians.',
   c:v=>{const R=nlSystem([v.e1,v.e2,v.e3],[v.gx||0,v.gy||0,v.gz||0]);if(!R.sol.length)return{r:[['Solutions','None found. Try another guess.']],s:R.log};
     return{r:R.sol.map((s,i)=>['Solution '+(i+1),'('+s.map(x=>nice(x)).join(', ')+')']),s:R.log}}}],true);
@@ -1286,8 +1306,8 @@ mgrid();mcalc();
 async function copyText(t,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='Copied'}catch(e){btn.textContent='Copy blocked'}setTimeout(()=>btn.textContent=o,1200)}
 const stamp=()=>new Date().toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
 function cardData(k){const c=CARDS[k];c.run&&c.run();const inputs=c.f.map(f=>[f[1].replace(/<[^>]+>/g,''),$('#'+k+'_'+f[0]).value]);
-  const outputs=[...$$('#o_'+k+' div')].map(d=>[d.querySelector('dt').textContent,d.querySelector('dd').textContent]);
-  const steps=[...$$('#s_'+k+' li')].map(l=>[l.querySelector('b').textContent,l.querySelector('span').textContent]);return{title:c.t,inputs,outputs,steps,time:stamp()}}
+  const tx=e=>e?(e.dataset.t??e.textContent):'',outputs=[...$$('#o_'+k+' div')].map(d=>[d.querySelector('dt').textContent,tx(d.querySelector('dd'))]);
+  const steps=[...$$('#s_'+k+' li')].map(l=>[l.querySelector('b').textContent,tx(l.querySelector('span'))]);return{title:c.t,inputs,outputs,steps,time:stamp()}}
 function asText(e){let t=e.title+'\n'+e.time+'\n';if(e.inputs.length)t+='Inputs\n'+e.inputs.map(([a,b])=>`  ${a}: ${b}`).join('\n')+'\n';t+='Results\n'+e.outputs.map(([a,b])=>`  ${a}: ${b}`).join('\n')+'\n';if(e.steps.length)t+='Working\n'+e.steps.map(([a,b],i)=>`  ${i+1}. ${a}: ${b}`).join('\n')+'\n';return t}
 const mdc=s=>String(s).replace(/\|/g,'\\|');
 function asMd(e){let t=`## ${e.title}\n_${e.time}_\n\n`;if(e.inputs.length)t+='| Input | Value |\n|---|---|\n'+e.inputs.map(([a,b])=>`| ${mdc(a)} | ${mdc(b)} |`).join('\n')+'\n\n';t+='| Result | Value |\n|---|---|\n'+e.outputs.map(([a,b])=>`| ${mdc(a)} | ${mdc(b)} |`).join('\n')+'\n';if(e.steps.length)t+='\n'+e.steps.map(([a,b],i)=>`${i+1}. ${a}: \`${b}\``).join('\n')+'\n';return t}
@@ -1403,26 +1423,214 @@ function closeF(g,h){return[-.7,-.3,.2,.6].every(x=>{const a=g(x),b=h(x);return 
 function INT(n){const X={t:'x'};if(!hasX(n))return sM(n,X);
   switch(n.t){case'x':return dv(pw(X,nn(2)),nn(2));
   case'+':{const a=INT(n.a),b=INT(n.b);return a&&b?sA(a,b):null}case'-':{const a=INT(n.a),b=INT(n.b);return a&&b?sS(a,b):null}case'neg':{const a=INT(n.a);return a?sN(a):null}
-  case'*':{if(!hasX(n.a)){const r=INT(n.b);return r?sM(n.a,r):null}if(!hasX(n.b)){const r=INT(n.a);return r?sM(n.b,r):null}const P=polyOf(n);if(P)return polyNode([0,...P.map((a,i)=>a/(i+1))]);return byParts(n)}
+  case'*':{if(!hasX(n.a)){const r=INT(n.b);return r?sM(n.a,r):null}if(!hasX(n.b)){const r=INT(n.a);return r?sM(n.b,r):null}const P=polyOf(n);if(P)return polyNode([0,...P.map((a,i)=>a/(i+1))]);const us=usub(n);if(us)return us;const bp=byParts(n);if(bp)itr('Integration by parts','∫u dv = uv − ∫v du, with u the polynomial factor');return bp}
   case'/':{if(!hasX(n.b)){const r=INT(n.a);return r?dv(r,n.b):null}const P=polyOf(n);if(P)return polyNode([0,...P.map((a,i)=>a/(i+1))]);
     if(!hasX(n.a)){const L=linOf(n.b);if(L)return sM(n.a,dv(lnAbs(n.b),nn(L[0])));if(n.b.t=='^'&&!hasX(n.b.b)){const u=n.b.a,L3=linOf(u),k=ev(n.b.b,0);if(L3&&isFinite(k)){if(Math.abs(k-1)<1e-12)return sM(n.a,dv(lnAbs(u),nn(L3[0])));return sM(n.a,dv(pw(u,nn(1-k)),nn(L3[0]*(1-k))))}}
       const g=x=>ev(n.b,x);if(closeF(g,x=>1+x*x))return sM(n.a,F1('atan',X));if(closeF(g,x=>Math.sqrt(1-x*x)))return sM(n.a,F1('asin',X));
-      if(n.b.t=='f'&&n.b.n=='sqrt'){const L2=linOf(n.b.a);if(L2)return sM(n.a,dv(sM(nn(2),F1('sqrt',n.b.a)),nn(L2[0])))}}return null}
+      if(n.b.t=='f'&&n.b.n=='sqrt'){const L2=linOf(n.b.a);if(L2)return sM(n.a,dv(sM(nn(2),F1('sqrt',n.b.a)),nn(L2[0])))}}{const t=trigSub(n);if(t)return t}{const u=usub({t:'*',a:n.a,b:pw(n.b,nn(-1))});if(u)return u}{const p=pfInt(n);if(p)return p}return null}
   case'^':{const b=n.a,e=n.b;if(!hasX(e)){if(b.t=='f'&&isN(e,2)){const L=linOf(b.a),u=b.a;if(L&&b.n=='sec')return dv(F1('tan',u),nn(L[0]));if(L&&b.n=='csc')return sN(dv(F1('cot',u),nn(L[0])));if(L&&(b.n=='sin'||b.n=='cos')){const h=dv(u,nn(2)),k=dv(F1('sin',sM(nn(2),u)),nn(4));return dv(b.n=='sin'?sS(h,k):sA(h,k),nn(L[0]))}}
       const L=linOf(b);if(L){const k=ev(e,0);if(Math.abs(k+1)<1e-12)return dv(lnAbs(b),nn(L[0]));return dv(pw(b,sA(e,nn(1))),sM(nn(L[0]),sA(e,nn(1))))}const P=polyOf(n);if(P)return polyNode([0,...P.map((a,i)=>a/(i+1))]);return null}
     if(!hasX(b)){const L=linOf(e);if(L)return b.t=='c'&&b.n=='e'?dv(n,nn(L[0])):dv(n,sM(nn(L[0]),F1('ln',b)))}return null}
-  case'f':{const L=linOf(n.a);if(!L)return null;const u=n.a,R={sin:()=>sN(F1('cos',u)),cos:()=>F1('sin',u),exp:()=>F1('exp',u),sinh:()=>F1('cosh',u),cosh:()=>F1('sinh',u),tan:()=>sN(lnAbs(F1('cos',u))),
+  case'f':{const L=linOf(n.a);if(!L)return trigSub(n);const u=n.a,R={sin:()=>sN(F1('cos',u)),cos:()=>F1('sin',u),exp:()=>F1('exp',u),sinh:()=>F1('cosh',u),cosh:()=>F1('sinh',u),tan:()=>sN(lnAbs(F1('cos',u))),
       sqrt:()=>sM(dv(nn(2),nn(3)),pw(u,nn(1.5))),ln:()=>sS(sM(u,F1('ln',u)),u),atan:()=>sS(sM(u,F1('atan',u)),dv(F1('ln',sA(nn(1),pw(u,nn(2)))),nn(2)))}[n.n];return R?dv(R(),nn(L[0])):null}}return null}
 function byParts(n){let P=null,g=null;for(const[p,q]of[[n.a,n.b],[n.b,n.a]]){const c=polyOf(p);if(c){P=c;g=q;break}}if(!P)return null;
   if(g.t=='f'&&g.n=='ln'&&g.a.t=='x'){const Q=[0,...P.map((a,i)=>a/(i+1))];return sS(sM(polyNode(Q),F1('ln',{t:'x'})),polyNode([0,...Q.slice(1).map((a,i)=>a/(i+1))]))}
   let tot=nn(0),Pk=P.slice(),Gk=g,sg=1;for(let k=0;k<10;k++){Gk=INT(Gk);if(!Gk)return null;const term=sM(polyNode(Pk),Gk);tot=sg>0?sA(tot,term):sS(tot,term);Pk=Pk.slice(1).map((a,i)=>a*(i+1));if(!Pk.length||Pk.every(a=>!a))return tot;sg=-sg}return null}
 function intRule(t){if(t.t=='neg')return intRule(t.a);if(!hasX(t))return 'Constant rule';if(polyOf(t))return 'Power rule';if(t.t=='*'&&hasX(t.a)&&hasX(t.b))return 'Integration by parts';if(t.t=='*'||(t.t=='/'&&!hasX(t.b)))return 'Constant multiple: '+intRule(hasX(t.a)?t.a:t.b);
   if(t.t=='/')return 'Logarithm or inverse-trig rule';if(t.t=='^')return hasX(t.b)?'Exponential rule':'Power rule with substitution u = ax + b';if(t.t=='f')return t.a.t=='x'?'Standard integral of '+t.n:'Substitution u = '+PR(t.a);return 'Integrate'}
-function symInt(src,a,b,lim){let A;try{A=simp2(ast(src))}catch(e){return null}const Fn=INT(A);if(!Fn)return null;
+function symInt(src,a,b,lim){let A;try{A=simp2(ast(src))}catch(e){return null}ITR=[];let Fn;try{Fn=INT(A)}finally{}const TR=ITR;ITR=null;if(!Fn)return null;
   const xs=[.31,.77,1.23,1.9,2.6,-.45,-1.4,3.3];let ok=0;for(const x of xs){const h=1e-5*Math.max(1,Math.abs(x)),d=(ev(Fn,x+h)-ev(Fn,x-h))/(2*h),f=ev(A,x);if(!isFinite(d)||!isFinite(f))continue;if(Math.abs(d-f)>1e-4*(1+Math.abs(f)))return null;ok++}if(ok<3)return null;
-  const S2=terms(A).map(t=>[intRule(t),`∫ ${PR(t)} dx = ${PR(INT(t)||nn(NaN))}`]);const r=[['∫ f(x) dx',PR(Fn)+' + C']];
+  const TT=terms(A),S2=[...TR,...TT.map(t=>[TR.length&&TT.length==1?'Result':intRule(t),`∫ ${PR(t)} dx = ${PR(INT(t)||nn(NaN))}`])];const r=[['∫ f(x) dx',PR(Fn)+' + C']];
   if(lim){const at=x=>{let y=ev(Fn,x);if(!isFinite(y)){const e=1e-12*Math.max(1,Math.abs(x)),y1=ev(Fn,x+e),y2=ev(Fn,x-e);y=isFinite(y1)&&Math.abs(y1)<1e9?y1:isFinite(y2)&&Math.abs(y2)<1e9?y2:NaN}return y},Fa=at(a),Fb=at(b);if(isFinite(Fa)&&isFinite(Fb)){S2.push(['Evaluate F(b) − F(a)',`${fmt(Fb)} − ${Fa<0?'('+fmt(Fa)+')':fmt(Fa)} = ${fmt(Fb-Fa)}`]);r.push(['Definite integral',fmt(+(Fb-Fa).toPrecision(12))+(exact(Fb-Fa)?'  ('+exact(Fb-Fa)+')':'')])}else r.push(['Definite integral','Diverges or is undefined over this range'])}
   S2.push(['Check','Differentiating the answer gives back f(x) at '+ok+' test points']);return{r,s:S2}}
+
+/* ---------- stronger exact engine: substitution, trig substitution, partial fractions, ODEs, Laplace, eigenvalues ---------- */
+let ITR=null;const itr=(a,b)=>{if(ITR&&ITR.length<12)ITR.push([a,b])};
+const XN={t:'x'},isInt=v=>Math.abs(v-Math.round(v))<1e-9;
+function snapv(v,tol=1e-9){if(!isFinite(v))return v;if(Math.abs(v)<1e-11)return 0;for(let d=1;d<=1000;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<=tol*Math.max(1,Math.abs(v)))return n/d}return v}
+const cE={t:'c',n:'e'},expN=k=>k?pw(cE,sM(numNode(k),XN)):nn(1);
+function fracDen(c,den){c=snapv(c);const q=fracOf(c,1000);return q&&q[1]>1?dv(nn(q[0]),sM(nn(q[1]),den)):dv(nn(c),den)}
+function addT(acc,v,g){v=snapv(v);if(!v)return acc;const t=Math.abs(v)==1?g:sM(numNode(Math.abs(v)),g);return acc.t=='n'&&acc.v==0?(v<0?sN(t):t):v<0?sS(acc,t):sA(acc,t)}
+/* a number as a node: whole numbers and fractions exactly, ±√k when that is what it is */
+function numNode(v){v=snapv(v);if(fracOf(v,1000))return nn(v);const s=v*v,q=fracOf(s,1000);if(q){const r=F1('sqrt',nn(s));return v<0?sN(r):r}return nn(v)}
+function sameNode(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function replaceNode(n,u){if(sameNode(n,u))return XN;if(!n.a)return n;const o={...n,a:replaceNode(n.a,u)};if(n.b)o.b=replaceNode(n.b,u);return o}
+function subst(n,u){if(n.t=='x')return u;if(!n.a)return n;const a=subst(n.a,u),b=n.b?subst(n.b,u):null;switch(n.t){case'+':return sA(a,b);case'-':return sS(a,b);case'*':return sM(a,b);case'/':return dv(a,b);case'^':return pw(a,b);case'neg':return sN(a);case'f':return F1(n.n,a)}return n}
+function factorsOf(n,o=[]){if(n.t=='*'){factorsOf(n.a,o);factorsOf(n.b,o)}else o.push(n);return o}
+const prodOf=L=>L.length?L.reduce((a,b)=>sM(a,b)):nn(1);
+/* u-substitution: ∫ f(u)·u′ dx = F(u) */
+function usub(n){const fs=factorsOf(n);
+  for(let i=0;i<fs.length;i++){const g=fs[i],rest=prodOf(fs.filter((_,j)=>j!=i)),C=[g];if(g.t=='f')C.push(g.a);if(g.t=='^'&&!hasX(g.b))C.push(g.a);if(g.t=='^'&&!hasX(g.a))C.push(g.b);
+    for(const u of C){if(!hasX(u)||u.t=='x'||linOf(u))continue;const du=D(u);let k=null,ok=true;
+      for(const x of[.37,.81,1.29,1.73,2.41]){const r=ev(rest,x)/ev(du,x);if(!isFinite(r)){continue}if(k==null)k=r;else if(Math.abs(r-k)>1e-8*Math.max(1,Math.abs(k))){ok=false;break}}
+      if(!ok||k==null||!isFinite(k))continue;const inner=replaceNode(g,u);if(hasX(subst(inner,nn(1.7)))||!hasX(inner))continue;
+      const saved=ITR;ITR=null;const Fo=INT(inner);ITR=saved;if(!Fo)continue;
+      itr('Substitution',`Let u = ${PR(u)}, so du = ${PR(tidy(du))} dx`);itr('Integrate in u',`∫ ${k==1?'':PR(nn(snapv(k)))+'·'}${PR(inner).replace(/(?<![a-z])x(?![a-z])/g,'u')} du = ${PR(sM(nn(snapv(k)),Fo)).replace(/(?<![a-z])x(?![a-z])/g,'u')}`);
+      return sM(nn(snapv(k)),subst(Fo,u))}}return null}
+/* square roots of a² ± x²: trigonometric and hyperbolic substitution */
+function trigSub(n){let C=1,s=n,inv=false;if(n.t=='/'&&!hasX(n.a)){C=ev(n.a,0);s=n.b;inv=true}if(!(s.t=='f'&&s.n=='sqrt'))return null;const c=polyOf(s.a);if(!c||c.length!=3||Math.abs(c[1])>1e-12)return null;
+  const[c0,,c2]=c;if(!c0||!c2)return null;const k=Math.sqrt(Math.abs(c2)),a2=Math.abs(c0/c2),A=numNode(Math.sqrt(a2)),A2=nn(snapv(a2)),R=F1('sqrt',sA(c2<0?sN(pw(XN,nn(2))):pw(XN,nn(2)),c2<0||c0>0?A2:sN(A2)));
+  const Rs=F1('sqrt',c2<0?sS(A2,pw(XN,nn(2))):c0>0?sA(pw(XN,nn(2)),A2):sS(pw(XN,nn(2)),A2)),half=nn(.5);let out;
+  if(c2<0&&c0>0){itr('Trigonometric substitution',`x = ${PR(A)}·sin θ turns √(${PR(A2)} − x²) into ${PR(A)}·cos θ`);out=inv?F1('asin',dv(XN,A)):sA(sM(dv(XN,nn(2)),Rs),sM(dv(A2,nn(2)),F1('asin',dv(XN,A))))}
+  else if(c2>0&&c0>0){itr('Hyperbolic substitution',`x = ${PR(A)}·sinh t turns √(x² + ${PR(A2)}) into ${PR(A)}·cosh t`);out=inv?lnAbs(sA(XN,Rs)):sA(sM(dv(XN,nn(2)),Rs),sM(dv(A2,nn(2)),lnAbs(sA(XN,Rs))))}
+  else if(c2>0&&c0<0){itr('Hyperbolic substitution',`x = ${PR(A)}·cosh t turns √(x² − ${PR(A2)}) into ${PR(A)}·sinh t`);out=inv?lnAbs(sA(XN,Rs)):sS(sM(dv(XN,nn(2)),Rs),sM(dv(A2,nn(2)),lnAbs(sA(XN,Rs))))}
+  else return null;const m=inv?C/k:k;return Math.abs(m-1)<1e-12?out:sM(nn(snapv(m)),out)}
+/* polynomial roots (Durand–Kerner), grouped into real roots and conjugate pairs */
+function polyRootsC(c){c=c.slice();while(c.length>1&&Math.abs(c[c.length-1])<1e-14)c.pop();const n=c.length-1;if(n<1)return[];const a=c.map(v=>v/c[n]);
+  let z=Array.from({length:n},(_,k)=>[Math.cos(2*Math.PI*k/n+.4)*.9+.1,Math.sin(2*Math.PI*k/n+.4)*.9]);const mul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]],div=(p,q)=>{const d=q[0]*q[0]+q[1]*q[1];return[(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d]};
+  const P=x=>{let r=[1,0];for(let i=n-1;i>=0;i--){r=mul(r,x);r=[r[0]+a[i],r[1]]}return r};
+  for(let it=0;it<800;it++){let mv=0;z=z.map((zi,i)=>{let d=[1,0];z.forEach((zj,j)=>{if(j!=i)d=mul(d,[zi[0]-zj[0],zi[1]-zj[1]])});const s=div(P(zi),d);mv=Math.max(mv,Math.hypot(...s));return[zi[0]-s[0],zi[1]-s[1]]});if(mv<1e-15)break}
+  // polish repeated roots by averaging clusters
+  const out=[],used=Array(n).fill(false);for(let i=0;i<n;i++){if(used[i])continue;const cl=[i];for(let j=i+1;j<n;j++)if(!used[j]&&Math.hypot(z[i][0]-z[j][0],z[i][1]-z[j][1])<1e-4*Math.max(1,Math.hypot(...z[i])))cl.push(j);cl.forEach(j=>used[j]=true);
+    const re=cl.reduce((s,j)=>s+z[j][0],0)/cl.length,im=cl.reduce((s,j)=>s+z[j][1],0)/cl.length;out.push({re:Math.abs(im)<1e-7*Math.max(1,Math.abs(re))?snapv(re):re,im:Math.abs(im)<1e-7*Math.max(1,Math.abs(re))?0:im,m:cl.length})}
+  out.forEach(o=>{if(o.im===0){const s=snapv(o.re,1e-5);if(Math.abs(pval(c,s))<=1e-9*c.reduce((t,v)=>t+Math.abs(v),0))o.re=s}});const R=out.filter(r=>r.im===0),Cx=out.filter(r=>r.im>0);return{real:R.sort((p,q)=>p.re-q.re),pairs:Cx.map(r=>({p:snapv(-2*r.re),q:snapv(r.re*r.re+r.im*r.im),m:r.m,re:r.re,im:r.im}))}}
+const pval=(c,x)=>c.reduceRight((s,a)=>s*x+a,0);
+function pdiv(P,Q){P=P.slice();const q=Array(Math.max(1,P.length-Q.length+1)).fill(0),dq=Q.length-1;for(let i=P.length-1;i>=dq;i--){const k=P[i]/Q[dq];q[i-dq]=k;for(let j=0;j<=dq;j++)P[i-dq+j]-=k*Q[j]}return{q,r:P.slice(0,dq).map(v=>Math.abs(v)<1e-12?0:v)}}
+/* partial fractions of P/Q: polynomial part plus A/(x − r)ᵏ and (Bx + C)/(x² + px + q) terms */
+function pfDecomp(P,Q){while(Q.length>1&&!Q[Q.length-1])Q=Q.slice(0,-1);if(Q.length<2)return null;const{q,r}=P.length>=Q.length?pdiv(P,Q):{q:[0],r:P.slice()};const Rt=polyRootsC(Q);if(Rt.pairs.some(p=>p.m>1))return null;
+  const B=[];Rt.real.forEach(o=>{for(let k=1;k<=o.m;k++)B.push({t:'lin',r:o.re,k,f:x=>1/Math.pow(x-o.re,k)})});Rt.pairs.forEach(o=>{B.push({t:'qx',p:o.p,q:o.q,f:x=>x/(x*x+o.p*x+o.q)});B.push({t:'q1',p:o.p,q:o.q,f:x=>1/(x*x+o.p*x+o.q)})});
+  const m=B.length,xs=[],R=x=>pval(r,x)/pval(Q,x);for(let i=0;xs.length<m+4&&i<200;i++){const x=-3.1+i*.613;if(B.every(b=>isFinite(b.f(x))&&Math.abs(b.f(x))<1e6))xs.push(x)}
+  const M=Array.from({length:m},()=>Array(m).fill(0)),v=Array(m).fill(0);xs.forEach(x=>{const row=B.map(b=>b.f(x)),y=R(x);for(let i=0;i<m;i++){v[i]+=row[i]*y;for(let j=0;j<m;j++)M[i][j]+=row[i]*row[j]}});
+  const sol=linSolve(M,v);if(!sol)return null;const T=[];B.forEach((b,i)=>{const c=snapv(sol[i],1e-7);if(b.t=='lin'){if(c)T.push({t:'lin',r:b.r,k:b.k,A:c})}else if(b.t=='qx'){T.push({t:'quad',p:b.p,q:b.q,B:c,C:snapv(sol[i+1],1e-7)})}});
+  const chk=xs.slice(0,4).every(x=>Math.abs(T.reduce((s,t)=>s+(t.t=='lin'?t.A/Math.pow(x-t.r,t.k):(t.B*x+t.C)/(x*x+t.p*x+t.q)),0)-R(x))<1e-7*Math.max(1,Math.abs(R(x))));return chk?{q:q.map(snapv),T}:null}
+const linNode=(r,X=XN)=>r?sS(X,numNode(r)):X,quadNode=(p,q,X=XN)=>sA(sA(pw(X,nn(2)),sM(nn(p),X)),nn(q));
+function pfStr(D,v='x'){const s=[],X=v=='x'?XN:XN;if(D.q.some(a=>a))s.push(polyStr(D.q));D.T.forEach(t=>s.push(t.t=='lin'?PR(fracDen(t.A,t.k>1?pw(linNode(t.r),nn(t.k)):linNode(t.r))):PR(dv(addT(addT(nn(0),t.B,X),t.C,nn(1)),quadNode(t.p,t.q)))));return s.join(' + ').replace(/\+ −/g,'− ').replace(/(?<![a-z])x(?![a-z])/g,v)}
+function pfInt(n){const P=hasX(n.a)?polyOf(n.a):[ev(n.a,0)],Q=polyOf(n.b);if(!P||!Q||Q.length<2)return null;const Dd=pfDecomp(P,Q);if(!Dd)return null;
+  {const ps=pfStr(Dd);if(ps.replace(/\s/g,'')!=PR(n).replace(/\s/g,''))itr('Partial fractions',`${PR(n)} = ${ps}`)}let r=Dd.q.some(a=>a)?polyNode([0,...Dd.q.map((a,i)=>a/(i+1))]):nn(0);
+  Dd.T.forEach(t=>{let term;if(t.t=='lin'){term=t.k==1?sM(nn(t.A),lnAbs(linNode(t.r))):dv(nn(snapv(-t.A/(t.k-1))),pw(linNode(t.r),nn(t.k-1)))}
+    else{const h2=Math.sqrt(4*t.q-t.p*t.p)/2,W=numNode(h2);let a=t.B?sM(nn(snapv(t.B/2)),F1('ln',quadNode(t.p,t.q))):nn(0);const k2=snapv((t.C-t.B*t.p/2)/h2);
+      if(Math.abs(k2)>1e-12){const at=F1('atan',Math.abs(h2-1)<1e-12?linNode(-t.p/2):dv(linNode(-t.p/2),W));a=addT(a,k2,at)}term=a}r=sA(r,term)});return r}
+
+/* ---------- derivative working, rule by rule ---------- */
+function dSteps(n,out,depth=0){if(out.length>=14||!hasX(n)||n.t=='x')return;const ind=depth?'  '.repeat(depth)+'↳ ':'',P=v=>PR(tidy(v));
+  if(n.t=='neg'){dSteps(n.a,out,depth);return}
+  if(n.t=='*'&&hasX(n.a)&&hasX(n.b)){out.push([ind+'Product rule',`u = ${PR(n.a)},  v = ${PR(n.b)}  →  u′ = ${P(D(n.a))},  v′ = ${P(D(n.b))}`]);dSteps(n.a,out,depth+1);dSteps(n.b,out,depth+1);out.push([ind+'u′v + uv′',P(D(n))]);return}
+  if(n.t=='*'){dSteps(hasX(n.a)?n.a:n.b,out,depth);return}
+  if(n.t=='/'&&hasX(n.b)){out.push([ind+'Quotient rule',`u = ${PR(n.a)},  v = ${PR(n.b)}  →  u′ = ${P(D(n.a))},  v′ = ${P(D(n.b))}`]);dSteps(n.a,out,depth+1);dSteps(n.b,out,depth+1);out.push([ind+'(u′v − uv′)/v²',P(D(n))]);return}
+  if(n.t=='/'){dSteps(n.a,out,depth);return}
+  const inner=n.t=='f'?n.a:n.t=='^'?(hasX(n.b)?n.b:n.a):null;
+  if(inner&&inner.t!='x'&&hasX(inner)){const outer=n.t=='f'?n.n+'(u)':hasX(n.b)?PR(n.a)+'ᵘ':'u'+(isN(n.b)&&Number.isInteger(n.b.v)&&n.b.v>=0?sup(n.b.v):'^'+PR(n.b));
+    out.push([ind+'Chain rule',`outer ${outer}, inner u = ${PR(inner)}, u′ = ${P(D(inner))}`]);dSteps(inner,out,depth+1);out.push([ind+'Outer′(u) · u′',P(D(n))])}}
+
+/* ---------- exact linear ODEs with constant coefficients ---------- */
+function rhsFamilies(F){const fam=[];for(const t of terms(F)){const fs=factorsOf(t.t=='neg'?t.a:t);let k=0,w=0,trig=null,rest=[];
+    for(const f of fs){if(!hasX(f)){rest.push(f);continue}const L=f.t=='^'&&f.a.t=='c'&&f.a.n=='e'?linOf(f.b):f.t=='f'&&f.n=='exp'?linOf(f.a):null;if(L){k+=L[0];continue}
+      if(f.t=='f'&&(f.n=='sin'||f.n=='cos')){const L2=linOf(f.a);if(L2&&!trig){w=Math.abs(L2[0]);trig=1;continue}}rest.push(f)}
+    const P=polyOf(prodOf(rest));if(!P)throw 'The right-hand side must be built from polynomials, e^(kx), sin(kx) and cos(kx)';fam.push({k:snapv(k),w:snapv(w),n:P.length-1})}return fam}
+function odeExact(a,b,c,fs,x0,y0,y1){const S=[],sub2=['₁','₂'],eqs=(a?`${a==1?'':fmt(a)}y″ `:'')+(b?`${b<0?'− ':a?'+ ':''}${Math.abs(b)==1?'':fmt(Math.abs(b))}y′ `:'')+(c?`${c<0?'− ':a||b?'+ ':''}${Math.abs(c)==1?'':fmt(Math.abs(c))}y `:'')+'= '+(fs.trim()||'0');
+  if(!a&&!b)throw 'Enter a coefficient for y″ or y′';S.push(['Equation',eqs]);const H=[];let rootsTxt;
+  if(!a){const r=snapv(-c/b);S.push(['Characteristic equation',`${PR(polyNode([c,b]))} = 0`.replace(/x/g,'r')]);rootsTxt='r = '+mn(exact(r)||fmt(r));H.push(expN(r))}
+  else{const D2=b*b-4*a*c;S.push(['Characteristic equation',`${PR(polyNode([c,b,a]))} = 0`.replace(/x/g,'r')]);
+    if(Math.abs(D2)<1e-12){const r=snapv(-b/(2*a));rootsTxt='r = '+mn(exact(r)||fmt(r))+' (repeated)';const E=expN(r);H.push(E,r?sM(XN,E):XN)}
+    else if(D2>0){const r1=snapv((-b-Math.sqrt(D2))/(2*a)),r2=snapv((-b+Math.sqrt(D2))/(2*a)),E=expN;rootsTxt=`r = ${mn(exact(r1)||PR(numNode(r1)))}, r = ${mn(exact(r2)||PR(numNode(r2)))}`;H.push(E(r1),E(r2))}
+    else{const al=snapv(-b/(2*a)),be=Math.sqrt(-D2)/(2*a),B=numNode(be),E=al?expN(al):null,m=g=>E?sM(E,g):g;rootsTxt=`r = ${PR(numNode(al))} ± ${PR(B)}i`.replace(/^r = 0 ± /,'r = ±');H.push(m(F1('cos',sM(B,XN))),m(F1('sin',sM(B,XN))))}}
+  S.push(['Roots',rootsTxt]);const hs=H.map((h,i)=>'C'+sub2[i]+(h.t=='n'&&h.v==1?'':'·'+PR(h))).join(' + ');S.push(['Homogeneous solution','y_h = '+hs]);
+  const L=g=>sA(sA(a?sM(nn(a),D(D(g))):nn(0),b?sM(nn(b),D(g)):nn(0)),c?sM(nn(c),g):nn(0));let yp=nn(0);
+  if(fs.trim()&&fs.trim()!='0'){const Fn=simp2(ast(fs)),fam=rhsFamilies(Fn),basis=[],seen=new Set();
+    const charP=(re,im)=>{const x2r=re*re-im*im,x2i=2*re*im;return[a*x2r+b*re+c,a*x2i+b*im]},charD=(re,im)=>[2*a*re+b,2*a*im];
+    fam.forEach(f=>{let s=0;const z=charP(f.k,f.w);if(Math.hypot(...z)<1e-9){s=1;if(Math.hypot(...charD(f.k,f.w))<1e-9)s=2}
+      const E=f.k?expN(f.k):null,T=f.w?[F1('cos',sM(numNode(f.w),XN)),F1('sin',sM(numNode(f.w),XN))]:[null];
+      for(let j=f.n;j>=0;j--){const p=j+s,X=p==0?null:p==1?XN:pw(XN,nn(p));T.forEach(t=>{const g=prodOf([X,E,t].filter(Boolean));const key=JSON.stringify(g);if(!seen.has(key)){seen.add(key);basis.push(g)}})}});
+    S.push(['Guess for the particular solution',`y_p = ${basis.map((g,i)=>'ABCDEFGHJK'[i]+(g.t=='n'?'':'·'+PR(g))).join(' + ')}`]);
+    const m=basis.length,LB=basis.map(L),xs=[];for(let i=0;i<m+6;i++)xs.push(-1.3+i*.47);const M=Array.from({length:m},()=>Array(m).fill(0)),v=Array(m).fill(0);
+    xs.forEach(x=>{const r=LB.map(g=>ev(g,x)),y=ev(Fn,x);for(let i=0;i<m;i++){v[i]+=r[i]*y;for(let j=0;j<m;j++)M[i][j]+=r[i]*r[j]}});const co=linSolve(M,v);if(!co)throw 'Couldn’t find a particular solution';
+    const cs=co.map(snapv);S.push(['Substitute and match coefficients',cs.map((v,i)=>'ABCDEFGHJK'[i]+' = '+mn(exact(v)||fmt(+v.toPrecision(10)))).join(',  ')]);
+    cs.forEach((v,i)=>{yp=addT(yp,v,basis[i])});if(xs.some(x=>Math.abs(ev(L(yp),x)-ev(Fn,x))>1e-6*Math.max(1,Math.abs(ev(Fn,x)))))throw 'Couldn’t match the right-hand side exactly';
+    S.push(['Particular solution','y_p = '+PR(yp)])}
+  const ypS=PR(yp),gen='y = '+hs+(yp.t=='n'&&yp.v==0?'':ypS[0]=='−'?' − '+ypS.slice(1):' + '+ypS);S.push(['General solution',gen]);const r=[['General solution',gen.replace(/\+ −/g,'− ')]];
+  const ics=[y0,y1].filter(v=>v!==''&&isFinite(num(v))).length;
+  if(ics>=H.length){const Hd=H.map(h=>D(h)),rows=[H.map(h=>ev(h,x0))],rhs=[num(y0)-ev(yp,x0)];if(H.length>1){rows.push(Hd.map(h=>ev(h,x0)));rhs.push(num(y1)-ev(D(yp),x0))}
+    const C=linSolve(rows,rhs);if(C){let y=nn(0);C.map(v=>snapv(v)).forEach((v,i)=>{y=addT(y,v,H[i])});if(!(yp.t=='n'&&yp.v==0))y=y.t=='n'&&y.v==0?yp:sA(y,yp);S.push(['Use the starting values',C.map((v,i)=>'C'+sub2[i]+' = '+mn(exact(snapv(v))||fmt(+v.toPrecision(10)))).join(',  ')]);
+      const ys=PR(y);S.push(['Solution','y = '+ys]);r.unshift(['y',ys])}}
+  else if(ics)S.push(['Starting values',H.length==2?'Enter both y(x₀) and y′(x₀) to find C₁ and C₂':'Enter y(x₀) to find C₁']);
+  return{r,s:S}}
+
+/* ---------- Laplace transforms ---------- */
+const VX=(s,v)=>s.replace(/(?<![a-zA-Z])x(?![a-zA-Z])/g,v);
+function laplaceF(src){const F=simp2(ast(src.replace(/(?<![a-zA-Z])t(?![a-zA-Z])/g,'x'))),S=[];let out=nn(0);
+  for(const t0 of terms(F)){let neg=t0.t=='neg',t=neg?t0.a:t0;const fs=factorsOf(t);let k=0,trig=null,rest=[],cst=neg?-1:1;
+    for(const f of fs){if(!hasX(f)){cst*=ev(f,0);continue}const L=f.t=='^'&&f.a.t=='c'&&f.a.n=='e'?linOf(f.b):f.t=='f'&&f.n=='exp'?linOf(f.a):null;if(L){k+=L[0];cst*=Math.exp(L[1]);continue}
+      if(f.t=='f'&&/^(sin|cos|sinh|cosh)$/.test(f.n)&&!trig){const L2=linOf(f.a);if(L2){trig={n:f.n,w:L2[0],ph:L2[1]};continue}}rest.push(f)}
+    const P=polyOf(prodOf(rest));if(!P)throw 'Use sums of tⁿ, e^(at), sin(bt), cos(bt), sinh and cosh';
+    const parts=[];if(!trig)parts.push({c:1,k,tr:null});else if(trig.n=='sinh'||trig.n=='cosh'){const sg=trig.n=='sinh'?-1:1;parts.push({c:.5*Math.exp(trig.ph),k:k+trig.w,tr:null},{c:.5*sg*Math.exp(-trig.ph),k:k-trig.w,tr:null})}
+    else{const w=trig.w,ph=trig.ph;if(trig.n=='sin')parts.push({c:Math.cos(ph),k,tr:['sin',w]},{c:Math.sin(ph),k,tr:['cos',w]});else parts.push({c:Math.cos(ph),k,tr:['cos',w]},{c:-Math.sin(ph),k,tr:['sin',w]})}
+    P.forEach((pc,n)=>{if(!pc)return;parts.forEach(q=>{const c=snapv(cst*pc*q.c);if(Math.abs(c)<1e-14)return;const K=snapv(q.k),sK=linNode(K),fact=[1,1,2,6,24,120,720,5040,40320][n]||NaN;let G;
+      if(!q.tr)G=fracDen(c*fact,n?pw(sK,nn(n+1)):sK);
+      else{const w=snapv(q.tr[1]),W2=nn(snapv(w*w)),den=sA(pw(sK,nn(2)),W2);if(n>1)throw 'tⁿ·sin and tⁿ·cos are supported up to n = 1';
+        G=n==0?(q.tr[0]=='sin'?dv(nn(snapv(c*w)),den):sM(nn(c),dv(sK,den))):(q.tr[0]=='sin'?dv(sM(nn(snapv(2*c*w)),sK),pw(den,nn(2))):sM(nn(c),dv(sS(pw(sK,nn(2)),W2),pw(den,nn(2)))))}
+      const kt=v=>v==1?'t':v==-1?'−t':PR(numNode(v))+'t',tt=(n?(n==1?'t':'t'+sup(n)):'')+(K?(n?'·':'')+'e^('+kt(K)+')':'')+(q.tr?((n||K)?'·':'')+q.tr[0]+'('+kt(snapv(q.tr[1]))+')':'');
+      S.push(['L{'+(tt?(Math.abs(c)==1?(c<0?'−':''):PR(nn(c))+'·')+tt:PR(nn(c)))+'}',VX(PR(G),'s')]);out=out.t=='n'&&out.v==0?G:sA(out,G)})})}
+  const Fs=VX(PR(out),'s'),f=mkf(src.replace(/(?<![a-zA-Z])t(?![a-zA-Z])/g,'x'));let chk='';try{const s0=6,N=6000,T=40,h=T/N;let I=0;for(let i=0;i<=N;i++){const x=i*h,w=i==0||i==N?1:i%2?4:2;I+=w*Math.exp(-s0*x)*f(x)}I*=h/3;const v=ev(out,s0);chk=isFinite(I)&&Math.abs(I-v)<1e-5*Math.max(1,Math.abs(v))?`At s = 6 the integral ∫₀^∞ e^(−st) f(t) dt = ${fmt(+I.toPrecision(8))}, which matches`:''}catch(e){}
+  if(chk)S.push(['Check',chk]);return{r:[['F(s)',Fs]],s:S}}
+function laplaceInv(src){const A=simp2(ast(src.replace(/(?<![a-zA-Z])s(?![a-zA-Z])/g,'x')));let P,Q;if(A.t=='/'){P=hasX(A.a)?polyOf(A.a):[ev(A.a,0)];Q=polyOf(A.b)}if(!P||!Q||Q.length<2)throw 'Enter F(s) as one fraction of polynomials in s, like (s + 3)/(s^2 + 3s + 2)';
+  if(P.length>=Q.length)throw 'F(s) must be a proper fraction (top degree lower than bottom)';const Dd=pfDecomp(P,Q);if(!Dd)throw 'Couldn’t split this into partial fractions';const S=[['Partial fractions',VX(pfStr(Dd),'s')]];let out=nn(0);
+  let first=true;Dd.T.forEach(t=>{let g;if(t.t=='lin'){const E=t.r?expN(t.r):null,fac=[1,1,2,6,24,120,720][t.k-1],X=t.k==1?null:t.k==2?XN:pw(XN,nn(t.k-1));g=addT(nn(0),t.A/fac,prodOf([X,E].filter(Boolean)))}
+    else{const al=snapv(-t.p/2),be=Math.sqrt(t.q-t.p*t.p/4),B=numNode(be),bx=Math.abs(be-1)<1e-12?XN:sM(B,XN),E=al?expN(al):null,k2=snapv((t.C+t.B*al)/be);let tr=addT(addT(nn(0),t.B,F1('cos',bx)),k2,F1('sin',bx));g=E?(tr.t=='neg'?sN(sM(E,tr.a)):sM(E,tr)):tr}
+    S.push(['L⁻¹{'+VX(t.t=='lin'?PR(fracDen(t.A,t.k>1?pw(linNode(t.r),nn(t.k)):linNode(t.r))):PR(dv(addT(addT(nn(0),t.B,XN),t.C,nn(1)),quadNode(t.p,t.q))),'s')+'}',VX(PR(g),'t')]);out=first?g:(g.t=='neg'?sS(out,g.a):sA(out,g));first=false});
+  return{r:[['f(t)',VX(PR(out),'t')]],s:S}}
+
+/* ---------- exact eigenvalues ---------- */
+function parseMatrix(s){const R=s.trim().replace(/[\[\]]+\s*,?\s*(?=[\[\d−-])/g,'\n').split(/\n|;/).map(r=>r.trim()).filter(Boolean).map(r=>r.split(/[\s,]+/).filter(Boolean).map(v=>{const x=evalStr(v);if(!isFinite(x))throw 'Each entry must be a number';return x}));
+  const n=R.length;if(n<2||n>5||R.some(r=>r.length!=n))throw 'Enter a square matrix, 2×2 up to 5×5, one row per line';return R}
+function eigenExact(src){const A=parseMatrix(src),n=A.length,S=[],mm=(X,Y)=>X.map((r,i)=>Y[0].map((_,j)=>r.reduce((s,_,k)=>s+X[i][k]*Y[k][j],0))),I=A.map((r,i)=>r.map((_,j)=>i==j?1:0));
+  let M=A.map(r=>r.map(()=>0)),c=Array(n+1).fill(0);c[n]=1;for(let k=1;k<=n;k++){M=mm(A,M).map((r,i)=>r.map((v,j)=>v+(i==j?c[n-k+1]:0)));const AM=mm(A,M);c[n-k]=snapv(-AM.reduce((s,r,i)=>s+r[i],0)/k)}
+  const cp=c.map(v=>(n%2?-1:1)*v);S.push(['Characteristic polynomial','det(A − λI) = '+polyStr(cp).replace(/x/g,'λ')]);
+  const so=CARDS.aso.c({e:polyStr(c)+' = 0'}),vals=(so.r||[]).filter(r=>!/Result|Solutions/.test(r[0]));const lx=s=>String(s).replace(/(?<![a-zA-Z])x(?![a-zA-Z])/g,'λ');so.s&&so.s.slice(1).forEach(s=>S.push([lx(s[0]),lx(s[1])]));const Rt=polyRootsC(c);
+  const ex=v=>mn(exact(v)||(Number.isInteger(v)?String(v):PR(numNode(v)))),EV=[...Rt.real.map(o=>ex(o.re)+(o.m>1?'  (×'+o.m+')':'')),...Rt.pairs.map(o=>{const im=snapv(Math.abs(o.im)),re=snapv(o.re),I=(im==1?'':ex(im))+'i';return re?ex(re)+' ± '+I:'±'+I})];const r=EV.map((v,i)=>['λ'+(EV.length>1?sub(i+1):''),v]);void vals;
+  Rt.real.forEach(o=>{const lam=o.re,B=A.map((row,i)=>row.map((v,j)=>v-(i==j?lam:0)));const V=nullVec(B);if(!V.length)return;const lbl=ex(lam);
+    S.push(['For λ = '+lbl,'Solve (A − λI)v = 0: '+V.length+' independent eigenvector'+(V.length>1?'s':'')]);V.forEach((v,i)=>r.push(['Eigenvector for λ = '+lbl+(V.length>1?' ('+(i+1)+')':''),'('+v.map(x=>mn(exact(x)||(Number.isInteger(x)?String(x):PR(numNode(x))))).join(', ')+')']))});
+  if(Rt.pairs.length)S.push(['Complex eigenvalues','Their eigenvectors are complex and aren’t shown']);return{r,s:S}}
+function nullVec(B){const n=B.length,M=B.map(r=>r.slice()),piv=[];let row=0;for(let col=0;col<n&&row<n;col++){let p=row;for(let i=row+1;i<n;i++)if(Math.abs(M[i][col])>Math.abs(M[p][col]))p=i;if(Math.abs(M[p][col])<1e-8)continue;[M[row],M[p]]=[M[p],M[row]];
+    for(let i=0;i<n;i++)if(i!=row){const k=M[i][col]/M[row][col];for(let j=col;j<n;j++)M[i][j]-=k*M[row][j]}piv.push(col);row++}
+  return[...Array(n).keys()].filter(j=>!piv.includes(j)).map(free=>{const v=Array(n).fill(0);v[free]=1;piv.forEach((col,i)=>{v[col]=-M[i][free]/M[i][col]});
+  const nz=v.filter(x=>Math.abs(x)>1e-9).map(Math.abs),sc=Math.min(...nz);let w=v.map(x=>snapv(x/sc,1e-7));const dens=w.map(x=>(fracOf(x,1000)||[0,1])[1]),L=dens.reduce((a,b)=>a*b/gcd(a,b),1);if(L<=1000)w=w.map(x=>snapv(x*L,1e-7));return w.map(x=>Math.abs(x)<1e-12?0:x)})}
+function gcd(a,b){a=Math.abs(Math.round(a));b=Math.abs(Math.round(b));while(b){[a,b]=[b,a%b]}return a||1}
+
+cards($('#g-alg'),[
+{k:'odx',t:'Differential equation, exact',m:1,f:[['a','a (y″)','n','1'],['b','b (y′)','n','3'],['c','c (y)','n','2'],['f','Right-hand side f(x)','t','e^x'],['x0','x₀','n','0'],['y0','y(x₀) (optional)','t','1'],['y1','y′(x₀) (optional)','t','0']],
+  n:'Solves a·y″ + b·y′ + c·y = f(x) exactly. Set a to 0 for a first-order equation. f(x) can combine polynomials, e^(kx), sin(kx) and cos(kx). Leave the starting values blank for the general solution.',
+  c:v=>{if(![v.a,v.b,v.c].every(isFinite))throw 'Enter numbers for a, b and c';return odeExact(v.a,v.b,v.c,v.f,isFinite(v.x0)?v.x0:0,v.y0,v.y1)}},
+{k:'lap',t:'Laplace transform',m:1,f:[['d','Direction','s','f(t) → F(s)',['f(t) → F(s)','Inverse: F(s) → f(t)']],['e','Function','t','t^2 + e^(-3t)*sin(2t)']],
+  n:'Forward: sums of tⁿ, e^(at), sin, cos, sinh and cosh in t. Inverse: a fraction of polynomials in s, split by partial fractions. Each answer is checked numerically.',
+  c:v=>v.d.startsWith('Inverse')?laplaceInv(v.e):laplaceF(v.e)}],true);
+cards($('#p-matrix'),[{k:'eig',t:'Eigenvalues and eigenvectors, exact',m:1,f:[['m','Matrix (one row per line)','a','2 1 0\n1 2 0\n0 0 3']],n:'Exact eigenvalues from the characteristic polynomial (fractions and surds), with an eigenvector for each real eigenvalue.',c:v=>eigenExact(v.m)}],true);
+
+/* ---------- textbook maths: turn answer text into MathML ---------- */
+const MFN=new Set(['sin','cos','tan','sec','csc','cot','asin','acos','atan','sinh','cosh','tanh','ln','log','exp','abs','det','arg','Re','Im','lim','max','min','gcd']),MWORD=new Set([...MFN,'dx','du','dt','ds','dθ']);
+const SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBC='₀₁₂₃₄₅₆₇₈₉';
+function mathy(t){if(!t||t.length>400)return false;if(!/[\^√∫²³⁴⁵/λπθ]|[a-zα-ω]\(|[A-Za-z][₀-₉]|±|[a-z]′|[a-z]\|/.test(t))return false;const w=t.match(/[A-Za-z]{2,}/g)||[];return w.every(x=>MWORD.has(x)||/^(dx|d[a-z])$/.test(x))}
+function mtok(s){const T=[];let i=0;while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+  let m=/^\d+(\.\d+)?/.exec(s.slice(i));if(m){T.push({k:'n',v:m[0]});i+=m[0].length;continue}
+  m=/^[A-Za-zα-ωΑ-Ω](?:[A-Za-z]*(?=\(|\|))?/.exec(s.slice(i));if(m){let v=m[0];if(v.length>1&&!MFN.has(v))v=v[0];i+=v.length;let sb='';while(i<s.length&&SUBC.includes(s[i]))sb+=SUBC.indexOf(s[i++]);if(s[i]=='_'&&/[a-z0-9]/i.test(s[i+1]||'')){sb+=s[i+1];i+=2}
+    let pr='';while(s[i]=='′'||s[i]=='″'||s[i]=="'"){pr+=s[i]=="'"?'′':s[i];i++}T.push({k:MFN.has(v)?'f':'i',v,sb,pr});continue}
+  if(SUPC.includes(c)||c=='⁻'||c=='⁽'){let e='';while(i<s.length&&(SUPC.includes(s[i])||'⁻⁽⁾'.includes(s[i])))e+=s[i]=='⁻'?'−':s[i]=='⁽'?'(':s[i]=='⁾'?')':SUPC.indexOf(s[i]),i++;T.push({k:'sup',v:e});continue}
+  if('+-−·×*/^=(),|√±→≈∫{}≤≥<>[]÷!…'.includes(c)){T.push({k:'o',v:c=='-'?'−':c=='*'?'·':c=='['?'(':c==']'?')':c});i++;continue}
+  if(c=='∞'||c=='π'||c=='φ'||c=='τ'||c=='e'){T.push({k:'i',v:c,sb:'',pr:''});i++;continue}
+  throw 'tok'}return T}
+function mparse(s){const T=mtok(s);let i=0;const pk=()=>T[i],is=v=>T[i]&&T[i].k=='o'&&T[i].v==v,eat=v=>{if(!is(v))throw 'exp '+v;i++};
+  function seq(){const L=[rel()];while(is(',')){i++;L.push(rel())}return L.length>1?{t:'seq',L}:L[0]}
+  function rel(){let a=sum();while(pk()&&pk().k=='o'&&'=≈→≤≥<>'.includes(pk().v)){const o=T[i++].v;a={t:'rel',o,a,b:sum()}}return a}
+  function sum(){let a=prod();while(pk()&&pk().k=='o'&&'+−±'.includes(pk().v)){const o=T[i++].v;if(is('…')){i++;a={t:'bin',o,a,b:{t:'i',v:'…'}};continue}a={t:'bin',o,a,b:prod()}}return a}
+  function prod(){let a=unary();for(;;){const p=pk();if(!p)break;if(p.k=='o'&&(p.v=='·'||p.v=='×'||p.v=='÷')){i++;a={t:'mul',a,b:unary(),dot:p.v=='·'?'·':p.v};continue}if(p.k=='o'&&p.v=='/'){i++;a={t:'frac',a,b:unary()};continue}
+      if(p.k=='n'||p.k=='i'||p.k=='f'||(p.k=='o'&&(p.v=='('||p.v=='√'||p.v=='∫'))){a={t:'mul',a,b:unary(),imp:1};continue}break}return a}
+  function unary(){if(is('−')){i++;return{t:'neg',a:unary()}}if(is('+')){i++;return unary()}if(is('±')){i++;return{t:'pm',a:unary()}}return power()}
+  function power(){let b=primary();for(;;){if(is('!')){i++;b={t:'fact',a:b};continue}if(pk()&&pk().k=='sup'){b={t:'pow',a:b,b:{t:'n',v:T[i++].v}};continue}if(is('^')){i++;b={t:'pow',a:b,b:is('(')?(i++,(()=>{const e=seq();eat(')');return e})()):unary()};continue}break}return b}
+  function primary(){const p=T[i++];if(!p)throw 'end';if(p.k=='n')return{t:'n',v:p.v};if(p.k=='i')return{t:'i',v:p.v,sb:p.sb,pr:p.pr};
+    if(p.k=='f'){let a;if(is('(')){i++;a=seq();eat(')');a={t:'par',a}}else if(is('|')){i++;a=sum();eat('|');a={t:'abs',a}}else if(is('{')){i++;a=seq();eat('}');a={t:'brace',a}}else a=power();return{t:'fn',n:p.v,a,pr:p.pr}}
+    if(p.k=='o'){if(p.v=='('){const e=seq();eat(')');return{t:'par',a:e}}if(p.v=='{'){const e=seq();eat('}');return{t:'brace',a:e}}if(p.v=='|'){const e=sum();eat('|');return{t:'abs',a:e}}if(p.v=='√'){return{t:'sqrt',a:is('(')?(i++,(()=>{const e=seq();eat(')');return e})()):power()}}if(p.v=='∫')return{t:'int'}}throw 'prim'}
+  const r=seq();if(i<T.length)throw 'left';return r}
+const strip=n=>n&&n.t=='par'?n.a:n;
+function mml(n){switch(n.t){case'n':return`<mn>${n.v}</mn>`;case'i':{let b=`<mi>${esc(n.v)}</mi>`;if(n.sb)b=`<msub>${b}<mn>${n.sb}</mn></msub>`;return b+(n.pr?`<mo>${n.pr}</mo>`:'')}
+  case'seq':return n.L.map(mml).join('<mo separator="true">,</mo><mspace width="0.4em"/>');case'rel':return mml(n.a)+`<mo>${n.o}</mo>`+mml(n.b);case'bin':return mml(n.a)+`<mo>${n.o}</mo>`+mml(n.b);
+  case'mul':{const B=mml(n.b),A=n.a.t=='par'&&n.a.a.t=='frac'?mml(n.a.a):n.a.t=='par'&&n.a.a.t=='neg'&&n.a.a.a.t=='frac'?mml(n.a.a):n.a.t=='par'&&n.a.a.t=='frac'&&n.a.a.a.t=='neg'?mml(n.a.a):null,num=n.a.t=='n'&&(n.b.t=='n'||(n.b.t=='pow'&&n.b.a.t=='n'));return (A||mml(n.a))+(n.imp&&!num?'<mo>&#x2062;</mo>':`<mo>${n.dot||'·'}</mo>`)+B}
+  case'frac':if(n.a.t=='neg')return'<mo>−</mo>'+mml({t:'frac',a:n.a.a,b:n.b});return`<mfrac><mrow>${mml(strip(n.a))}</mrow><mrow>${mml(strip(n.b))}</mrow></mfrac>`;case'neg':return'<mo>−</mo>'+mml(n.a);case'pm':return'<mo>±</mo>'+mml(n.a);
+  case'pow':return`<msup><mrow>${mml(n.a)}</mrow><mrow>${n.b.t=='n'&&/[()]/.test(n.b.v)?`<mrow>${esc(n.b.v).replace(/\(/,'<mo lspace="0" rspace="0" stretchy="false">(</mo><mn>').replace(/\)/,'</mn><mo lspace="0" rspace="0" stretchy="false">)</mo>')}</mrow>`:mml(strip(n.b))}</mrow></msup>`;case'par':return`<mrow><mo lspace="0" rspace="0" stretchy="false">(</mo>${mml(n.a)}<mo lspace="0" rspace="0" stretchy="false">)</mo></mrow>`;case'brace':return`<mrow><mo lspace="0" rspace="0">{</mo>${mml(n.a)}<mo lspace="0" rspace="0">}</mo></mrow>`;case'abs':return`<mrow><mo lspace="0" rspace="0" stretchy="false">|</mo>${mml(n.a)}<mo lspace="0" rspace="0" stretchy="false">|</mo></mrow>`;
+  case'sqrt':return`<msqrt><mrow>${mml(strip(n.a))}</mrow></msqrt>`;case'int':return'<mo>∫</mo>';case'fact':return mml(n.a)+'<mo>!</mo>';
+  case'fn':{const a=n.a.t=='par'||n.a.t=='abs'||n.a.t=='brace'?mml(n.a):`<mrow><mo lspace="0" rspace="0" stretchy="false">(</mo>${mml(n.a)}<mo lspace="0" rspace="0" stretchy="false">)</mo></mrow>`;if(n.n=='abs')return`<mrow><mo lspace="0" rspace="0" stretchy="false">|</mo>${mml(strip(n.a))}<mo lspace="0" rspace="0" stretchy="false">|</mo></mrow>`;return`<mi>${n.n}</mi>${n.pr?`<mo>${n.pr}</mo>`:''}<mo>&#x2061;</mo>`+a}}return''}
+function mathStr(t,disp,force){if(!force&&!mathy(t))return null;try{let s=t.trim(),tail='';const m=/^(.*?)(\s+\+\s*C)$/.exec(s);if(m){s=m[1];tail='<mo>+</mo><mi>C</mi>'}
+  const note=/^(.*?)(\s{2,}\(.*\))$/.exec(s);let after='';if(note){s=note[1];after=`<mspace width="0.6em"/><mtext>${esc(note[2].trim())}</mtext>`}
+  return`<math${disp?' displaystyle="true"':''}><mrow>${mml(mparse(s))}${tail}${after}</mrow></math>`}catch(e){return null}}
+window.mathify=mathify;function mathify(root,disp){if(!root)return;root.querySelectorAll('dd, li>span').forEach(el=>{if(el.dataset.t!=null)return;const t=el.textContent,h=mathStr(t,disp&&el.tagName=='DD');if(h){el.dataset.t=t;el.innerHTML=h}})}
 
 /* ---------- plain-English questions ---------- */
 const UW={mile:'mi',miles:'mi',kilometer:'km',kilometers:'km',kilometre:'km',kilometres:'km',meter:'m',meters:'m',metre:'m',metres:'m',centimeter:'cm',centimeters:'cm',centimetre:'cm',centimetres:'cm',millimeter:'mm',millimeters:'mm',inch:'in',inches:'in',foot:'ft',feet:'ft',yard:'yd',yards:'yd',pound:'lb',pounds:'lb',lbs:'lb',kilogram:'kg',kilograms:'kg',kilo:'kg',kilos:'kg',gram:'g',grams:'g',ounce:'oz',ounces:'oz',ton:'ton',tons:'ton',tonne:'t',tonnes:'t',liter:'L',liters:'L',litre:'L',litres:'L',milliliter:'mL',milliliters:'mL',ml:'mL',gallon:'gal',gallons:'gal',cup:'cup',cups:'cup',quart:'qt',quarts:'qt',hour:'h',hours:'h',hr:'h',hrs:'h',minute:'min',minutes:'min',mins:'min',second:'s',seconds:'s',sec:'s',day:'day',days:'day',week:'wk',weeks:'wk',year:'yr',years:'yr',celsius:'°C',fahrenheit:'°F',kelvin:'K',c:'°C',f:'°F','degrees c':'°C','degrees f':'°F','degrees celsius':'°C','degrees fahrenheit':'°F',kph:'km/h','kilometers per hour':'km/h','miles per hour':'mph',knots:'kn',acres:'acre',hectares:'ha',calories:'kcal',kwh:'kWh',joules:'J','square feet':'ft^2','square meters':'m^2','square metres':'m^2','sq ft':'ft^2','cubic feet':'ft^3','cubic meters':'m^3',gb:'GB',mb:'MB'};
@@ -1451,12 +1659,140 @@ if(window.Android&&window.Android.ratesAsync){const RT={},PEND={},CUR=['USD','EU
   cards($('#g-fin'),[{k:'fxl',t:'Live exchange rates',f:[['a','Amount','n','100'],['f','From','s','USD',CUR],['t','To','s','EUR',CUR]],n:'Rates by ExchangeRate-API (open.er-api.com), refreshed hourly. Needs an internet connection.',
     c:v=>{const R0=RT[v.f];if(!R0||Date.now()-R0.t>36e5){if(!PEND[v.f]){PEND[v.f]=1;window.Android.ratesAsync(v.f)}if(!R0)return[['Converted','Loading live rates…']]}if(R0.err||!R0.r)return[['Converted','Couldn’t load rates. Check your connection.']];const x=R0.r[v.t];
       return[['Converted',F(+(v.a*x).toFixed(4))+' '+v.t],['Rate',`1 ${v.f} = ${F(+x.toPrecision(6))} ${v.t}`],['Reverse',`1 ${v.t} = ${F(+(1/x).toPrecision(6))} ${v.f}`],['Updated',R0.u||'']]}}],true)}
-if(window.Android&&window.Android.scan){$('#scn').hidden=MINI;$('#scn').addEventListener('click',()=>window.Android.scan());
-  window.onScan=t=>{location.hash='scientific';if(!t||!t.trim()){exa.textContent='Nothing readable was found. Try a closer, well-lit photo.';return}
-    const L=t.split('\n').map(x=>x.trim()).filter(Boolean),fix=l=>l.replace(/(\d)\s*[xX×]\s*(?=[\d(])/g,'$1*').replace(/÷/g,'/').replace(/[−–—]/g,'-').replace(/=\s*\??\s*$/,'').replace(/[^0-9+\-*/^().%√π ]/g,'').trim();
-    const maths=L.map(fix).filter(l=>/\d/.test(l)&&/[+\-*/^√]/.test(l.replace(/^-/,'')));const money2=L.filter(l=>!/total|balance|change|cash|tender|due|paid/i.test(l)).flatMap(l=>l.match(/\d+\.\d{2}\b/g)||[]);let e;
-    if(maths.length)e=maths[0];else if(money2.length>1)e=money2.join(' + ');else e=(t.match(/-?\d+(\.\d+)?/)||[''])[0];
-    ex.value=e;caret=null;live();exa.textContent=money2.length>1&&!maths.length?`Added ${money2.length} prices from the photo`:'Read from the photo — check it before pressing ='}}
+
+/* ---------- solve from a photo or typed text ---------- */
+const AIK='ecai:key',AIM='ecai:model',AIT='ecai:think';const aiGet=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},aiSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const IN_APP=!!(window.Android&&window.Android.photo);
+function richText(s){/* `maths` between backticks becomes textbook maths */return String(s).split('`').map((p,i)=>{if(i%2==0)return esc(p);const m=mathStr(p.replace(/sqrt/g,'√').replace(/\bpi\b/g,'π').replace(/\*/g,'·').replace(/<=/g,'≤').replace(/>=/g,'≥'),false,true);return m||`<code>${esc(p)}</code>`}).join('')}
+function shrinkImage(file,max=1568){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=()=>no('That file isn’t a picture');im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85).split(',')[1])};im.src=fr.result};fr.readAsDataURL(file)})}
+/* work out what kind of problem the text is, then hand it to the right solver */
+function autoSolve(raw){let t=String(raw||'').replace(/[×✕]/g,'*').replace(/÷/g,'/').replace(/[−–—]/g,'-').replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,'\n').trim();if(!t)throw 'Type a problem or take a photo of one';
+  t=t.replace(/^(please\s+)?(solve|find|evaluate|calculate|compute|simplify|work out|determine)\b[:\s]*/i,'').replace(/\bfor\s+x\s*$/i,'').trim();
+  const sv=(k,v)=>{const o=CARDS[k].c(v);return Array.isArray(o)?{r:o,s:[]}:o},nums=s=>s.split(/[\s,]+/).filter(Boolean);let m;
+  if((m=/^(?:find\s+)?(?:the\s+)?eigen\w*\s*(?:of|for)?\s*:?\s*([\s\S]+)$/i.exec(t)))return{kind:'Eigenvalues',...sv('eig',{m:m[1]})};
+  if(/laplace/i.test(t)){const inv=/inverse/i.test(t),e=t.replace(/^.*?laplace(\s+transform)?(\s+of)?\s*:?\s*/i,'').replace(/[{}]/g,'').trim();return{kind:inv?'Inverse Laplace transform':'Laplace transform',...sv('lap',{d:inv?'Inverse: F(s) → f(t)':'f(t) → F(s)',e})}}
+  if((m=/^(?:∫|integral\s+of|integrate|int\b)\s*(?:_\s*\(?([^ ^)]+)\)?\s*\^\s*\(?([^ )]+)\)?)?\s*([\s\S]+?)\s*(?:d\s*x)?\s*(?:from\s+(\S+)\s+to\s+(\S+))?\s*(?:d\s*x)?$/i.exec(t))){const a=m[4]??m[1],b=m[5]??m[2];return{kind:a!=null?'Definite integral':'Integral',...sv('ain',{e:m[3].replace(/\bdx\b/,''),a:a!=null?num(a):NaN,b:b!=null?num(b):NaN})}}
+  if((m=/^(?:d\s*\/\s*dx|derivative\s+of|differentiate|the\s+derivative\s+of)\s*:?\s*\(?([\s\S]+?)\)?\s*(?:with\s+respect\s+to\s+x)?$/i.exec(t)))return{kind:'Derivative',...sv('ade',{e:m[1]})};
+  if((m=/^(?:lim(?:it)?)\s*(?:of)?\s*(?:\(?\s*x\s*(?:→|->|to|approaches)\s*([^)\s]+)\s*\)?)?\s*([\s\S]+?)(?:\s+as\s+x\s*(?:→|->|to|approaches|tends to)\s*(\S+))?$/i.exec(t))&&(m[1]||m[3])){const a=(m[1]||m[3]).replace(/∞/,'inf');return{kind:'Limit',...sv('lim',{f:m[2].replace(/^of\s+/i,''),a,d:'Both sides'})}}
+  if(/y\s*(″|′′|''|′|')/.test(t)&&t.includes('=')){const L=t.split(/\n|;|,(?![^(]*\))/).map(s=>s.trim()).filter(Boolean),eq=L.find(l=>/y\s*(″|′′|''|′|')(?!\s*\()/.test(l)&&l.includes('='));const ic=L.filter(l=>l!=eq);
+    const[lhs,rhs]=eq.split('=');const E=lhs.replace(/y\s*(″|′′|'')/g,'(wtwo)').replace(/y\s*(′|')/g,'(wone)').replace(/(?<![a-zA-Z])y(?![a-zA-Z(])/g,'(wzero)');const g=compile(E,['wtwo','wone','wzero']),at=(q2,q1,q0,x)=>g({deg:false,v:{wtwo:q2,wone:q1,wzero:q0,x,ans:S.ans,M:S.M}});
+    const c0=at(0,0,0,.7);if(Math.abs(c0)>1e-12||Math.abs(at(0,0,0,1.9))>1e-12)throw 'Write the equation with every y term on the left, like y″ + 3y′ + 2y = e^x';const a=snapv(at(1,0,0,.7)),b=snapv(at(0,1,0,.7)),c=snapv(at(0,0,1,.7));
+    let x0=0,y0='',y1='';ic.forEach(l=>{let k;if((k=/y\s*(?:′|')\s*\(\s*([^)]+)\)\s*=\s*(.+)/.exec(l))){x0=num(k[1]);y1=k[2].trim()}else if((k=/y\s*\(\s*([^)]+)\)\s*=\s*(.+)/.exec(l))){x0=num(k[1]);y0=k[2].trim()}});
+    return{kind:'Differential equation',...sv('odx',{a,b,c,f:(rhs||'0').trim(),x0,y0,y1})}}
+  const parts=t.split(/\n|;|,(?![^(]*\))/).map(s=>s.trim()).filter(Boolean),eqs=parts.filter(p=>/=/.test(p));
+  if(eqs.length>=2&&eqs.length<=3){const hasZ=eqs.some(e=>/(?<![a-z])z(?![a-z])/.test(e));const o=sv('nls',{e1:eqs[0],e2:eqs[1],e3:eqs[2]||'',gx:1,gy:2,gz:1});void hasZ;return{kind:'System of equations',...o}}
+  if(eqs.length==1){let e=eqs[0];const vars=[...new Set((e.replace(/[a-z]{2,}/gi,'').match(/[a-zA-Z]/g)||[]).filter(v=>!/[e]/.test(v)))];
+    if(vars.length==1&&vars[0]!='x'){const v=vars[0];e=e.replace(new RegExp('(?<![a-zA-Z])'+v+'(?![a-zA-Z])','g'),'x');const o=sv('aso',{e});o.r=o.r.map(r=>[String(r[0]).replace(/^x/,v),r[1]]);o.s.unshift(['Variable',v+' is written as x while solving']);return{kind:'Equation',...o}}
+    return{kind:'Equation',...sv('aso',{e})}}
+  const prices=t.split('\n').filter(l=>!/total|balance|change|cash|tender|due|paid/i.test(l)).flatMap(l=>l.match(/\d+\.\d{2}\b/g)||[]);
+  try{const v=evalStr(t.replace(/\n/g,' '));if(isFinite(v)){const ex=exact(v);return{kind:'Calculation',r:[['Answer',fmt(v)],...(ex?[['Exact',ex]]:[])],s:[]}}}catch(e){}
+  if(prices.length>1){const tot=prices.reduce((s,p)=>s+(+p),0);return{kind:'Prices',r:[['Total',fmt(+tot.toFixed(2))],['Items',String(prices.length)]],s:[['Prices found',prices.join(' + ')]]}}
+  throw 'This looks like a word problem or something the built-in solver doesn’t cover. Try Ask Claude.'}
+/* answer + steps → a printable page (Save as PDF) */
+function solutionHTML(o){const st=`body{font:15px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif;color:#111;margin:32px;max-width:760px}h1{font-size:22px;margin:0 0 2px}.d{color:#666;font-size:12px;margin-bottom:18px}h2{font-size:15px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.06em;color:#555}
+  table{border-collapse:collapse;width:100%}td{padding:7px 8px;border-bottom:1px solid #ddd;vertical-align:top}td:first-child{color:#555;width:38%}ol{padding-left:22px}li{margin:0 0 10px}li b{display:block;font-weight:600}math{font-size:1.1em}img{max-width:100%;max-height:300px;border:1px solid #ddd;border-radius:8px;margin:6px 0}.p{white-space:pre-wrap;background:#f5f5f5;border-radius:8px;padding:10px}footer{margin-top:28px;color:#888;font-size:11px}`;
+  return`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>${st}</style></head><body><h1>${esc(o.title)}</h1><div class=d>${esc(stamp())}</div>`+
+  (o.img?`<img src="data:image/jpeg;base64,${o.img}" alt="">`:'')+(o.problem?`<h2>Problem</h2><div class=p>${esc(o.problem)}</div>`:'')+(o.inputs&&o.inputs.length?`<h2>Inputs</h2><table>${o.inputs.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`:'')+
+  `<h2>Answer</h2><table>${o.rows.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${b}</td></tr>`).join('')}</table>`+(o.steps.length?`<h2>Working</h2><ol>${o.steps.map(([a,b])=>`<li><b>${esc(a)}</b>${b}</li>`).join('')}</ol>`:'')+
+  `<footer>${esc(o.by||'Worked out by Everything Calculator')}</footer></body></html>`}
+async function savePDF(o){const html=solutionHTML(o),name=(o.title||'Solution').replace(/[^\w ()-]+/g,'').trim().slice(0,60)||'Solution';
+  if(window.Android&&window.Android.printHtml){window.Android.printHtml(name,html);return}
+  try{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.srcdoc=html;document.body.appendChild(f);await new Promise(r=>f.onload=r);f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000);toast('Choose “Save as PDF” in the print window')}
+  catch(e){if(DLS){try{await DLS.save({filename:name+'.html',data:html});toast('Saved. Open it and print to PDF')}catch(x){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=name+'.html';a.click()}}}
+function cardPDF(k){const c=CARDS[k],d=cardData(k);savePDF({title:c.t,inputs:d.inputs,rows:[...$$('#o_'+k+' div')].map(x=>[x.querySelector('dt').textContent,x.querySelector('dd').innerHTML]),steps:[...$$('#s_'+k+' li')].map(l=>[l.querySelector('b').textContent,l.querySelector('span').innerHTML])})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cpdf]');if(b)cardPDF(b.dataset.cpdf)});
+
+{const sh=$('#cam'),Q=$('#camq'),IMG=$('#camimg');const CS={img:null,last:null,ctl:null};
+ const open=()=>{sh.hidden=false;setTimeout(()=>Q.focus({preventScroll:true}),60)},close=()=>{sh.hidden=true;if(CS.ctl)CS.ctl.abort()};
+ function setImg(b64){CS.img=b64;IMG.hidden=!b64;if(b64)IMG.src='data:image/jpeg;base64,'+b64}
+ function show(res,by){CS.last={...res,by};$('#o_cam').innerHTML=res.r.map((r,i)=>row(r[0],r[1],i==0)).join('');$('#s_cam').innerHTML=(res.s||[]).map(s=>`<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('');
+   if(res.rich){$$('#o_cam dd').forEach((d,i)=>{d.dataset.t=d.textContent;d.innerHTML=richText(res.r[i][1])});$$('#s_cam li>span').forEach((s,i)=>{s.dataset.t=s.textContent;s.innerHTML=richText(res.s[i][1])})}else{mathify($('#o_cam'),true);mathify($('#s_cam'))}
+   $('#campdf').hidden=false;$('#camn').textContent=by&&by.startsWith('Solved by')?by:(res.kind?res.kind+' · ':'')+(by||'Solved on your device')}
+ function solve(){$('#campdf').hidden=true;try{const r=autoSolve(Q.value);show(r,'Solved on your device')}catch(e){$('#o_cam').innerHTML='';$('#s_cam').innerHTML='';$('#camn').textContent=typeof e=='string'?e:e.message||'Couldn’t solve that'}}
+ window.openSolver=(text,img)=>{open();if(text!=null){Q.value=text;}if(img!==undefined)setImg(img);if(Q.value.trim())solve();else{$('#o_cam').innerHTML='';$('#s_cam').innerHTML='';$('#camn').textContent=img?'Nothing readable was found. Type the problem, or tap Ask Claude to read the photo.':''}};
+ $('#cams').addEventListener('click',solve);Q.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();solve()}});
+ $('#camx').addEventListener('click',close);sh.addEventListener('keydown',e=>{if(e.key=='Escape')close()});
+ $('#camclr').addEventListener('click',()=>{setImg(null);Q.value='';$('#o_cam').innerHTML='';$('#s_cam').innerHTML='';$('#camn').textContent='';$('#campdf').hidden=true;Q.focus()});
+ const pick=async inp=>{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;try{setImg(await shrinkImage(f));$('#camn').textContent='Photo added. The built-in solver needs the text typed in; Ask Claude can read the photo itself.'}catch(e){$('#camn').textContent=String(e)}};
+ $('#camin').addEventListener('change',e=>pick(e.target));$('#camin2').addEventListener('change',e=>pick(e.target));
+ $('#camp').addEventListener('click',()=>{if(window.Android&&window.Android.scan)window.Android.scan();else $('#camin').click()});
+ $('#camf').addEventListener('click',()=>{if(IN_APP)window.Android.photo('pick-solve');else $('#camin2').click()});
+ $('#campdf').addEventListener('click',()=>{const L=CS.last;if(!L)return;savePDF({title:L.kind||'Solution',problem:Q.value.trim(),img:CS.img,rows:[...$$('#o_cam div')].map(x=>[x.querySelector('dt').textContent,x.querySelector('dd').innerHTML]),steps:[...$$('#s_cam li')].map(l=>[l.querySelector('b').textContent,l.querySelector('span').innerHTML]),by:L.by&&L.by.startsWith('Solved by')?L.by+' via Everything Calculator':undefined})});
+ /* Claude AI */
+ const SYS=`You are the problem-solving engine inside Everything Calculator, a professional calculator app. Solve the maths, physics, chemistry, engineering, finance or statistics problem you are given (as text, a photo, or both) completely and correctly. Work carefully and check your answer before replying.
+Reply with ONE JSON object and nothing else, in this shape:
+{"problem":"the problem restated in one or two lines","answer":"the final answer, short","steps":[{"title":"short step name","work":"what is done in this step"}],"check":"how you verified the answer, one line","confidence":"high|medium|low"}
+Formatting rules: plain text, no LaTeX, no markdown. Put every mathematical expression between backticks, written in calculator notation: ^ for powers, sqrt() for roots, * or implicit multiplication, a/b for fractions, pi, e, ln, sin, ±. Example: \`x = (3 ± sqrt(5))/2\`. Give units in answers where they apply. Use 3 to 12 steps. If the photo holds several problems, solve each and number them in the answer. If the image is unreadable or the problem is ambiguous, say exactly what is unclear in "answer" and set confidence to low.`;
+ function parseAI(txt){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a<0||b<a)throw 'Claude’s reply couldn’t be read';const j=JSON.parse(txt.slice(a,b+1));return j}
+ function verify(problem,answer){/* plug x = … answers back into a single equation */const eq=(problem||'').split('\n').find(l=>/=/.test(l)&&!/[a-wyz]{2,}/i.test(l.replace(/sin|cos|tan|ln|log|sqrt|exp|pi/g,'')));if(!eq)return null;const[L,Rr]=eq.split('=');if(!L||!Rr||!/x/.test(eq))return null;
+   const vals=[...String(answer).replace(/`/g,'').matchAll(/x\s*=\s*([^,;`]+?)(?=\s*(?:,|;|$|or\b|and\b))/gi)].flatMap(m=>m[1].includes('±')?[m[1].replace('±','+'),m[1].replace('±','-')]:[m[1]]);if(!vals.length)return null;
+   try{const fl=mkf(L),fr=mkf(Rr);const ok=vals.map(v=>{const x=evalStr(v.replace(/sqrt/g,'√'));return isFinite(x)&&Math.abs(fl(x)-fr(x))<1e-6*Math.max(1,Math.abs(fr(x)))});return ok.every(Boolean)?'✓ Checked on your device: each x makes both sides equal':ok.some(Boolean)?'⚠ Only some of these values check out on your device':'⚠ These values don’t satisfy the equation on your device. Treat with care.'}catch(e){return null}}
+ async function ask(){const key=aiGet(AIK,'');if(!key){$('#camn').innerHTML='Add your Anthropic API key in <a href="#settings" id=camgo>Settings → Claude AI</a> to use this.';const g=$('#camgo');if(g)g.onclick=()=>close();return}
+   const text=Q.value.trim();if(!text&&!CS.img){$('#camn').textContent='Take a photo or type a problem first';return}
+   const model=aiGet(AIM,'claude-sonnet-5-5'),think=aiGet(AIT,'0')=='1',content=[];if(CS.img)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:CS.img}});
+   content.push({type:'text',text:(text?'Problem (typed or read from the photo, may contain reading errors):\n'+text:'Solve the problem in this photo.')});
+   const body={model,max_tokens:think?20000:6000,system:SYS,messages:[{role:'user',content}]};if(think)body.thinking={type:'enabled',budget_tokens:12000};
+   CS.ctl=new AbortController();const t0=Date.now(),tick=setInterval(()=>{$('#camn').textContent=`Claude is working on it… ${Math.round((Date.now()-t0)/1000)} s`},500);$('#camai').disabled=true;$('#campdf').hidden=true;
+   try{let res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:CS.ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+     if(res.status==400&&think){delete body.thinking;body.max_tokens=6000;res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:CS.ctl.signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+     const j=await res.json().catch(()=>({}));if(!res.ok){const msg={401:'Your API key wasn’t accepted. Check it in Settings → Claude AI.',403:'This API key isn’t allowed to use that model.',429:'Too many requests or your credit has run out. Try again shortly or check your Anthropic account.',529:'Claude is busy right now. Try again in a moment.'}[res.status]||((j.error&&j.error.message)||'Request failed ('+res.status+')');throw msg}
+     const txt=(j.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('\n'),o=parseAI(txt),steps=(o.steps||[]).map(s=>[String(s.title||''),String(s.work||'')]);
+     const rows=[['Answer',String(o.answer||'—')]];const v=verify(text||o.problem,o.answer);if(v)rows.push(['Check',v]);else if(o.check)rows.push(['Claude’s check',String(o.check)]);if(o.confidence&&o.confidence!='high')rows.push(['Confidence',String(o.confidence)]);
+     if(!text&&o.problem)Q.value=String(o.problem).replace(/`/g,'');const nm=model.includes('opus')?'Claude Opus':'Claude Sonnet';show({kind:'Solved by '+nm,r:rows,s:steps,rich:1},'Solved by '+nm+'. Check important answers.')}
+   catch(e){$('#camn').textContent=e.name=='AbortError'?'Stopped':typeof e=='string'?e:'Couldn’t reach Claude. Check your internet connection.'+(IN_APP?'':' Some previews block outside connections; it works in the Android app.')}
+   finally{clearInterval(tick);$('#camai').disabled=false;CS.ctl=null}}
+ $('#camai').addEventListener('click',ask);
+ /* entry points */
+ $('#p-algebra').insertAdjacentHTML('afterbegin',`<section class="card solvebar"><div><h3>Solve any problem</h3><p class=note style="margin:2px 0 0">Take a photo of a problem or type it in. Equations, systems, integrals, derivatives, limits, differential equations, Laplace and eigenvalues are solved on your device with steps; Claude AI can take on word problems and anything harder.</p></div><button class="btn pri" id=solveopen>Solve a problem</button></section>`);
+ $('#solveopen').addEventListener('click',()=>window.openSolver());
+ $('#scn').hidden=MINI;$('#scn').textContent='Solve';$('#scn').addEventListener('click',()=>{window.openSolver(ex.value&&!/^[\d.]+$/.test(ex.value.trim())?ex.value:'');});
+ window.onScan=(t,img)=>{window.openSolver(t||'',img||null)};
+ /* settings */
+ const k=$('#ai_key'),mo=$('#ai_model'),th=$('#ai_think');k.value=aiGet(AIK,'');mo.value=aiGet(AIM,'claude-sonnet-5-5');th.checked=aiGet(AIT,'0')=='1';
+ k.addEventListener('change',()=>{aiSet(AIK,k.value.trim()||null);$('#ai_st').textContent=k.value.trim()?'Key saved on this device':'Key removed'});mo.addEventListener('change',()=>aiSet(AIM,mo.value));th.addEventListener('change',()=>aiSet(AIT,th.checked?'1':'0'));
+ $('#ai_clr').addEventListener('click',()=>{k.value='';aiSet(AIK,null);$('#ai_st').textContent='Key removed'});
+ $('#ai_test').addEventListener('click',async()=>{const key=k.value.trim();if(!key){$('#ai_st').textContent='Paste a key first';return}aiSet(AIK,key);$('#ai_st').textContent='Testing…';
+   try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:mo.value,max_tokens:5,messages:[{role:'user',content:'Reply with OK'}]})});
+     const j=await r.json().catch(()=>({}));$('#ai_st').textContent=r.ok?'✓ Connected. Claude is ready.':r.status==401?'That key wasn’t accepted':'Error '+r.status+(j.error&&j.error.message?': '+j.error.message:'')}catch(e){$('#ai_st').textContent='Couldn’t reach Claude from here'+(IN_APP?'':'. Some previews block outside connections; it works in the Android app.')}})}
+
+/* ---------- measure from a photo, using something of known size ---------- */
+{const sh=$('#pm'),cv=$('#pmcv'),REF={'Bank or ID card, long side':85.6,'Bank or ID card, short side':53.98,'A4 paper, long side':297,'A4 paper, short side':210,'US Letter, long side':279.4,'US Letter, short side':215.9,'US quarter (diameter)':24.26,'US penny (diameter)':19.05,'1 euro coin (diameter)':23.25,'2 euro coin (diameter)':25.75,'Custom (mm)':0};
+ const P={img:null,pts:[],drag:-1,lp:null};$('#pmref').innerHTML=Object.keys(REF).map(k=>`<option>${k}</option>`).join('');
+ const refMM=()=>{const k=$('#pmref').value;return REF[k]||num($('#pmcu').value)},fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!P.img)return null;const s=Math.min(r.width/P.img.width,r.height/P.img.height);return{s,ox:(r.width-P.img.width*s)/2,oy:(r.height-P.img.height*s)/2,d,w:r.width,h:r.height}};
+ const toImg=(x,y)=>{const f=fit();return[(x-f.ox)/f.s,(y-f.oy)/f.s]},toScr=p=>{const f=fit();return[f.ox+p[0]*f.s,f.oy+p[1]*f.s]};
+ const fmtL=mm=>{const u=$('#pmu').value;return u=='in'?fmt(+(mm/25.4).toPrecision(4))+' in':u=='mm'?fmt(+mm.toPrecision(4))+' mm':fmt(+(mm/10).toPrecision(4))+' cm'};
+ function results(){const R=[],ref=refMM(),pp=P.pts,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);if(pp.length<2){$('#pmo').innerHTML=row('Next step','Tap both ends of the '+$('#pmref').value.replace(/,.*| \(.*/,'').toLowerCase());return}
+   if(!(ref>0)){$('#pmo').innerHTML=row('Reference size','Enter the custom size in mm');return}const k=ref/dist(pp[0],pp[1]);P.mm=[];for(let i=2;i+1<pp.length;i+=2){const mm=dist(pp[i],pp[i+1])*k;P.mm.push(mm);R.push(row('Measurement '+(i/2),fmtL(mm)))}
+   R.push(row(pp.length%2?'Next step':'Next step',pp.length%2?'Tap the other end':'Tap both ends of what you want to measure'));$('#pmo').innerHTML=R.join('')}
+ function draw(){const f=fit();if(!f)return;if(cv.width!=Math.round(f.w*f.d)){cv.width=Math.round(f.w*f.d);cv.height=Math.round(f.h*f.d)}const c=cv.getContext('2d');c.setTransform(f.d,0,0,f.d,0,0);c.clearRect(0,0,f.w,f.h);c.drawImage(P.img,f.ox,f.oy,P.img.width*f.s,P.img.height*f.s);
+   const col=i=>i<2?'#2f7bf6':'#ff4f00';for(let i=0;i<P.pts.length;i+=2){const a=toScr(P.pts[i]),b=P.pts[i+1]?toScr(P.pts[i+1]):null;c.lineWidth=3;c.strokeStyle=col(i);c.fillStyle=col(i);if(b){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+     const lab=i==0?'Reference':fmtL(P.mm&&P.mm[i/2-1]||0),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;c.font='600 13px sans-serif';const w=c.measureText(lab).width+12;c.fillStyle='rgba(0,0,0,.7)';c.fillRect(mx-w/2,my-24,w,20);c.fillStyle='#fff';c.textAlign='center';c.fillText(lab,mx,my-9)}
+     [a,b].forEach(p=>{if(!p)return;c.fillStyle=col(i);c.beginPath();c.arc(p[0],p[1],7,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()})}
+   if(P.lp){/* magnifier while placing */const[x,y]=P.lp,R=56,z=3,ip=toImg(x,y),sx=x<f.w/2?f.w-R-10:R+10,sy=R+10;c.save();c.beginPath();c.arc(sx,sy,R,0,7);c.clip();c.drawImage(P.img,ip[0]-R/(z*f.s)/1,ip[1]-R/(z*f.s),2*R/(z*f.s),2*R/(z*f.s),sx-R,sy-R,2*R,2*R);c.restore();
+     c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(sx,sy,R,0,7);c.stroke();c.strokeStyle='#ff4f00';c.lineWidth=1.5;c.beginPath();c.moveTo(sx-10,sy);c.lineTo(sx+10,sy);c.moveTo(sx,sy-10);c.lineTo(sx,sy+10);c.stroke()}}
+ const redraw=()=>{results();draw()};
+ cv.addEventListener('pointerdown',e=>{if(!P.img)return;cv.setPointerCapture(e.pointerId);const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=26;P.pts.forEach((p,i)=>{const s=toScr(p),d=Math.hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;best=i}});
+   if(best<0){P.pts.push(toImg(x,y));best=P.pts.length-1}P.drag=best;P.lp=[x,y];redraw()});
+ cv.addEventListener('pointermove',e=>{if(P.drag<0)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;P.pts[P.drag]=toImg(x,y);P.lp=[x,y];redraw()});
+ const up=()=>{P.drag=-1;P.lp=null;redraw()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ ['pmref','pmu','pmcu'].forEach(id=>$('#'+id).addEventListener(id=='pmcu'?'input':'change',()=>{$('#pmcw').hidden=$('#pmref').value!='Custom (mm)';redraw()}));
+ $('#pmun').addEventListener('click',()=>{P.pts.pop();redraw()});$('#pmcl').addEventListener('click',()=>{P.pts=[];redraw()});
+ $('#pmuse').addEventListener('click',()=>{const m=P.mm&&P.mm[P.mm.length-1];if(!m){toast('Measure something first');return}const u=$('#pmu').value,v=u=='in'?m/25.4:u=='mm'?m:m/10;sh.hidden=true;location.hash='scientific';ins(raw(+v.toPrecision(4)))});
+ const load=src=>{const im=new Image();im.onload=()=>{P.img=im;P.pts=[];$('#pmw').hidden=false;requestAnimationFrame(redraw)};im.src=src};
+ window.onPhoto=(kind,b64)=>{if(!b64){toast('No photo was taken');return}if(kind.endsWith('measure'))load('data:image/jpeg;base64,'+b64);else window.openSolver(null,b64)};
+ $('#pmin').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)try{load('data:image/jpeg;base64,'+await shrinkImage(f,2400))}catch(x){toast(String(x))}});
+ $('#pmtake').addEventListener('click',()=>{if(IN_APP)window.Android.photo('take-measure');else $('#pmin').click()});
+ $('#pmpick').addEventListener('click',()=>{if(IN_APP)window.Android.photo('pick-measure');else{$('#pmin').removeAttribute('capture');$('#pmin').click();$('#pmin').setAttribute('capture','environment')}});
+ $('#pmx').addEventListener('click',()=>sh.hidden=true);sh.addEventListener('keydown',e=>{if(e.key=='Escape')sh.hidden=true});addEventListener('resize',()=>{if(!sh.hidden)draw()});
+ window.openPhotoMeasure=()=>{sh.hidden=false;if(P.img)requestAnimationFrame(redraw)};
+ /* AR measuring lives in the Android app */
+ const ar=window.Android&&window.Android.arStatus?String(window.Android.arStatus()):'none';
+ cards($('#g-every'),[{k:'meas',t:'Measure with the camera',flat:1,f:[],n:(ar=='supported'||ar=='install'?'AR measure uses your phone’s motion tracking: aim at a surface, tap + at each end, and read lengths, heights, areas and volumes. ':'')+'Photo measure works from any picture with a card, coin or sheet of paper lying next to the object.',
+   c:()=>{const M=store.get('lastMeasure',null);return M?M.map(r=>[r[0],r[1]]):[['Last measurement','None yet']]}}],true);
+ const host=$('#o_meas').closest('section').querySelector('.cb');host.insertAdjacentHTML('afterbegin',(ar=='supported'||ar=='install'?`<button class="btn pri" id=arm>AR measure</button>`:'')+`<button class="btn${ar=='supported'||ar=='install'?'':' pri'}" id=pmopen>Photo measure</button>`);
+ $('#pmopen').addEventListener('click',window.openPhotoMeasure);if($('#arm'))$('#arm').addEventListener('click',()=>window.Android.arMeasure());
+ window.onMeasure=j=>{try{const o=JSON.parse(j);if(!o.rows||!o.rows.length)return;store.set('lastMeasure',o.rows);location.hash='everyday';CARDS.meas.run&&(CARDS.meas.run.done=0);const c=CARDS.meas;$('#o_meas').innerHTML=o.rows.map((r,i)=>row(r[0],r[1],i==0)).join('');
+   $('#o_meas').closest('section').scrollIntoView({block:'center'});toast('Measurements added')}catch(e){}}}
 
 /* ---------- tilt with the phone (Extra 3D) ---------- */
 let TILT=false,tb=null,traf=0,tx=0,ty=0,tsrc='',tfz=0;
@@ -1528,6 +1864,11 @@ TESTS.push(['Real cube root (−8)^(1/3) = −2',()=>num('(-8)^(1/3)'),-2,1e-15]
   ['y′ = y, y(0) = 1 gives y(1) = e',()=>odeSolve((x,y)=>y,1,0,1,0,1).Y[0],Math.E,1e-9],
   ['x² + y² = 25, xy = 12 has (3, 4)',()=>nlSystem(['x^2+y^2=25','x*y=12'],[1,2]).sol.map(s=>s.map(v=>Math.round(v)).join(' ')).join(';'),'-4 -3;-3 -4;3 4;4 3'],
   ['Typed superscripts: √(3²+4²) = 5, 2⁻¹ = 0.5',()=>evalStr('√(3²+4²)')+evalStr('2⁻¹'),5.5,1e-12],
+  ['∫(3x+5)/(x³−x) by partial fractions, checked at x = 2',()=>{const n=ITR=null;const A=simp2(ast('(3x+5)/(x^3-x)')),F=INT(A);return F?(ev(F,2.5)-ev(F,2))-(Math.log(3.5)-5*Math.log(2.5)+4*Math.log(1.5)-Math.log(3)+5*Math.log(2)-4*Math.log(1)):NaN},0,1e-9],
+  ['y″ + 3y′ + 2y = eˣ, y(0)=1, y′(0)=0 at x = 1',()=>{const r=odeExact(1,3,2,'e^x',0,'1','0');const y=mkf(r.r[0][1].replace(/·/g,'*').replace(/−/g,'-'));return y(1)},Math.exp(1)/6-2/3*Math.exp(-2)+1.5*Math.exp(-1),1e-9],
+  ['Inverse Laplace of (s+3)/(s²+3s+2) at t = 1',()=>{const r=laplaceInv('(s+3)/(s^2+3s+2)');return mkf(r.r[0][1].replace(/t/g,'x').replace(/·/g,'*').replace(/−/g,'-'))(1)},2*Math.exp(-1)-Math.exp(-2),1e-9],
+  ['Eigenvalues of [[4,1],[2,3]]',()=>eigenExact('4 1\n2 3').r.slice(0,2).map(r=>r[1]).join(','),'2,5'],
+  ['Photo solver reads “solve 2t + 3 = 11”',()=>autoSolve('solve 2t + 3 = 11').r[0][1],'4'],
   ['Notebook: names and total',()=>nbEval('a = 2\nb = a*5\ntotal').map(r=>r[0]).join(','),'2,10,12'],
   ['Inverse of [[4,7],[2,6]]',()=>inv([[4,7],[2,6]]).flat().map(x=>+x.toFixed(10)).join(','),'0.6,-0.7,-0.2,0.4'],['∫₀¹ x·e^(2x) dx = (e² + 1)/4',()=>{const F=INT(simp2(ast('x*e^(2x)')));return ev(F,1)-ev(F,0)},(Math.E**2+1)/4,1e-12],
   ['∫₀¹ ln(x) dx = −1 (improper)',()=>{const r=symInt('ln(x)',0,1,true);return r.r[1][1]},'-1'],['d²/dx² tan(3x) = 18sec(3x)²·tan(3x)',()=>PR(tidy(D(tidy(D(ast('tan(3x)')))))),'18sec(3x)²·tan(3x)'],

@@ -25,6 +25,8 @@ Both are signed with the same key, which Play uses as your **upload key**. Let P
    - Target audience: 13+ is simplest. Choosing children's age groups adds extra Families policy requirements.
    - Content rating questionnaire: a utility with no user-generated content, violence or gambling. It should come out as *Everyone*.
    - **Data safety**: the developer collects nothing. Google's ML Kit (camera scan and handwriting) collects **device information and app performance data for diagnostics**, encrypted in transit and not shared. Use Google's guide to fill this part in: https://developers.google.com/ml-kit/android-data-disclosure
+   - **Data safety, Claude AI**: when someone uses Ask Claude, the app sends the problem text and photo to Anthropic. Declare **Photos** and **Other user-generated content** as *collected*, *optional*, for *App functionality*, encrypted in transit. Because the user starts each request and expects it to go to Claude, Play does not count this as *sharing*.
+   - **Camera**: used for AR measuring and photos of problems. ARCore is marked optional, so phones without it can still install the app.
    - **Foreground service** (`specialUse`): explain that the floating calculator bubble shows over other apps while the user has it turned on, and can be stopped from its notification. Play may ask for a short video of the feature.
    - **Display over other apps**: same explanation.
 6. **Testing**: new personal developer accounts must run a closed test with at least 12 testers for 14 days before going to production. Create a closed testing track, upload the `.aab`, add testers by email and share the opt-in link.

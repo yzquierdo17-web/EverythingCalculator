@@ -1,5 +1,15 @@
 One calculator for everything, from splitting a bill to solving a differential equation. It works offline, has no ads and needs no account.
 
+SOLVE ANY PROBLEM FROM A PHOTO
+• Point the camera at a problem and get the answer with every step
+• Equations, systems, integrals, derivatives, limits, differential equations, Laplace transforms and eigenvalues are solved on your phone
+• Optional Claude AI for word problems, diagrams and the hardest questions (uses your own Anthropic API key)
+• Save any worked solution as a PDF
+
+MEASURE WITH THE CAMERA
+• AR ruler: lengths, distances, heights, areas and box volumes
+• Photo measure with a card, coin or sheet of paper as a reference
+
 SCIENTIFIC
 • Full scientific keypad with exact answers (5/2, √2/2, π/3) as well as decimals
 • Cursor keys, undo and redo, history you can search and star
@@ -17,7 +27,9 @@ GRAPHING
 ALGEBRA AND CALCULUS, WITH STEPS
 • Solve equations exactly, with every step shown
 • Derivatives, integrals, limits (with L’Hôpital’s rule) and Taylor series
-• Differential equations, first and second order
+• Differential equations: exact solutions with constant coefficients, or numerical for any equation
+• Partial fractions, trigonometric substitution, Laplace transforms and exact eigenvalues
+• Textbook-style answers with proper fractions, roots and powers
 • Systems of non-linear equations, finding every solution it can reach
 
 NOTEBOOK

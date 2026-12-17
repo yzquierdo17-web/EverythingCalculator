@@ -61,4 +61,5 @@ dependencies {
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
     implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
+    implementation("com.google.ar:core:1.46.0")
 }

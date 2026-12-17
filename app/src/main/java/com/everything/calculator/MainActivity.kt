@@ -4,6 +4,14 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.print.PrintAttributes
+import android.print.PrintManager
+import com.google.ar.core.ArCoreApk
+import java.io.ByteArrayOutputStream
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -65,7 +73,90 @@ class MainActivity : ComponentActivity() {
 
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = photoUri
-        if (ok && uri != null) recognize(uri) else js("window.onScan&&window.onScan('')")
+        val kind = photoKind
+        if (!ok || uri == null) {
+            if (kind == "scan") js("window.onScan&&window.onScan('')") else js("window.onPhoto&&window.onPhoto(${JSONObject.quote(kind)},'')")
+        } else deliver(kind, uri)
+    }
+    private val pickPhoto = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) js("window.onPhoto&&window.onPhoto(${JSONObject.quote(photoKind)},'')") else deliver(photoKind, uri)
+    }
+    private val measure = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val json = r.data?.getStringExtra(MeasureActivity.EXTRA_RESULT) ?: return@registerForActivityResult
+        js("window.onMeasure&&window.onMeasure(${JSONObject.quote(json)})")
+    }
+    private var photoKind = "scan"
+    /** The app declares CAMERA for AR, so Android requires it to be granted before a camera intent too. */
+    private val askCameraForPhoto = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) takeOrPick(photoKind)
+        else {
+            Toast.makeText(this, "Camera permission is needed to take a photo", Toast.LENGTH_SHORT).show()
+            if (photoKind == "scan") js("window.onScan&&window.onScan('')") else js("window.onPhoto&&window.onPhoto(${JSONObject.quote(photoKind)},'')")
+        }
+    }
+    private var printWeb: WebView? = null
+
+    /** A photo, turned upright and shrunk, as base64 JPEG for the page. */
+    private fun photoBase64(uri: Uri, maxEdge: Int): String? = try {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxEdge) sample *= 2
+        var bmp = contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: throw IllegalStateException("no image")
+        val rot = contentResolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+        val scale = minOf(1f, maxEdge.toFloat() / maxOf(bmp.width, bmp.height))
+        if (rot != 0f || scale < 1f) {
+            val mx = Matrix().apply { postScale(scale, scale); postRotate(rot) }
+            bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, mx, true)
+        }
+        val out = ByteArrayOutputStream()
+        bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+        Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+    } catch (e: Exception) { null }
+
+    private fun deliver(kind: String, uri: Uri) {
+        Thread {
+            val b64 = photoBase64(uri, if (kind.endsWith("measure")) 2400 else 1568)
+            runOnUiThread {
+                if (kind == "scan" || kind == "pick-solve") recognize(uri, b64 ?: "")
+                else js("window.onPhoto&&window.onPhoto(${JSONObject.quote(kind)},${JSONObject.quote(b64 ?: "")})")
+            }
+        }.start()
+    }
+
+    private fun takeOrPick(kind: String) {
+        photoKind = kind
+        if (kind.startsWith("pick")) { pickPhoto.launch("image/*"); return }
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            askCameraForPhoto.launch(Manifest.permission.CAMERA)
+            return
+        }
+        val dir = File(cacheDir, "scans").apply { mkdirs() }
+        val uri = FileProvider.getUriForFile(this, "$packageName.files", File(dir, "photo.jpg"))
+        photoUri = uri
+        takePhoto.launch(uri)
+    }
+
+    /** Prints a worked solution; "Save as PDF" is one of the printers. */
+    private fun printHtml(title: String, html: String) {
+        val w = WebView(this)
+        printWeb = w
+        w.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                val pm = getSystemService(PRINT_SERVICE) as PrintManager
+                pm.print(title, view.createPrintDocumentAdapter(title), PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build())
+            }
+        }
+        w.loadDataWithBaseURL("https://appassets.androidplatform.net/", html, "text/html", "utf-8", null)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -281,21 +372,17 @@ class MainActivity : ComponentActivity() {
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
-    private fun startScan() {
-        val dir = File(cacheDir, "scans").apply { mkdirs() }
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", File(dir, "scan.jpg"))
-        photoUri = uri
-        takePhoto.launch(uri)
-    }
+    private fun startScan() = takeOrPick("scan")
 
-    private fun recognize(uri: Uri) {
+    private fun recognize(uri: Uri, b64: String) {
+        val img = JSONObject.quote(b64)
         try {
             val image = InputImage.fromFilePath(this, uri)
             TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(image)
-                .addOnSuccessListener { result -> js("window.onScan&&window.onScan(${JSONObject.quote(result.text)})") }
-                .addOnFailureListener { js("window.onScan&&window.onScan('')") }
+                .addOnSuccessListener { result -> js("window.onScan&&window.onScan(${JSONObject.quote(result.text)},$img)") }
+                .addOnFailureListener { js("window.onScan&&window.onScan('',$img)") }
         } catch (e: Exception) {
-            js("window.onScan&&window.onScan('')")
+            js("window.onScan&&window.onScan('',$img)")
         }
     }
 
@@ -308,6 +395,28 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun scan() = runOnUiThread { startScan() }
+
+        /** kind: take-measure, pick-measure or pick-solve */
+        @JavascriptInterface
+        fun photo(kind: String) = runOnUiThread { takeOrPick(kind) }
+
+        @JavascriptInterface
+        fun printHtml(title: String, html: String) = runOnUiThread { this@MainActivity.printHtml(title, html) }
+
+        /** supported, install (ARCore can be installed) or none */
+        @JavascriptInterface
+        fun arStatus(): String = try {
+            val a = ArCoreApk.getInstance().checkAvailability(this@MainActivity)
+            when {
+                a == ArCoreApk.Availability.SUPPORTED_INSTALLED -> "supported"
+                a == ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD || a == ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED -> "install"
+                a.isTransient -> "supported"
+                else -> "none"
+            }
+        } catch (e: Exception) { "none" }
+
+        @JavascriptInterface
+        fun arMeasure() = runOnUiThread { measure.launch(Intent(this@MainActivity, MeasureActivity::class.java)) }
 
         @JavascriptInterface
         fun listen() = runOnUiThread { this@MainActivity.listen() }
