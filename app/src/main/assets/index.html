@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026121704"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="calc-build" content="2026121705"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Everything Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -90,6 +90,7 @@ body{background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--bg)
 .ptleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px;align-items:center}.ptleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.ptbar{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3b82f6,#ff4f00)}
 .ptd{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}#pt_bohr{width:150px;height:150px}@media(max-width:560px){.ptd{grid-template-columns:1fr}#pt_bohr{margin:0 auto}}
 #p-elements>.grid{margin-top:16px}.out dd{white-space:pre-wrap}
+.padv{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0}.padv canvas{width:min(220px,38vw);height:auto;aspect-ratio:1;border-radius:16px;background:var(--bg);border:1px solid var(--ln)}.padt{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);margin-bottom:8px}#padc{grid-column:1/-1}
 .sheet{position:fixed;inset:0;z-index:55;background:rgba(8,10,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}.sheet[hidden]{display:none}.shc{background:var(--pn);color:var(--ink);border-radius:22px;padding:16px;width:100%;max-width:720px;max-height:92dvh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 #camimg{display:block;max-width:100%;max-height:34vh;border-radius:14px;margin:10px 0;border:1px solid var(--ln)}#camimg[hidden]{display:none}#pmcv{display:block;width:100%;height:min(58vh,520px);border-radius:14px;background:#000;touch-action:none;margin:10px 0}
 .solvebar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;grid-column:1/-1}.solvebar>div{flex:1 1 260px}#p-algebra>.solvebar{margin-bottom:14px}code{font-family:'Geist Mono',monospace;font-size:.92em}
@@ -311,6 +312,7 @@ table.mt td{padding:6px 12px;text-align:right;font-variant-numeric:tabular-nums;
 <section class=pane id=p-solve><div class=grid id=g-solve></div></section>
 <section class=pane id=p-science><div class=grid id=g-sci></div></section>
 <section class=pane id=p-elements></section>
+<section class=pane id=p-gaming><div class=grid id=g-game></div></section>
 <section class=pane id=p-architecture><div class=grid id=g-arch></div></section>
 <section class=pane id=p-aerospace><div class=grid id=g-aero></div></section>
 <section class=pane id=p-engineering><div class=grid id=g-eng></div></section>
@@ -474,7 +476,7 @@ function compile(src,extra){const t=tok(src,extra);if(!t.length)throw 'Empty';le
   const f=expr();if(i<t.length)throw 'Syntax error';return f}
 
 /* ---------- tabs ---------- */
-const TABS=[['scientific','Scientific'],['graph','Graph'],['algebra','Algebra & steps'],['precision','Precision lab'],['notebook','Notebook'],['worksheet','Worksheets'],['report','Report'],['everyday','Everyday'],['convert','Convert'],['programmer','Programmer'],['finance','Finance'],['date','Date & time'],['stats','Statistics'],['matrix','Matrix'],['complex','Complex'],['solve','Solve & calculus'],['science','Physics & science'],['elements','Periodic table & chemistry'],['architecture','Architecture'],['aerospace','Aerospace'],['engineering','Engineering'],['electronics','Electronics'],['numbers','Number tools'],['health','Health'],['prefs','Settings']];
+const TABS=[['scientific','Scientific'],['graph','Graph'],['algebra','Algebra & steps'],['precision','Precision lab'],['notebook','Notebook'],['worksheet','Worksheets'],['report','Report'],['everyday','Everyday'],['convert','Convert'],['programmer','Programmer'],['finance','Finance'],['date','Date & time'],['stats','Statistics'],['matrix','Matrix'],['complex','Complex'],['solve','Solve & calculus'],['science','Physics & science'],['elements','Periodic table & chemistry'],['architecture','Architecture'],['aerospace','Aerospace'],['engineering','Engineering'],['electronics','Electronics'],['numbers','Number tools'],['health','Health'],['gaming','Gaming'],['prefs','Settings']];
 $('#nav').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-t="${t[0]}">${t[1]}</a>`).join('');
 
 /* ---------- scientific ---------- */
@@ -2141,6 +2143,69 @@ cards($('#p-programmer .grid'),[
 {k:'crc',t:'Checksums and CRC',f:[['x','Data','a','123456789'],['h','Data is','s','Text (UTF-8)',['Text (UTF-8)','Hex bytes']]],n:'CRC-32 (zip, Ethernet), CRC-16/CCITT-FALSE, Adler-32, Fletcher-16 and the two’s-complement byte checksum used by Intel HEX. “123456789” is the standard test string: CRC-32 is CBF43926.',
   c:v=>{const b=bytesOf(v.x,v.h=='Hex bytes');return[['CRC-32','0x'+crc(b,'CRC-32')],['CRC-16/CCITT-FALSE','0x'+crc(b,'CRC-16/CCITT-FALSE')],['Adler-32','0x'+crc(b,'Adler-32')],['Fletcher-16','0x'+crc(b,'Fletcher-16')],['8-bit checksum (Intel HEX)','0x'+crc(b,'sum')],['Bytes',String(b.length)],['Even parity bit',String(b.reduce((s,x)=>s+[...x.toString(2)].filter(c=>c=='1').length,0)%2)]]}}],true);
 
+/* ---------- gaming: FOV, sensitivity, ADS and deadzones ---------- */
+/* FOV types: what the number in each game's FOV slider measures */
+const FOVT={'Horizontal at your aspect ratio':['h',0],'Horizontal, 16:9 basis (Hor+)':['h',16/9],'Horizontal, 4:3 basis (Hor+)':['h',4/3],'Vertical':['v',0]};
+const GAMES={'Call of Duty (MW 2019 onward, Warzone, Black Ops 6)':{fov:'Horizontal, 16:9 basis (Hor+)',yaw:0.0066},'Counter-Strike 2':{fov:'Horizontal, 4:3 basis (Hor+)',yaw:0.022,fixed:90},'Valorant':{fov:'Horizontal, 16:9 basis (Hor+)',yaw:0.07,fixed:103},
+  'Apex Legends':{fov:'Horizontal, 4:3 basis (Hor+)',yaw:0.022},'Overwatch 2':{fov:'Horizontal, 16:9 basis (Hor+)',yaw:0.0066},'Quake / Source engine':{fov:'Horizontal, 4:3 basis (Hor+)',yaw:0.022},'Battlefield 6':{fov:'Horizontal, 16:9 basis (Hor+)'},'Battlefield 2042 and older':{fov:'Vertical'},'Rainbow Six Siege':{fov:'Vertical'},'Other (choose below)':{}};
+const d2r=Math.PI/180,r2d=180/Math.PI,hv=(h,ar)=>2*Math.atan(Math.tan(h*d2r/2)/ar)*r2d,vh=(v,ar)=>2*Math.atan(Math.tan(v*d2r/2)*ar)*r2d;
+function toVert(val,type,ar){const[t,basis]=FOVT[type];if(t=='v')return val;return hv(val,basis||ar)}
+function fromVert(v,type,ar){const[t,basis]=FOVT[type];if(t=='v')return v;return vh(v,basis||ar)}
+const arOf=s=>{const m=/^\s*([\d.]+)\s*[:x×/]\s*([\d.]+)\s*$/.exec(String(s));if(m)return +m[1]/+m[2];const r=num(s);return r>0?r:NaN};
+const AR=['16:9','16:10','21:9','32:9','4:3','5:4'];
+cards($('#g-game'),[
+{k:'fov',t:'Field of view converter',f:[['g','Game','s','Call of Duty (MW 2019 onward, Warzone, Black Ops 6)',Object.keys(GAMES)],['t','FOV type (for Other)','s','Horizontal at your aspect ratio',Object.keys(FOVT)],['f','In-game FOV value','n','100'],['a','Your aspect ratio','s','16:9',AR],['g2','Convert to game','s','Apex Legends',Object.keys(GAMES)],['t2','Its FOV type (for Other)','s','Vertical',Object.keys(FOVT)]],
+  n:'Games measure FOV differently: some use the vertical angle, others the horizontal angle at 4:3 or 16:9 that stretches wider on wider screens (Hor+). This gives the real angles on your screen and the setting that matches in another game.',
+  c:v=>{const g=GAMES[v.g],T=g.fov||v.t,ar=arOf(v.a),val=g.fixed??v.f;if(!(val>0&&val<180))throw 'Enter an FOV between 1 and 179';const V=toVert(val,T,ar),H=vh(V,ar),D=2*Math.atan(Math.tan(V*d2r/2)*Math.hypot(ar,1))*r2d;
+    const g2=GAMES[v.g2],T2=g2.fov||v.t2,out=fromVert(V,T2,ar),r=[['Matching setting in '+v.g2.replace(/ \(.*/,''),g2.fixed?'Fixed at '+g2.fixed+' (can’t match)':fmt(+out.toFixed(2))],['Horizontal FOV on your screen',fmt(+H.toFixed(2))+'°'],['Vertical FOV',fmt(+V.toFixed(2))+'°'],['Diagonal FOV',fmt(+D.toFixed(2))+'°'],
+      ['Same view as 4:3 horizontal',fmt(+vh(V,4/3).toFixed(2))+'°'],['Same view as 16:9 horizontal',fmt(+vh(V,16/9).toFixed(2))+'°']];if(g.fixed)r.push(['Note',v.g.replace(/ \(.*/,'')+' has a fixed FOV of '+g.fixed]);return{r,s:[['FOV type',T],['Vertical FOV','2·atan(tan(FOV/2) ÷ basis aspect) = '+fmt(+V.toFixed(3))+'°']]}}},
+{k:'sens',t:'Mouse sensitivity, cm/360 and conversion',f:[['g','From game','s','Counter-Strike 2',Object.keys(GAMES)],['y','Yaw (degrees per count, for Other)','n','0.022'],['s','Sensitivity','n','1.6'],['d','Mouse DPI','n','800'],['g2','To game','s','Call of Duty (MW 2019 onward, Warzone, Black Ops 6)',Object.keys(GAMES)],['y2','Its yaw (for Other)','n','0.0066'],['m','Match by','s','360° distance',['360° distance','Monitor distance 0% (focal length)','Monitor distance 56.25%','Monitor distance 75%','Monitor distance 100%']],['f1','FOV in first game','n','90'],['f2','FOV in second game','n','100'],['a','Aspect ratio','s','16:9',AR]],
+  n:'cm/360 is how far you move the mouse for a full turn. Yaw is the turn per mouse count at sensitivity 1: Source/CS2/Apex 0.022, Valorant 0.07, Overwatch 2 and Call of Duty 0.0066. Monitor-distance matching keeps a flick to the same point on screen feeling the same when the FOVs differ; 0% matches small tracking movements, 75–100% matches flicks to the edge.',
+  c:v=>{const y1=GAMES[v.g].yaw??v.y,y2=GAMES[v.g2].yaw??v.y2;if(!(y1>0&&y2>0))throw 'This game’s yaw isn’t built in; enter it in the yaw box';if(!(v.s>0&&v.d>0))throw 'Enter your sensitivity and DPI';
+    const cm=360/(v.s*y1*v.d)*2.54,edpi=v.s*v.d,ar=arOf(v.a),h1=vh(toVert(GAMES[v.g].fixed??v.f1,GAMES[v.g].fov||'Horizontal at your aspect ratio',ar),ar),h2=vh(toVert(GAMES[v.g2].fixed??v.f2,GAMES[v.g2].fov||'Horizontal at your aspect ratio',ar),ar);
+    let k=1,how='Same cm/360';if(v.m!='360° distance'){const p=parseFloat(v.m.replace(/[^\d.]/g,''))/100;if(!isFinite(h1)||!isFinite(h2))throw 'Enter both FOVs';k=p==0?Math.tan(h2*d2r/2)/Math.tan(h1*d2r/2):Math.atan(p*Math.tan(h2*d2r/2))/Math.atan(p*Math.tan(h1*d2r/2));how=v.m+': horizontal FOV '+fmt(+h1.toFixed(1))+'° → '+fmt(+h2.toFixed(1))+'°'}
+    const s2=v.s*y1/y2*k,cm2=360/(s2*y2*v.d)*2.54;return{r:[['Sensitivity in '+v.g2.replace(/ \(.*/,''),fmt(+s2.toPrecision(5))],['cm/360 now',fmt(+cm.toFixed(2))+' cm ('+fmt(+(cm/2.54).toFixed(2))+' in)'],['cm/360 after converting',fmt(+cm2.toFixed(2))+' cm'],['eDPI (sensitivity × DPI)',fmt(+edpi.toPrecision(5))],['Turn per count',fmt(+(v.s*y1).toPrecision(5))+'°']],s:[['cm/360','360 ÷ (sens × yaw × DPI) × 2.54'],['Method',how]]}}},
+{k:'ads',t:'ADS and scope sensitivity',f:[['h','Hip-fire FOV (horizontal, °)','n','106'],['z','Zoom (×) or ADS FOV (° if above 10)','t','4'],['c','Monitor distance coefficient','s','1.33 (CoD “Relative”, Delta Force default)',['0 (focal length)','0.75','1.00','1.33 (CoD “Relative”, Delta Force default)','1.78']],['a','Aspect ratio','s','16:9',AR]],
+  n:'Gives the ADS multiplier that keeps aiming consistent between hip fire and a scope. Call of Duty and Delta Force use a monitor distance coefficient for this; 1.33 matches the 4:3 edge on a 16:9 screen and 0 matches the feel of small tracking movements.',
+  c:v=>{const ar=arOf(v.a),z=num(v.z),hip=v.h,ads=z>10?z:2*Math.atan(Math.tan(hip*d2r/2)/z)*r2d,c=parseFloat(v.c),vH=hv(hip,ar),vA=hv(ads,ar);if(!(hip>0&&ads>0))throw 'Enter the hip-fire FOV and zoom';
+    /* coefficient measured against the vertical half-height, as the in-game option does */const m=c==0?Math.tan(vA*d2r/2)/Math.tan(vH*d2r/2):Math.atan(c*Math.tan(vA*d2r/2))/Math.atan(c*Math.tan(vH*d2r/2));
+    return[['ADS multiplier',fmt(+m.toPrecision(4))],['ADS horizontal FOV',fmt(+ads.toFixed(2))+'°'],['Effective zoom',fmt(+(Math.tan(hip*d2r/2)/Math.tan(ads*d2r/2)).toFixed(3))+'×'],['Tip','If your game has a Monitor Distance setting, choose the same coefficient there instead of a fixed multiplier']]}}],true);
+
+/* live controller tester */
+{const host=$('#g-game');host.insertAdjacentHTML('beforeend',`<section class=card id=padc><div class=hh><h3>Controller deadzone tester</h3></div>
+  <p class=note style="margin-top:0">Connect a controller (USB or Bluetooth) and press any button. Then follow the steps: leave the sticks alone so it can measure drift, rotate each stick slowly round its edge so it can measure reach, then press both triggers fully.</p>
+  <div class=padv><canvas id=padL width=220 height=220 aria-label="Left stick position"></canvas><canvas id=padR width=220 height=220 aria-label="Right stick position"></canvas></div>
+  <div class=padt><span>LT <b id=padLT>0%</b></span><span id=padn>No controller yet</span><span>RT <b id=padRT>0%</b></span></div>
+  <div class=row><button class="btn pri" id=padgo>Start the test</button><button class=btn id=padrs>Reset</button></div><p class=note id=padst aria-live=polite></p>
+  <dl class=out id=padout></dl>
+  <p class=note>How to use the result: set the inner (minimum) deadzone just above your drift so the stick rests at zero, and as low as possible, because every extra percent is aim you lose near the centre. Set the outer (maximum) deadzone at your stick’s reach so a full push gives 100%. Retest every few months: drift grows as sticks wear.</p></section>`);
+  const P={L:[0,0],R:[0,0],lt:0,rt:0,src:'',on:false,phase:'',t0:0,rest:{L:0,R:0},reach:{L:Array(36).fill(0),R:Array(36).fill(0)},trMax:{l:0,r:0},trRest:{l:0,r:0},trail:{L:[],R:[]}};
+  const draw=(id,xy,side)=>{const c=$('#'+id),g=c.getContext('2d'),W=c.width,R=W/2-14,cx=W/2,cy=W/2,col=cssCol('--acc'),ln=cssCol('--ln'),ink=cssCol('--ink');g.clearRect(0,0,W,W);g.strokeStyle=ln;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    const rec=P.res&&P.res[side];if(rec){g.strokeStyle=col;g.setLineDash([4,4]);g.beginPath();g.arc(cx,cy,R*rec.inner/100,0,7);g.stroke();g.beginPath();g.arc(cx,cy,R*rec.outer/100,0,7);g.stroke();g.setLineDash([])}
+    const rc=P.reach[side];if(rc.some(x=>x>0)){g.strokeStyle=ink;g.globalAlpha=.35;g.beginPath();rc.forEach((r,i)=>{const a=(i+.5)/36*2*Math.PI,x=cx+Math.cos(a)*r*R,y=cy+Math.sin(a)*r*R;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke();g.globalAlpha=1}
+    g.fillStyle=col;P.trail[side].forEach((p,i)=>{g.globalAlpha=i/P.trail[side].length*.5;g.fillRect(cx+p[0]*R-1,cy+p[1]*R-1,2,2)});g.globalAlpha=1;g.beginPath();g.arc(cx+xy[0]*R,cy+xy[1]*R,8,0,7);g.fill();
+    g.fillStyle=ink;g.font='600 12px Geist, sans-serif';g.fillText(side=='L'?'Left stick':'Right stick',8,16);g.fillText(fmt(+(Math.hypot(...xy)*100).toFixed(1))+'%',8,W-8)};
+  function feed(lx,ly,rx,ry,lt,rt,name){P.L=[lx,ly];P.R=[rx,ry];P.lt=lt;P.rt=rt;if(name)$('#padn').textContent=name;['L','R'].forEach(s=>{const xy=P[s],r=Math.hypot(...xy);P.trail[s].push(xy.slice());if(P.trail[s].length>60)P.trail[s].shift();
+      if(P.phase=='rest')P.rest[s]=Math.max(P.rest[s],r);if(P.phase=='reach'&&r>.3){const b=Math.floor(((Math.atan2(xy[1],xy[0])+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*36)%36;P.reach[s][b]=Math.max(P.reach[s][b],Math.min(r,1.2))}});
+    if(P.phase=='rest'){P.trRest.l=Math.max(P.trRest.l,lt);P.trRest.r=Math.max(P.trRest.r,rt)}if(P.phase=='trig'){P.trMax.l=Math.max(P.trMax.l,lt);P.trMax.r=Math.max(P.trMax.r,rt)}
+    $('#padLT').textContent=Math.round(lt*100)+'%';$('#padRT').textContent=Math.round(rt*100)+'%';draw('padL',P.L,'L');draw('padR',P.R,'R')}
+  window.onPad=(lx,ly,rx,ry,lt,rt,name)=>feed(lx,ly,rx,ry,lt,rt,name);
+  /* browsers: Gamepad API */let raf=0;const poll=()=>{const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(Boolean);if(gp){const a=gp.axes,bt=gp.buttons;feed(a[0]||0,a[1]||0,a[2]||0,a[3]||0,bt[6]?bt[6].value:0,bt[7]?bt[7].value:0,gp.id.replace(/\(.*?\)/g,'').trim().slice(0,48))}raf=requestAnimationFrame(poll)};
+  const startFeed=()=>{if(P.src)return;if(window.Android&&window.Android.padStart){window.Android.padStart();P.src='android'}else{P.src='web';poll()}};
+  addEventListener('gamepadconnected',e=>{$('#padn').textContent=e.gamepad.id.replace(/\(.*?\)/g,'').trim().slice(0,48);startFeed()});
+  function analyse(){const res={};['L','R'].forEach(s=>{const drift=P.rest[s]*100,rc=P.reach[s].filter(x=>x>0),reach=rc.length>=24?Math.min(...rc):NaN,maxr=rc.length?Math.max(...rc):NaN;const inner=drift<0.6?0:Math.min(30,Math.ceil(drift+Math.max(1,drift*.25))),outer=isFinite(reach)?Math.max(50,Math.floor(Math.min(reach,1)*100+1e-6)):100;
+      res[s]={drift,inner,outer,reach,round:isFinite(reach)&&isFinite(maxr)?(maxr-reach)/maxr*100:NaN}});res.tl=Math.ceil(P.trRest.l*100+(P.trRest.l>.005?1:0));res.tr=Math.ceil(P.trRest.r*100+(P.trRest.r>.005?1:0));res.tlx=Math.floor(Math.min(1,P.trMax.l)*100);res.trx=Math.floor(Math.min(1,P.trMax.r)*100);P.res=res;
+    const sd=s=>{const o=res[s];return[[s=='L'?'Left stick':'Right stick',`inner ${o.inner}%, outer ${o.outer}%`],['  Drift at rest',fmt(+o.drift.toFixed(2))+'%'+(o.drift>8?' (worn stick: consider a repair or new controller)':o.drift<0.6?' (clean)':'')],['  Reach at the edge',isFinite(o.reach)?fmt(+(o.reach*100).toFixed(1))+'% minimum, '+(isFinite(o.round)?fmt(+o.round.toFixed(1))+'% out of round':''):'Rotate the stick fully round its edge']]};
+    $('#padout').innerHTML=[...sd('L'),...sd('R'),['Triggers',`start deadzone L ${res.tl}%, R ${res.tr}%; full press reaches L ${res.tlx}%, R ${res.trx}%`],['Call of Duty',`Left Stick Min ${res.L.inner}, Right Stick Min ${res.R.inner}, Max Input Deadzone ${Math.min(res.L.outer,res.R.outer)}, triggers ${Math.max(res.tl,res.tr)}`],
+      ['Other games','Use the same percentages for “inner/minimum” and “outer/maximum” deadzone sliders']].map((r,i)=>row(r[0],r[1],i==0)).join('');store.set('padres',res)}
+  const steps=[['rest',4000,'Step 1 of 3: don’t touch the sticks or triggers…'],['reach',8000,'Step 2 of 3: rotate both sticks slowly all the way round their edges, two or three times…'],['trig',4000,'Step 3 of 3: press both triggers all the way in and release…']];
+  $('#padgo').addEventListener('click',()=>{startFeed();P.rest={L:0,R:0};P.reach={L:Array(36).fill(0),R:Array(36).fill(0)};P.trMax={l:0,r:0};P.trRest={l:0,r:0};P.res=null;let i=0;const run=()=>{if(i>=steps.length){P.phase='';$('#padst').textContent='Done. Your recommended settings are below.';analyse();return}const[ph,ms,msg]=steps[i++];P.phase=ph;let left=Math.ceil(ms/1000);$('#padst').textContent=msg+' '+left+' s';
+      const iv=setInterval(()=>{left--;$('#padst').textContent=msg+' '+Math.max(0,left)+' s';if(left<=0)clearInterval(iv)},1000);setTimeout(run,ms)};run()});
+  $('#padrs').addEventListener('click',()=>{P.res=null;P.reach={L:Array(36).fill(0),R:Array(36).fill(0)};$('#padout').innerHTML='';$('#padst').textContent=''});
+  draw('padL',[0,0],'L');draw('padR',[0,0],'R');
+  new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting&&P.src){if(P.src=='android')window.Android.padStop&&window.Android.padStop();else cancelAnimationFrame(raf);P.src=''}else if(e.isIntersecting&&(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean)||window.Android&&window.Android.padStart))startFeed()})).observe($('#padc'));
+  const saved=store.get('padres',null);if(saved){P.res=saved}}
+
 /* ---------- plain-English questions ---------- */
 const UW={mile:'mi',miles:'mi',kilometer:'km',kilometers:'km',kilometre:'km',kilometres:'km',meter:'m',meters:'m',metre:'m',metres:'m',centimeter:'cm',centimeters:'cm',centimetre:'cm',centimetres:'cm',millimeter:'mm',millimeters:'mm',inch:'in',inches:'in',foot:'ft',feet:'ft',yard:'yd',yards:'yd',pound:'lb',pounds:'lb',lbs:'lb',kilogram:'kg',kilograms:'kg',kilo:'kg',kilos:'kg',gram:'g',grams:'g',ounce:'oz',ounces:'oz',ton:'ton',tons:'ton',tonne:'t',tonnes:'t',liter:'L',liters:'L',litre:'L',litres:'L',milliliter:'mL',milliliters:'mL',ml:'mL',gallon:'gal',gallons:'gal',cup:'cup',cups:'cup',quart:'qt',quarts:'qt',hour:'h',hours:'h',hr:'h',hrs:'h',minute:'min',minutes:'min',mins:'min',second:'s',seconds:'s',sec:'s',day:'day',days:'day',week:'wk',weeks:'wk',year:'yr',years:'yr',celsius:'°C',fahrenheit:'°F',kelvin:'K',c:'°C',f:'°F','degrees c':'°C','degrees f':'°F','degrees celsius':'°C','degrees fahrenheit':'°F',kph:'km/h','kilometers per hour':'km/h','miles per hour':'mph',knots:'kn',acres:'acre',hectares:'ha',calories:'kcal',kwh:'kWh',joules:'J','square feet':'ft^2','square meters':'m^2','square metres':'m^2','sq ft':'ft^2','cubic feet':'ft^3','cubic meters':'m^3',gb:'GB',mb:'MB'};
 const uw=w=>{w=w.trim().replace(/\.$/,'');return UW[w.toLowerCase()]||w};
@@ -2391,6 +2456,9 @@ TESTS.push(['Real cube root (−8)^(1/3) = −2',()=>num('(-8)^(1/3)'),-2,1e-15]
   ['IEEE 754 double decode 0x3FF0000000000000 = 1',()=>fpDecode(0x3FF0000000000000n,11,52).v,1],
   ['RISC-V: 0x00a08133 is add sp, ra, a0',()=>rvDecode(0x00a08133)[0],'add sp, ra, a0'],
   ['CRC-32 of “123456789” = CBF43926',()=>crc(bytesOf('123456789'),'CRC-32'),'CBF43926'],
+  ['FOV: CoD 100 (16:9 horizontal) = 67.67° vertical',()=>+toVert(100,'Horizontal, 16:9 basis (Hor+)',16/9).toFixed(2),67.67],
+  ['CS2 sens 2 at 800 DPI = 25.98 cm/360',()=>+(360/(2*0.022*800)*2.54).toFixed(2),25.98],
+  ['CS2 → Valorant at the same cm/360 divides by 3.1818',()=>+(1*0.022/0.07).toFixed(4),0.3143],
   ['Notebook: names and total',()=>nbEval('a = 2\nb = a*5\ntotal').map(r=>r[0]).join(','),'2,10,12'],
   ['Inverse of [[4,7],[2,6]]',()=>inv([[4,7],[2,6]]).flat().map(x=>+x.toFixed(10)).join(','),'0.6,-0.7,-0.2,0.4'],['∫₀¹ x·e^(2x) dx = (e² + 1)/4',()=>{const F=INT(simp2(ast('x*e^(2x)')));return ev(F,1)-ev(F,0)},(Math.E**2+1)/4,1e-12],
   ['∫₀¹ ln(x) dx = −1 (improper)',()=>{const r=symInt('ln(x)',0,1,true);return r.r[1][1]},'-1'],['d²/dx² tan(3x) = 18sec(3x)²·tan(3x)',()=>PR(tidy(D(tidy(D(ast('tan(3x)')))))),'18sec(3x)²·tan(3x)'],

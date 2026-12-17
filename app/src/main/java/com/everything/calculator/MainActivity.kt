@@ -18,6 +18,8 @@ import android.os.Bundle
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.view.HapticFeedbackConstants
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -86,6 +88,25 @@ class MainActivity : ComponentActivity() {
         js("window.onMeasure&&window.onMeasure(${JSONObject.quote(json)})")
     }
     private var photoKind = "scan"
+    @Volatile private var padOn = false
+    private var padLast = 0L
+
+    /** Sends raw stick and trigger positions to the deadzone tester (Android applies no deadzone here). */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (padOn && ev.isFromSource(InputDevice.SOURCE_JOYSTICK) && ev.action == MotionEvent.ACTION_MOVE) {
+            val now = System.currentTimeMillis()
+            if (now - padLast >= 15) {
+                padLast = now
+                fun ax(a: Int) = ev.getAxisValue(a)
+                val lt = maxOf(ax(MotionEvent.AXIS_LTRIGGER), ax(MotionEvent.AXIS_BRAKE))
+                val rt = maxOf(ax(MotionEvent.AXIS_RTRIGGER), ax(MotionEvent.AXIS_GAS))
+                val name = JSONObject.quote(ev.device?.name ?: "Controller")
+                js("window.onPad&&window.onPad(${ax(MotionEvent.AXIS_X)},${ax(MotionEvent.AXIS_Y)},${ax(MotionEvent.AXIS_Z)},${ax(MotionEvent.AXIS_RZ)},$lt,$rt,$name)")
+            }
+            return true
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
     /** The app declares CAMERA for AR, so Android requires it to be granted before a camera intent too. */
     private val askCameraForPhoto = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) takeOrPick(photoKind)
@@ -399,6 +420,12 @@ class MainActivity : ComponentActivity() {
         /** kind: take-measure, pick-measure or pick-solve */
         @JavascriptInterface
         fun photo(kind: String) = runOnUiThread { takeOrPick(kind) }
+
+        @JavascriptInterface
+        fun padStart() { padOn = true }
+
+        @JavascriptInterface
+        fun padStop() { padOn = false }
 
         @JavascriptInterface
         fun printHtml(title: String, html: String) = runOnUiThread { this@MainActivity.printHtml(title, html) }
