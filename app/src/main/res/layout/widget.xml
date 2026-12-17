@@ -6,24 +6,54 @@
     android:padding="10dp"
     android:background="@drawable/widget_bg">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/w_screen"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textColor="#111214"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:paddingStart="4dp"
-        android:paddingBottom="6dp" />
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:background="@drawable/widget_screen"
+        android:contentDescription="Recent answers. Tap to open the calculator.">
+        <TextView
+            android:id="@+id/w_expr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:maxLines="1"
+            android:ellipsize="start"
+            android:text="@string/app_name"
+            android:textColor="@color/w_mut"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/w_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="0"
+            android:textColor="@color/w_ink"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/w_recent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:maxLines="3"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/w_mut"
+            android:textSize="12sp" />
+    </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="40dp" android:layout_marginTop="4dp" android:orientation="horizontal">
         <Button android:id="@+id/w_sci" style="@style/WidgetKey" android:text="Scientific" />
         <Button android:id="@+id/w_graph" style="@style/WidgetKey" android:text="Graph" />
         <Button android:id="@+id/w_conv" style="@style/WidgetKey" android:text="Convert" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="40dp" android:orientation="horizontal">
         <Button android:id="@+id/w_alg" style="@style/WidgetKey" android:text="Algebra" />
-        <Button android:id="@+id/w_prec" style="@style/WidgetKey" android:text="Precision" />
+        <Button android:id="@+id/w_nb" style="@style/WidgetKey" android:text="Notebook" />
         <Button android:id="@+id/w_float" style="@style/WidgetKey" android:text="Float"
             android:background="@drawable/widget_key_accent" android:textColor="#FFFFFF" />
     </LinearLayout>

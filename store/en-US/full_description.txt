@@ -1,0 +1,45 @@
+One calculator for everything, from splitting a bill to solving a differential equation. It works offline, has no ads and needs no account.
+
+SCIENTIFIC
+• Full scientific keypad with exact answers (5/2, √2/2, π/3) as well as decimals
+• Cursor keys, undo and redo, history you can search and star
+• Write a sum with your finger: handwriting is read on your phone
+• Scan a sum or a receipt with the camera, or ask by voice
+
+GRAPHING
+• Up to three functions, inequalities, polar and parametric curves
+• Roots, peaks and crossings marked for you; tap one to jump to it
+• Trace mode shows values and slopes as you drag
+• Shade the area under a curve or between two curves and get its value
+• 3D surfaces you can spin and zoom
+• Share any graph as a picture
+
+ALGEBRA AND CALCULUS, WITH STEPS
+• Solve equations exactly, with every step shown
+• Derivatives, integrals, limits (with L’Hôpital’s rule) and Taylor series
+• Differential equations, first and second order
+• Systems of non-linear equations, finding every solution it can reach
+
+NOTEBOOK
+• Write one calculation per line, name values (rent = 1500) and use them later
+• Running totals and averages, headings and notes
+
+PRECISION LAB
+• Up to 1000 significant digits, units that check themselves, uncertainty and significant figures, CODATA 2022 constants
+• A built-in self-test checks the engines against known answers
+
+AND MUCH MORE
+• Unit and currency converter with live rates
+• Finance: loans, mortgages, compound interest, tax, tips, discounts
+• Statistics with charts, matrices, complex numbers, programmer tools
+• Physics and chemistry, aerospace, engineering and electronics calculators
+• Dates and time zones, health, and everyday tools
+• Worksheets and reports you can export
+
+MADE FOR ANDROID
+• Floating calculator that stays over other apps
+• Home-screen widget with your latest answers
+• Quick Settings tiles and app shortcuts
+• Colours that match your wallpaper on Android 12 and later
+• Light and dark themes, 3D keys, haptic clicks, large text
+• Works with TalkBack, and with tablets and foldables

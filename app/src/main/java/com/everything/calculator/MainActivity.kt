@@ -26,6 +26,16 @@ import androidx.webkit.WebViewAssetLoader
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import android.util.Base64
+import com.google.mlkit.common.model.DownloadConditions
+import com.google.mlkit.common.model.RemoteModelManager
+import com.google.mlkit.vision.digitalink.DigitalInkRecognition
+import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModel
+import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModelIdentifier
+import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions
+import com.google.mlkit.vision.digitalink.Ink
+import com.google.mlkit.vision.digitalink.WritingArea
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -133,6 +143,7 @@ class MainActivity : ComponentActivity() {
 
     /** Looks for a newer APK (GitHub release) and a newer calculator page, at most every few hours. */
     private fun checkUpdates(manual: Boolean) {
+        if (!BuildConfig.SELF_UPDATE) return
         val prefs = getSharedPreferences("updates", MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!manual && now - prefs.getLong("last", 0) < 30 * 60_000L) return
@@ -209,6 +220,65 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
+    /** Reads handwriting offline with ML Kit. The model (about 20 MB) downloads once, the first time. */
+    private val inkModel by lazy {
+        DigitalInkRecognitionModel.builder(DigitalInkRecognitionModelIdentifier.fromLanguageTag("en-US")!!).build()
+    }
+    private val inkRecognizer by lazy { DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(inkModel).build()) }
+
+    private fun recognizeInk(json: String) {
+        val o = JSONObject(json)
+        val ink = Ink.builder()
+        val strokes = o.getJSONArray("s")
+        for (i in 0 until strokes.length()) {
+            val s = strokes.getJSONArray(i)
+            val b = Ink.Stroke.builder()
+            for (j in 0 until s.length()) {
+                val p = s.getJSONArray(j)
+                b.addPoint(Ink.Point.create(p.getDouble(0).toFloat(), p.getDouble(1).toFloat(), p.getLong(2)))
+            }
+            ink.addStroke(b.build())
+        }
+        val area = WritingArea(o.optDouble("w", 400.0).toFloat(), o.optDouble("h", 200.0).toFloat())
+        val run = {
+            inkRecognizer.recognize(ink.build(), com.google.mlkit.vision.digitalink.RecognitionContext.builder()
+                .setPreContext("").setWritingArea(area).build())
+                .addOnSuccessListener { r ->
+                    val c = JSONArray()
+                    r.candidates.take(6).forEach { c.put(it.text) }
+                    js("window.onInk&&window.onInk(${JSONObject.quote(JSONObject().put("c", c).toString())})")
+                }
+                .addOnFailureListener { inkError("Couldn\u2019t read that. Try again.") }
+        }
+        val manager = RemoteModelManager.getInstance()
+        manager.isModelDownloaded(inkModel).addOnSuccessListener { ready ->
+            if (ready) run() else {
+                js("window.onInk&&window.onInk(${JSONObject.quote("{\"error\":\"Getting handwriting ready. This happens once and needs internet…\"}")})")
+                manager.download(inkModel, DownloadConditions.Builder().build())
+                    .addOnSuccessListener { run() }
+                    .addOnFailureListener { inkError("Handwriting needs internet once to finish setting up.") }
+            }
+        }.addOnFailureListener { inkError("Handwriting isn\u2019t available on this phone.") }
+    }
+
+    private fun inkError(msg: String) =
+        js("window.onInk&&window.onInk(${JSONObject.quote(JSONObject().put("error", msg).toString())})")
+
+    private fun shareImage(b64: String, name: String) {
+        try {
+            val dir = File(cacheDir, "share").apply { mkdirs() }
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "image.png" }
+            val f = File(dir, safe)
+            f.writeBytes(Base64.decode(b64, Base64.DEFAULT))
+            val uri = FileProvider.getUriForFile(this, "$packageName.files", f)
+            val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(Intent.createChooser(send, "Share graph"))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Couldn\u2019t share the image", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
 
     private fun startScan() {
@@ -263,11 +333,32 @@ class MainActivity : ComponentActivity() {
             }.start()
         }
 
-        /** Broadcasts each result so other apps (such as a launcher's notch) can show it. */
+        /** Broadcasts each result so other apps (such as a launcher's notch) can show it, and shows it on the widget. */
         @JavascriptInterface
         fun result(expression: String, value: String) {
             sendBroadcast(Intent(ACTION_RESULT).putExtra("expression", expression).putExtra("result", value))
+            CalcWidget.addRecent(this@MainActivity, expression, value)
         }
+
+        @JavascriptInterface
+        fun ink(json: String) = runOnUiThread {
+            try { recognizeInk(json) } catch (e: Exception) { inkError("Couldn\u2019t read that. Try again.") }
+        }
+
+        @JavascriptInterface
+        fun shareImage(b64: String, name: String) = runOnUiThread { this@MainActivity.shareImage(b64, name) }
+
+        /** The main colour Android 12+ picks from the wallpaper, or "" on older phones. */
+        @JavascriptInterface
+        fun wallpaperAccent(): String = if (Build.VERSION.SDK_INT >= 31) {
+            val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            val c = getColor(if (night) android.R.color.system_accent1_200 else android.R.color.system_accent1_600)
+            String.format("#%06X", 0xFFFFFF and c)
+        } else ""
+
+        @JavascriptInterface
+        fun canUpdate(): Boolean = BuildConfig.SELF_UPDATE
     }
 
     companion object {

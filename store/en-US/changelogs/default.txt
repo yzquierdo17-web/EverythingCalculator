@@ -1,0 +1,6 @@
+• Limits, Taylor series, differential equations and non-linear systems, with steps
+• Handwriting input
+• Graph: trace with slopes, shaded areas, tap key points, share as image
+• Notebook for line-by-line calculations with named values
+• Tablet and foldable layout
+• Widget shows your latest answers; colours match your wallpaper

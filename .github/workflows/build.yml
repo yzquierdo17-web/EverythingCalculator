@@ -47,11 +47,12 @@ jobs:
           echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
 
       - name: Build
-        run: chmod +x gradlew && ./gradlew assembleRelease
+        run: chmod +x gradlew && ./gradlew assembleDirectRelease bundlePlayRelease
 
       - name: Name the APK and write latest.json
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "EverythingCalculator-1.${{ github.run_number }}.apk"
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk "EverythingCalculator-1.${{ github.run_number }}.apk"
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab "EverythingCalculator-1.${{ github.run_number }}-GooglePlay.aab"
           git log -1 --pretty=%B | python3 -c "
           import json, sys
           lines = [l for l in sys.stdin.read().splitlines() if not l.startswith(('Co-Authored-By', 'Claude-Session'))]
@@ -63,7 +64,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: EverythingCalculator-apk
-          path: EverythingCalculator-*.apk
+          path: |
+            EverythingCalculator-*.apk
+            EverythingCalculator-*.aab
 
       - name: Publish release (the app checks for these)
         if: env.HAS_KEY == 'true'
@@ -74,5 +77,6 @@ jobs:
           body: ${{ github.event.head_commit.message }}
           files: |
             EverythingCalculator-*.apk
+            EverythingCalculator-*.aab
             latest.json
           make_latest: true

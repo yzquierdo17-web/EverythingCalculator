@@ -1,4 +1,10 @@
 <resources>
     <color name="bg">#E9EAEC</color>
     <color name="accent">#FF4F00</color>
+    <color name="w_bg">#F2E9EAEC</color>
+    <color name="w_key">#FFFFFF</color>
+    <color name="w_screen">#F7F7F8</color>
+    <color name="w_ink">#111214</color>
+    <color name="w_mut">#5A5E65</color>
+    <color name="w_acc">#FF4F00</color>
 </resources>
