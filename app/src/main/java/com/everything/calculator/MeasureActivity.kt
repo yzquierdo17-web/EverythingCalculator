@@ -152,7 +152,7 @@ class MeasureActivity : ComponentActivity(), GLSurfaceView.Renderer {
         }
         val undo = pill("Undo").apply { setOnClickListener { synchronized(lock) { undoRequest = true } } }
         undo.setOnLongClickListener { synchronized(lock) { clearRequest = true }; Toast.makeText(this, "Cleared", Toast.LENGTH_SHORT).show(); true }
-        unitsBtn = pill(if (imperial) "in / ft" else "cm / m").apply { setOnClickListener { imperial = !imperial; text = if (imperial) "in / ft" else "cm / m"; overlay.invalidate() } }
+        unitsBtn = pill(if (imperial) "in / ft" else "cm / m").apply { setOnClickListener { imperial = !imperial; text = if (imperial) "in / ft" else "cm / m"; this@MeasureActivity.overlay.invalidate() } }
         val add = Button(this).apply {
             text = "+"; textSize = 34f; setTextColor(Color.WHITE); contentDescription = "Add a point"
             background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#FF4F00")); setStroke(dp(4f).toInt(), Color.WHITE) }
